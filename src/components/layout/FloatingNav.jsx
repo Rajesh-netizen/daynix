@@ -1,61 +1,86 @@
+import { Home, List, BarChart2, Calendar, Plus } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
-import { Home, CalendarDays, Library, ListTodo, Plus } from 'lucide-react'
-import { motion } from 'framer-motion'
 
 export function FloatingNav({ onPlusClick }) {
-  const navItems = [
-    { to: '/dashboard', icon: Home, label: 'Home' }, // Points to the dashboard now
-    { to: '/tracks', icon: ListTodo, label: 'Tracks' },
-    { to: '/library', icon: Library, label: 'Library' },
-    { to: '/calendar', icon: CalendarDays, label: 'Calendar' },
-  ]
+  // Base styles for the nav items
+  const baseClass = "flex flex-col items-center justify-center transition-all duration-300 rounded-full"
+  
+  // Active state: White pill with black icon
+  const activeClass = "bg-white text-black shadow-lg px-5 py-2.5 sm:px-6 sm:py-3"
+  
+  // Inactive state: Transparent with faded white icon
+  const inactiveClass = "text-white/40 hover:text-white px-4 py-2.5 sm:px-5 sm:py-3"
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[95%] max-w-[460px] z-50">
-      <div className="relative flex items-center justify-between p-2 rounded-[40px] 
-                      bg-[#1a050a]/80 backdrop-blur-2xl border border-white/20 
-                      shadow-[0_0_20px_rgba(255,255,255,0.1),inset_0_0_10px_rgba(255,255,255,0.05)]">
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-auto max-w-[95vw]">
+      <div className="flex items-center justify-between gap-1 sm:gap-2 p-1.5 rounded-full bg-[#140308]/90 backdrop-blur-2xl border border-white/10 shadow-[0_20px_40px_rgba(0,0,0,0.6)]">
         
-        <div className="flex items-center justify-between flex-1 px-1">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `relative flex items-center justify-center px-3 py-3 rounded-full transition-colors ${
-                  isActive ? 'text-[#1a050a]' : 'text-white/60 hover:text-white'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <motion.div
-                      layoutId="active-nav-pill"
-                      className="absolute inset-0 bg-[#ffe5e5] rounded-full shadow-[0_0_15px_rgba(255,229,229,0.8)]"
-                      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                    />
-                  )}
-                  <div className="relative z-10 flex items-center gap-2">
-                    <item.icon className="w-5 h-5" strokeWidth={isActive ? 2.5 : 2} />
-                    {isActive && <span className="text-sm font-bold whitespace-nowrap">{item.label}</span>}
-                  </div>
-                </>
-              )}
-            </NavLink>
-          ))}
-        </div>
-
-        <button
-          onClick={onPlusClick}
-          className="relative flex items-center justify-center w-14 h-14 rounded-full 
-                     bg-gradient-to-br from-[#ff5c7c] to-[#e8264a] text-white
-                     shadow-[0_0_20px_rgba(255,92,124,0.6),inset_0_2px_4px_rgba(255,255,255,0.4)]
-                     transition-transform hover:scale-105 active:scale-95 shrink-0 ml-1"
+        {/* Home */}
+        <NavLink 
+          to="/dashboard" 
+          data-tour="nav-home"
+          className={({ isActive }) => `${baseClass} ${isActive ? activeClass : inactiveClass}`}
         >
-          <Plus className="w-7 h-7" />
-          <div className="absolute inset-0 rounded-full border border-white/20 pointer-events-none" />
+          {({ isActive }) => (
+            <>
+              <Home size={20} strokeWidth={isActive ? 2.5 : 2} />
+              {isActive && <span className="text-xs font-semibold ml-2">Home</span>}
+            </>
+          )}
+        </NavLink>
+
+        {/* Tracks */}
+        <NavLink 
+          to="/tracks" 
+          data-tour="nav-tasks"
+          className={({ isActive }) => `${baseClass} ${isActive ? activeClass : inactiveClass}`}
+        >
+          {({ isActive }) => (
+            <>
+              <List size={20} strokeWidth={isActive ? 2.5 : 2} />
+              {isActive && <span className="text-xs font-semibold ml-2">Tracks</span>}
+            </>
+          )}
+        </NavLink>
+
+        {/* Library / Analytics */}
+        <NavLink 
+          to="/library" 
+          data-tour="nav-library"
+          className={({ isActive }) => `${baseClass} ${isActive ? activeClass : inactiveClass}`}
+        >
+          {({ isActive }) => (
+            <>
+              <BarChart2 size={20} strokeWidth={isActive ? 2.5 : 2} />
+              {isActive && <span className="text-xs font-semibold ml-2">Library</span>}
+            </>
+          )}
+        </NavLink>
+
+        {/* Calendar */}
+        <NavLink 
+          to="/calendar" 
+          data-tour="nav-calendar"
+          className={({ isActive }) => `${baseClass} ${isActive ? activeClass : inactiveClass}`}
+        >
+          {({ isActive }) => (
+            <>
+              <Calendar size={20} strokeWidth={isActive ? 2.5 : 2} />
+              {isActive && <span className="text-xs font-semibold ml-2">Calendar</span>}
+            </>
+          )}
+        </NavLink>
+
+        {/* Create (+) Button */}
+        <button 
+          onClick={onPlusClick}
+          data-tour="nav-create"
+          className="ml-1 sm:ml-2 w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-full bg-gradient-to-tr from-[#ff4b72] to-[#ff6b8b] flex items-center justify-center text-white shadow-[0_0_20px_rgba(255,75,114,0.4)] hover:scale-105 active:scale-95 transition-all"
+          aria-label="Create new tracker"
+        >
+          <Plus size={24} strokeWidth={2.5} />
         </button>
+
       </div>
     </div>
   )

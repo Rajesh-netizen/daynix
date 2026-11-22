@@ -1,6 +1,4 @@
-import { useContext } from 'react'
-import { AuthContext } from '../context/AuthContext'
+import { useAuth } from '../context/AuthContext';
 
-export default function useAuth() {
-  return useContext(AuthContext)
-}
+// This just re-exports the hook from the Context file so you can keep your imports clean.
+export default useAuth;

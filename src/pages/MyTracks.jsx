@@ -248,7 +248,7 @@ export default function MyTracks() {
   }
 
   return (
-    <div className="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+    <div className="p-4 md:p-8 max-w-6xl mx-auto pb-32" data-tour="tracks-section">
       
       {/* Header */}
       <div className="mb-8">
@@ -258,7 +258,7 @@ export default function MyTracks() {
 
       {/* Toolbar (Search, Sort, Filter) */}
       <div className="flex flex-col md:flex-row gap-4 mb-8">
-        <div className="relative flex-1">
+        <div className="relative flex-1" data-tour="tracks-search">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
           <input 
             type="text" 
@@ -301,7 +301,14 @@ export default function MyTracks() {
         <CustomEmptyState 
           title={search ? "No results found" : filter === 'archived' ? "No archived tracks" : "No tracks yet"} 
           description={search ? "Try adjusting your search terms." : "Create a tracker to get started."} 
-          action={!search && filter === 'active' && <Button onClick={() => setIsCreateOpen(true)}>Create Tracker</Button>}
+          action={
+            !search && filter === 'active' && (
+              /* ADDED DATA-TOUR ATTRIBUTE HERE */
+              <div data-tour="tracks-create-btn">
+                <Button onClick={() => setIsCreateOpen(true)}>Create Tracker</Button>
+              </div>
+            )
+          }
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

@@ -1,12 +1,11 @@
-import { useState } from 'react'
-import { Routes, Route, Navigate, Outlet } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+// 1. Make sure useSearchParams is imported
+import { Routes, Route, Navigate, Outlet, useSearchParams } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import useAuth from './hooks/useAuth'
 
 // Pages
 import LandingPage from './pages/LandingPage'
-import Login from './pages/Login'
-import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
 import TrackerPage from './pages/TrackerPage'
 import MyTracks from './pages/MyTracks'
@@ -18,13 +17,15 @@ import Settings from './pages/Settings'
 import { Skeleton } from './components/ui/Skeleton'
 import { ToastContainer } from './components/ui/Toast'
 import { FloatingNav } from './components/layout/FloatingNav'
-import { SplashScreen } from './components/layout/SplashScreen' // <-- NEW IMPORT
+import { SplashScreen } from './components/layout/SplashScreen' 
+import Tutorial from './components/Tutorial'
+import InviteModal from './components/InviteModal'
 
 // Layouts
 function ProtectedLayout() {
   const { user, loading } = useAuth()
   if (loading) return <div className="min-h-screen flex items-center justify-center"><Skeleton className="h-8 w-64" /></div>
-  if (!user) return <Navigate to="/login" replace />
+  if (!user) return <Navigate to="/?auth=login" replace /> // Redirect to Landing Page with Login Modal open
 
   const triggerNewTracker = () => {
     window.dispatchEvent(new CustomEvent('open-create-tracker'))
@@ -48,8 +49,18 @@ function PublicLayout() {
 }
 
 export default function App() {
-  // State to track if the splash screen is finished
   const [showSplash, setShowSplash] = useState(true)
+  const [isInviteModalOpen, setIsInviteModalOpen] = useState(false)
+  
+  // Check for the welcome flag from the URL
+  const [searchParams] = useSearchParams();
+  const isNewUser = searchParams.get('welcome') === 'true';
+
+  useEffect(() => {
+    const handleOpenInvite = () => setIsInviteModalOpen(true)
+    window.addEventListener('open-invite-modal', handleOpenInvite)
+    return () => window.removeEventListener('open-invite-modal', handleOpenInvite)
+  }, [])
 
   return (
     <AuthProvider>
@@ -59,11 +70,9 @@ export default function App() {
       ) : (
         <>
           <Routes>
-            {/* Public Routes */}
+            {/* Public Routes (Only Landing Page now) */}
             <Route element={<PublicLayout />}>
               <Route path="/" element={<LandingPage />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
             </Route>
 
             {/* Protected Routes */}
@@ -80,6 +89,14 @@ export default function App() {
           </Routes>
           
           <ToastContainer />
+          
+          {/* Global Overlays */}
+          <Tutorial forceStart={isNewUser} />
+          
+          <InviteModal 
+            open={isInviteModalOpen} 
+            onClose={() => setIsInviteModalOpen(false)} 
+          />
         </>
       )}
     </AuthProvider>

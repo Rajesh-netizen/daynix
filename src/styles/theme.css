@@ -1,0 +1,31 @@
+:root,
+[data-theme="light"] {
+  --primary: #4f46e5;
+  --primary-contrast: #ffffff;
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --danger: #dc2626;
+  --success: #16a34a;
+}
+
+[data-theme="dark"] {
+  --primary: #818cf8;
+  --primary-contrast: #0f172a;
+  --background: #0f172a;
+  --surface: #1e293b;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --border: #334155;
+  --danger: #f87171;
+  --success: #4ade80;
+}
+
+/* Smooth transition for theme swapping */
+body {
+  background-color: var(--background);
+  color: var(--text);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}

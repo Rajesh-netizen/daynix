@@ -1,13 +1,16 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { BrandLogo } from '../components/ui/BrandLogo'
+import AuthModal from '../components/ui/AuthModal' // <-- NEW IMPORT
 import { 
   ArrowRight, BarChart3, Calendar, CheckCircle2, Shield, 
   Sparkles, ListTodo, Library, Target, ChevronDown, Flame, Check, Plus
 } from 'lucide-react'
 
 export default function LandingPage() {
+  const [, setSearchParams] = useSearchParams() // Hook to update URL for modal
+
   // Animation Variants
   const fadeUp = {
     hidden: { opacity: 0, y: 30 },
@@ -31,6 +34,9 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen flex flex-col relative overflow-hidden bg-[#0a0104]">
       
+      {/* THE NEW AUTH MODAL */}
+      <AuthModal />
+
       {/* Background Ambient Glows */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[#ff5c7c]/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute top-[40%] right-0 w-[600px] h-[600px] bg-[#e8264a]/5 rounded-full blur-[100px] pointer-events-none" />
@@ -43,15 +49,18 @@ export default function LandingPage() {
             <span className="font-display text-xl font-bold text-white tracking-wide">DAYNIX</span>
           </div>
           <div className="flex items-center gap-6">
-            <Link to="/login" className="text-sm font-medium text-white/70 hover:text-white transition-colors">
+            <button 
+              onClick={() => setSearchParams({ auth: 'login' })}
+              className="text-sm font-medium text-white/70 hover:text-white transition-colors"
+            >
               Log In
-            </Link>
-            <Link 
-              to="/register" 
+            </button>
+            <button 
+              onClick={() => setSearchParams({ auth: 'register' })}
               className="px-5 py-2.5 bg-[#ff5c7c] hover:bg-[#ff8ca5] text-white text-sm font-medium rounded-xl transition-all shadow-[0_0_20px_rgba(255,92,124,0.3)]"
             >
               Get Started
-            </Link>
+            </button>
           </div>
         </div>
       </nav>
@@ -90,12 +99,12 @@ export default function LandingPage() {
             initial="hidden" animate="visible" variants={fadeUp}
             className="flex flex-col sm:flex-row items-center gap-4"
           >
-            <Link 
-              to="/register" 
+            <button 
+              onClick={() => setSearchParams({ auth: 'register' })}
               className="flex items-center gap-2 px-8 py-4 bg-[#ff5c7c] hover:bg-[#ff8ca5] text-white font-semibold rounded-2xl transition-all shadow-[0_0_30px_rgba(255,92,124,0.4)] hover:scale-105"
             >
               Start Tracking for Free <ArrowRight className="w-5 h-5" />
-            </Link>
+            </button>
             <a 
               href="#features"
               className="flex items-center gap-2 px-8 py-4 bg-white/5 hover:bg-white/10 text-white font-medium rounded-2xl transition-all border border-white/10"
@@ -371,12 +380,12 @@ export default function LandingPage() {
         <section className="max-w-4xl mx-auto px-6 text-center pt-12">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="card p-12 bg-gradient-to-b from-[#ff5c7c]/10 to-transparent border border-[#ff5c7c]/20">
             <h2 className="text-3xl md:text-4xl font-display font-bold text-white mb-6">Ready to build better habits?</h2>
-            <Link 
-              to="/register" 
+            <button 
+              onClick={() => setSearchParams({ auth: 'register' })}
               className="inline-flex items-center gap-2 px-8 py-4 bg-[#ff5c7c] hover:bg-[#ff8ca5] text-white font-semibold rounded-2xl transition-all shadow-[0_0_30px_rgba(255,92,124,0.4)] hover:scale-105"
             >
               Create Your Free Account <ArrowRight className="w-5 h-5" />
-            </Link>
+            </button>
           </motion.div>
         </section>
 
@@ -408,8 +417,8 @@ export default function LandingPage() {
           <div>
             <h4 className="text-white font-medium mb-4">Account</h4>
             <ul className="space-y-2 text-sm text-white/50">
-              <li><Link to="/login" className="hover:text-[#ff5c7c] transition-colors">Log In</Link></li>
-              <li><Link to="/register" className="hover:text-[#ff5c7c] transition-colors">Get Started</Link></li>
+              <li><button onClick={() => setSearchParams({ auth: 'login' })} className="hover:text-[#ff5c7c] transition-colors">Log In</button></li>
+              <li><button onClick={() => setSearchParams({ auth: 'register' })} className="hover:text-[#ff5c7c] transition-colors">Get Started</button></li>
             </ul>
           </div>
 

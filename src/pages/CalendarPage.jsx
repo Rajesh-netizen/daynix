@@ -1,157 +1,130 @@
-import { useState, useEffect } from 'react'
-import Calendar from 'react-calendar'
-import 'react-calendar/dist/Calendar.css'
-import { format } from 'date-fns'
-import { Plus, Trash2, Calendar as CalendarIcon } from 'lucide-react'
-import { supabase } from '../lib/supabaseClient'
-import useAuth from '../hooks/useAuth'
-import { toast } from '../components/ui/Toast'
-import { Button } from '../components/ui/Button'
+import { useState } from 'react'
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-react'
 
 export default function CalendarPage() {
-  const { user } = useAuth()
-  const [date, setDate] = useState(new Date())
-  const [events, setEvents] = useState([])
-  const [newEventTitle, setNewEventTitle] = useState('')
+  const [view, setView] = useState('month')
+  const [currentDate, setCurrentDate] = useState(new Date())
 
-  // Fetch events from Supabase
-  const fetchEvents = async () => {
-    if (!user) return
-    const { data } = await supabase
-      .from('events')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('date', { ascending: true })
-    
-    if (data) setEvents(data)
-  }
+  // Generate days for the current month
+  const getDaysInMonth = (year, month) => new Date(year, month + 1, 0).getDate()
+  const getFirstDayOfMonth = (year, month) => new Date(year, month, 1).getDay()
 
-  useEffect(() => {
-    fetchEvents()
-  }, [user])
+  const year = currentDate.getFullYear()
+  const month = currentDate.getMonth()
+  const daysInMonth = getDaysInMonth(year, month)
+  const firstDay = getFirstDayOfMonth(year, month)
 
-  // Add Event
-  const handleAddEvent = async (e) => {
-    e.preventDefault()
-    if (!newEventTitle.trim()) return
-
-    const dateStr = format(date, 'yyyy-MM-dd')
-    const { error } = await supabase
-      .from('events')
-      .insert([{ user_id: user.id, title: newEventTitle, date: dateStr }])
-
-    if (error) {
-      toast(error.message, 'error')
-    } else {
-      setNewEventTitle('')
-      fetchEvents()
-      toast('Event added!')
-    }
-  }
-
-  // Delete Event
-  const handleDeleteEvent = async (id) => {
-    await supabase.from('events').delete().eq('id', id)
-    fetchEvents()
-  }
-
-  // Filter events for the selected date
-  const selectedDateStr = format(date, 'yyyy-MM-dd')
-  const selectedEvents = events.filter(e => e.date === selectedDateStr)
+  const days = []
+  // Empty slots for days before the 1st
+  for (let i = 0; i < firstDay; i++) days.push(null)
+  // Days of the month
+  for (let i = 1; i <= daysInMonth; i++) days.push(i)
 
   return (
-    <div className="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+    <div className="max-w-5xl mx-auto px-4 md:px-8 pt-12 pb-32">
       
-      <div className="mb-8">
-        <h1 className="text-3xl font-display font-bold text-white mb-2">My Calendar</h1>
-        <p className="text-white/50 text-sm font-light">Plan your days and track custom events.</p>
+      {/* Header */}
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-3xl font-display font-bold text-white mb-2">Calendar</h1>
+          <p className="text-white/50 text-sm">View your consistency and scheduled activities.</p>
+        </div>
+        <div className="p-3 rounded-2xl bg-white/5 border border-white/10 hidden md:flex items-center justify-center">
+          <CalendarIcon className="text-[#ff4b72]" size={24} />
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      {/* Calendar Card */}
+      <div className="card p-6 md:p-8">
         
-        {/* Left Side: The Calendar */}
-        <div className="card p-6 bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl">
-          {/* Custom CSS overrides for react-calendar to match dark theme */}
-          <style>{`
-            .react-calendar { width: 100%; background: transparent; border: none; font-family: inherit; color: white; }
-            .react-calendar__navigation button { color: white; font-weight: bold; border-radius: 8px; }
-            .react-calendar__navigation button:hover { background: rgba(255,255,255,0.1); }
-            .react-calendar__month-view__weekdays { color: rgba(255,255,255,0.5); font-size: 0.75rem; text-transform: uppercase; }
-            
-            /* Normal days */
-            .react-calendar__tile { color: rgba(255,255,255,0.8); padding: 1rem 0.5rem; border-radius: 12px; transition: all 0.2s; }
-            .react-calendar__tile:hover { background: rgba(255,255,255,0.1); }
-            
-            /* Today's Date (Unselected) */
-            .react-calendar__tile--now { background: rgba(255,92,124,0.2); color: #ff5c7c; font-weight: bold; }
-            
-            /* Active/Selected Date */
-            .react-calendar__tile--active { 
-              background: #ff5c7c !important; 
-              color: white !important; /* Forces text to be white */
-              font-weight: bold; 
-              box-shadow: 0 0 15px rgba(255,92,124,0.4); 
-            }
-            .react-calendar__tile--active:hover {
-              background: #e8264a !important;
-            }
-            
-            /* Override nested abbr tags that might cause color conflicts */
-            .react-calendar__tile--active abbr { color: white !important; }
+        {/* Calendar Controls (With data-tour attribute) */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8" data-tour="calendar-view-toggles">
+          
+          <div className="flex items-center gap-4">
+            <button 
+              onClick={() => setCurrentDate(new Date(year, month - 1, 1))}
+              className="p-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+            >
+              <ChevronLeft size={20} className="text-white" />
+            </button>
+            <h2 className="text-xl font-semibold text-white min-w-[150px] text-center">
+              {currentDate.toLocaleString('default', { month: 'long', year: 'numeric' })}
+            </h2>
+            <button 
+              onClick={() => setCurrentDate(new Date(year, month + 1, 1))}
+              className="p-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+            >
+              <ChevronRight size={20} className="text-white" />
+            </button>
+          </div>
 
-            .react-calendar__month-view__days__day--neighboringMonth { opacity: 0.3; }
-          `}</style>
-          <Calendar 
-            onChange={setDate} 
-            value={date} 
-            className="rounded-xl"
-          />
-        </div>
-
-        {/* Right Side: Events for Selected Date */}
-        <div className="card p-6 bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl flex flex-col h-full">
-          <h3 className="text-xl font-display font-bold text-white mb-1">
-            {format(date, 'MMMM d, yyyy')}
-          </h3>
-          <p className="text-sm text-white/50 mb-6">Events for this day</p>
-
-          {/* Add Event Form */}
-          <form onSubmit={handleAddEvent} className="flex gap-2 mb-6">
-            <input
-              type="text"
-              placeholder="Add an event or activity..."
-              value={newEventTitle}
-              onChange={(e) => setNewEventTitle(e.target.value)}
-              className="flex-1 bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#ff5c7c]"
-            />
-            <Button type="submit" className="px-5">
-              <Plus className="w-5 h-5" />
-            </Button>
-          </form>
-
-          {/* List of Events */}
-          <div className="space-y-3 flex-1 overflow-y-auto">
-            {selectedEvents.length === 0 ? (
-              <div className="text-center text-white/30 py-10 flex flex-col items-center">
-                <CalendarIcon className="w-10 h-10 mb-3 opacity-50" />
-                <p className="text-sm">No events planned for today.</p>
-              </div>
-            ) : (
-              selectedEvents.map(event => (
-                <div key={event.id} className="flex items-center justify-between bg-white/5 border border-white/10 p-4 rounded-xl group">
-                  <span className="text-white text-sm font-medium">{event.title}</span>
-                  <button 
-                    onClick={() => handleDeleteEvent(event.id)}
-                    className="text-white/20 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              ))
-            )}
+          <div className="flex bg-black/20 p-1 rounded-xl border border-white/5 w-fit">
+            <button 
+              onClick={() => setView('month')}
+              className={`px-6 py-2 rounded-lg text-sm font-medium transition-all ${view === 'month' ? 'bg-white/10 text-white shadow-sm' : 'text-white/40 hover:text-white'}`}
+            >
+              Month
+            </button>
+            <button 
+              onClick={() => setView('week')}
+              className={`px-6 py-2 rounded-lg text-sm font-medium transition-all ${view === 'week' ? 'bg-white/10 text-white shadow-sm' : 'text-white/40 hover:text-white'}`}
+            >
+              Week
+            </button>
           </div>
         </div>
 
+        {/* Calendar Grid (With data-tour attribute) */}
+        <div data-tour="calendar-grid">
+          
+          {/* Days of Week Header */}
+          <div className="grid grid-cols-7 gap-2 md:gap-4 mb-4">
+            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+              <div key={day} className="text-center text-xs font-semibold text-white/40 uppercase tracking-wider">
+                {day}
+              </div>
+            ))}
+          </div>
+
+          {/* Days Grid */}
+          <div className="grid grid-cols-7 gap-2 md:gap-4">
+            {days.map((day, index) => {
+              // Check if this is "today"
+              const isToday = day === new Date().getDate() && month === new Date().getMonth() && year === new Date().getFullYear()
+              
+              return (
+                <div 
+                  key={index} 
+                  className={`
+                    aspect-square rounded-2xl flex flex-col items-center justify-center relative
+                    border transition-all cursor-pointer
+                    ${day === null ? 'border-transparent bg-transparent pointer-events-none' : 
+                      isToday 
+                      ? 'border-[#ff4b72]/50 bg-[#ff4b72]/10 text-[#ff4b72] shadow-[0_0_20px_rgba(255,75,114,0.15)]' 
+                      : 'border-white/5 bg-white/[0.02] text-white/70 hover:bg-white/[0.05] hover:border-white/20'}
+                  `}
+                >
+                  {day && (
+                    <>
+                      <span className={`text-lg font-medium ${isToday ? 'text-[#ff4b72]' : 'text-white'}`}>
+                        {day}
+                      </span>
+                      
+                      {/* Mock Activity Dots */}
+                      {day % 3 === 0 && (
+                        <div className="flex gap-1 mt-1">
+                          <div className="w-1.5 h-1.5 rounded-full bg-[#ff4b72]" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-[#ff4b72]/50" />
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+          
+        </div>
       </div>
     </div>
   )
