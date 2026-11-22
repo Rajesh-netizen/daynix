@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   motion,
@@ -41,13 +41,9 @@ export default function LandingPage() {
   const [, setSearchParams] = useSearchParams()
   const shouldReduceMotion = useReducedMotion()
 
-  // FAQ STATE
   const [openFaq, setOpenFaq] = useState(null)
-
-  // CAROUSEL STATE
   const [activeSlide, setActiveSlide] = useState(0)
   const [direction, setDirection] = useState(1)
-  const [isHovered, setIsHovered] = useState(false)
 
   const slides = [
     {
@@ -86,29 +82,17 @@ export default function LandingPage() {
     setActiveSlide(index)
   }
 
-  // CAROUSEL AUTOPLAY
-  useEffect(() => {
-    if (isHovered || shouldReduceMotion) return
-
-    const interval = setInterval(() => {
-      setDirection(1)
-      setActiveSlide(previous => (previous + 1) % slides.length)
-    }, 5000)
-
-    return () => clearInterval(interval)
-  }, [isHovered, shouldReduceMotion, slides.length])
-
-  // ANIMATION VARIANTS
+  // Animation settings
   const fadeUp = {
     hidden: {
       opacity: 0,
-      y: shouldReduceMotion ? 0 : 30
+      y: shouldReduceMotion ? 0 : 25
     },
     visible: {
       opacity: 1,
       y: 0,
       transition: {
-        duration: shouldReduceMotion ? 0 : 0.6,
+        duration: shouldReduceMotion ? 0 : 0.55,
         ease: 'easeOut'
       }
     }
@@ -119,86 +103,52 @@ export default function LandingPage() {
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: shouldReduceMotion ? 0 : 0.15
+        staggerChildren: shouldReduceMotion ? 0 : 0.12
+      }
+    }
+  }
+
+  const cardVariants = {
+    hidden: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : 35
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: shouldReduceMotion ? 0 : 0.6,
+        ease: [0.22, 1, 0.36, 1]
       }
     }
   }
 
   const slideVariants = {
     enter: direction => ({
-      x: shouldReduceMotion ? 0 : direction * 100,
-      opacity: shouldReduceMotion ? 1 : 0,
-      scale: shouldReduceMotion ? 1 : 0.97
+      x: shouldReduceMotion ? 0 : direction * 70,
+      opacity: shouldReduceMotion ? 1 : 0
     }),
-
     center: {
       x: 0,
       opacity: 1,
-      scale: 1,
       transition: {
-        duration: shouldReduceMotion ? 0 : 0.6,
-        ease: [0.22, 1, 0.36, 1]
+        duration: shouldReduceMotion ? 0 : 0.4,
+        ease: 'easeOut'
       }
     },
-
     exit: direction => ({
-      x: shouldReduceMotion ? 0 : direction * -100,
+      x: shouldReduceMotion ? 0 : direction * -70,
       opacity: shouldReduceMotion ? 1 : 0,
-      scale: shouldReduceMotion ? 1 : 0.97,
       transition: {
-        duration: shouldReduceMotion ? 0 : 0.45,
-        ease: 'easeInOut'
+        duration: shouldReduceMotion ? 0 : 0.25
       }
     })
   }
 
-  // HOW IT WORKS CARD ANIMATION VARIANTS
-  const howItWorksCardVariants = {
-    hidden: {
-      opacity: 0,
-      y: shouldReduceMotion ? 0 : 45
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: shouldReduceMotion ? 0 : 0.7,
-        ease: [0.22, 1, 0.36, 1]
-      }
-    }
-  }
-
-  // FEATURE CARD ANIMATION VARIANTS
-  const featureCardVariants = {
-    hidden: {
-      opacity: 0,
-      y: shouldReduceMotion ? 0 : 55,
-      scale: shouldReduceMotion ? 1 : 0.96
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        duration: shouldReduceMotion ? 0 : 0.75,
-        ease: [0.22, 1, 0.36, 1]
-      }
-    }
-  }
-
-  const featureStaggerVariants = {
-    hidden: {},
-    visible: {
-      transition: {
-        staggerChildren: shouldReduceMotion ? 0 : 0.22
-      }
-    }
-  }
-
   const taskItems = [
-    { label: 'Daily Coding', delay: 0.2 },
-    { label: 'Read 20 Pages', delay: 0.5 },
-    { label: 'Morning Workout', delay: 0.8 }
+    'Daily Coding',
+    'Read 20 Pages',
+    'Morning Workout'
   ]
 
   const calendarDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
@@ -213,7 +163,6 @@ export default function LandingPage() {
     { day: 'S', height: 75 }
   ]
 
-  // FAQ DATA
   const faqs = [
     {
       q: 'What is DAYNIX?',
@@ -225,7 +174,7 @@ export default function LandingPage() {
     },
     {
       q: 'Can I create multiple trackers?',
-      a: 'Absolutely. You can create unlimited trackers for different habits like fitness, coding, reading, or avoiding bad habits.'
+      a: 'Absolutely. You can create multiple trackers for different habits like fitness, coding, reading, or avoiding bad habits.'
     },
     {
       q: 'Can I organize trackers into collections?',
@@ -237,7 +186,7 @@ export default function LandingPage() {
     }
   ]
 
-  // BROWSER FRAME HEADER
+  // Browser preview header
   const BrowserHeader = ({ page }) => (
     <div className="h-11 bg-[#120308] border-b border-white/10 flex items-center px-4 gap-2">
       <div className="w-3 h-3 rounded-full bg-[#ff5f56]" />
@@ -255,7 +204,7 @@ export default function LandingPage() {
     </div>
   )
 
-  // DASHBOARD PREVIEW
+  // Dashboard preview
   const DashboardPreview = () => (
     <div className="p-4 sm:p-6 md:p-8">
       <div className="flex justify-between items-center mb-6">
@@ -269,7 +218,7 @@ export default function LandingPage() {
         </div>
 
         <div className="hidden sm:flex h-8 px-4 bg-black border border-white/10 rounded-full items-center gap-2 text-xs font-mono text-white">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#ff5c7c] animate-pulse" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#ff5c7c]" />
           13:10:04
         </div>
       </div>
@@ -307,21 +256,14 @@ export default function LandingPage() {
             <div className="text-xs font-medium text-white">
               Activity Overview
             </div>
-            <div className="text-[9px] text-white/40">
-              Last 7 days
-            </div>
+            <div className="text-[9px] text-white/40">Last 7 days</div>
           </div>
 
           <div className="flex items-end gap-2 h-32 pt-4">
             {[40, 60, 30, 80, 50, 90, 100].map((height, index) => (
-              <motion.div
+              <div
                 key={index}
-                initial={{ height: 0 }}
-                animate={{ height: `${height}%` }}
-                transition={{
-                  duration: shouldReduceMotion ? 0 : 0.7,
-                  delay: shouldReduceMotion ? 0 : index * 0.07
-                }}
+                style={{ height: `${height}%` }}
                 className="flex-1 bg-[#ff5c7c]/50 rounded-t-sm"
               />
             ))}
@@ -352,9 +294,7 @@ export default function LandingPage() {
 
           <div className="flex items-center gap-6 text-xs">
             <div>
-              <div className="text-[9px] text-white/40 uppercase mb-1">
-                Streak
-              </div>
+              <div className="text-[9px] text-white/40 uppercase mb-1">Streak</div>
               <div className="font-medium text-white flex items-center gap-1">
                 <Flame className="w-3 h-3 text-[#ff5c7c]" />
                 12 days
@@ -362,12 +302,8 @@ export default function LandingPage() {
             </div>
 
             <div>
-              <div className="text-[9px] text-white/40 uppercase mb-1">
-                This Month
-              </div>
-              <div className="font-medium text-white">
-                18 days
-              </div>
+              <div className="text-[9px] text-white/40 uppercase mb-1">This Month</div>
+              <div className="font-medium text-white">18 days</div>
             </div>
           </div>
 
@@ -376,16 +312,8 @@ export default function LandingPage() {
               <span>Progress</span>
               <span className="text-[#ff5c7c]">60%</span>
             </div>
-
             <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: '60%' }}
-                transition={{
-                  duration: shouldReduceMotion ? 0 : 1
-                }}
-                className="h-full bg-[#ff5c7c] rounded-full"
-              />
+              <div className="h-full w-[60%] bg-[#ff5c7c] rounded-full" />
             </div>
           </div>
         </div>
@@ -393,7 +321,7 @@ export default function LandingPage() {
     </div>
   )
 
-  // STUDY PREVIEW
+  // Study preview
   const StudyPreview = () => (
     <div className="p-4 sm:p-6 md:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -407,7 +335,7 @@ export default function LandingPage() {
         </div>
 
         <div className="flex items-center gap-2 rounded-full px-3 py-1.5 bg-[#ff5c7c]/10 border border-[#ff5c7c]/20 text-[#ff8ca5] text-xs">
-          <span className="w-2 h-2 rounded-full bg-[#ff5c7c] animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-[#ff5c7c]" />
           Session Active
         </div>
       </div>
@@ -429,8 +357,7 @@ export default function LandingPage() {
                 strokeWidth="7"
                 fill="none"
               />
-
-              <motion.circle
+              <circle
                 cx="60"
                 cy="60"
                 r="52"
@@ -439,18 +366,12 @@ export default function LandingPage() {
                 strokeLinecap="round"
                 fill="none"
                 strokeDasharray="327"
-                initial={{ strokeDashoffset: 327 }}
-                animate={{ strokeDashoffset: 98 }}
-                transition={{
-                  duration: shouldReduceMotion ? 0 : 1.5
-                }}
+                strokeDashoffset="98"
               />
             </svg>
 
             <div className="absolute text-center">
-              <div className="text-3xl font-bold font-mono text-white">
-                25:00
-              </div>
+              <div className="text-3xl font-bold font-mono text-white">25:00</div>
               <div className="text-[9px] text-white/40 uppercase tracking-wider mt-1">
                 Remaining
               </div>
@@ -470,12 +391,8 @@ export default function LandingPage() {
                 <BookOpen className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-sm text-white font-medium">
-                  Daily Learning
-                </div>
-                <div className="text-[10px] text-white/40">
-                  Keep your momentum
-                </div>
+                <div className="text-sm text-white font-medium">Daily Learning</div>
+                <div className="text-[10px] text-white/40">Keep your momentum</div>
               </div>
             </div>
 
@@ -483,16 +400,8 @@ export default function LandingPage() {
               <span className="text-white/50">Study goal</span>
               <span className="text-[#ff8ca5]">3 / 4 hours</span>
             </div>
-
             <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: '75%' }}
-                transition={{
-                  duration: shouldReduceMotion ? 0 : 1
-                }}
-                className="h-full bg-[#ff5c7c] rounded-full"
-              />
+              <div className="h-full w-[75%] bg-[#ff5c7c] rounded-full" />
             </div>
           </div>
 
@@ -500,39 +409,31 @@ export default function LandingPage() {
             <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
               <Clock className="w-4 h-4 text-[#ff8ca5] mb-3" />
               <div className="text-xl font-bold text-white">3h 20m</div>
-              <div className="text-[10px] text-white/40 mt-1">
-                Focus time
-              </div>
+              <div className="text-[10px] text-white/40 mt-1">Focus time</div>
             </div>
 
             <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
               <Flame className="w-4 h-4 text-[#ff8ca5] mb-3" />
               <div className="text-xl font-bold text-white">14 days</div>
-              <div className="text-[10px] text-white/40 mt-1">
-                Study streak
-              </div>
+              <div className="text-[10px] text-white/40 mt-1">Study streak</div>
             </div>
           </div>
 
           <div className="bg-[#ff5c7c]/10 border border-[#ff5c7c]/20 rounded-2xl p-4 flex items-center justify-between">
             <div>
-              <div className="text-xs font-medium text-white">
-                Weekly consistency
-              </div>
+              <div className="text-xs font-medium text-white">Weekly consistency</div>
               <div className="text-[10px] text-white/50 mt-1">
                 You're building a strong routine
               </div>
             </div>
-            <div className="text-xl font-bold text-[#ff8ca5]">
-              85%
-            </div>
+            <div className="text-xl font-bold text-[#ff8ca5]">85%</div>
           </div>
         </div>
       </div>
     </div>
   )
 
-  // HEALTH PREVIEW
+  // Health preview
   const HealthPreview = () => (
     <div className="p-4 sm:p-6 md:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -559,12 +460,8 @@ export default function LandingPage() {
                 <Dumbbell className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-sm font-semibold text-white">
-                  Daily Workout
-                </div>
-                <div className="text-[10px] text-white/40">
-                  Fitness progress
-                </div>
+                <div className="text-sm font-semibold text-white">Daily Workout</div>
+                <div className="text-[10px] text-white/40">Fitness progress</div>
               </div>
             </div>
             <CheckCircle2 className="w-5 h-5 text-[#ff5c7c]" />
@@ -578,14 +475,7 @@ export default function LandingPage() {
           </div>
 
           <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: '75%' }}
-              transition={{
-                duration: shouldReduceMotion ? 0 : 1
-              }}
-              className="h-full bg-[#ff5c7c] rounded-full"
-            />
+            <div className="h-full w-[75%] bg-[#ff5c7c] rounded-full" />
           </div>
 
           <div className="flex justify-between text-[10px] text-white/40 mt-3">
@@ -595,30 +485,13 @@ export default function LandingPage() {
         </div>
 
         <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-          <div className="text-xs text-white/50 mb-4">
-            Activity Summary
-          </div>
+          <div className="text-xs text-white/50 mb-4">Activity Summary</div>
 
           <div className="space-y-4">
             {[
-              {
-                label: 'Walking',
-                value: '8,420 steps',
-                icon: Activity,
-                percentage: '84%'
-              },
-              {
-                label: 'Hydration',
-                value: '2.0 / 2.5 L',
-                icon: Zap,
-                percentage: '80%'
-              },
-              {
-                label: 'Exercise',
-                value: '45 minutes',
-                icon: Dumbbell,
-                percentage: '75%'
-              }
+              { label: 'Walking', value: '8,420 steps', icon: Activity, percentage: '84%' },
+              { label: 'Hydration', value: '2.0 / 2.5 L', icon: Zap, percentage: '80%' },
+              { label: 'Exercise', value: '45 minutes', icon: Dumbbell, percentage: '75%' }
             ].map((item, index) => {
               const Icon = item.icon
 
@@ -629,19 +502,11 @@ export default function LandingPage() {
                       <Icon className="w-3.5 h-3.5 text-[#ff8ca5]" />
                       {item.label}
                     </div>
-                    <span className="text-[10px] text-white/50">
-                      {item.value}
-                    </span>
+                    <span className="text-[10px] text-white/50">{item.value}</span>
                   </div>
-
                   <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: item.percentage }}
-                      transition={{
-                        duration: shouldReduceMotion ? 0 : 0.8,
-                        delay: shouldReduceMotion ? 0 : index * 0.1
-                      }}
+                    <div
+                      style={{ width: item.percentage }}
                       className="h-full bg-[#ff5c7c] rounded-full"
                     />
                   </div>
@@ -656,31 +521,24 @@ export default function LandingPage() {
         <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
           <Flame className="w-4 h-4 text-[#ff8ca5] mb-3" />
           <div className="text-xl font-bold text-white">21 days</div>
-          <div className="text-[10px] text-white/40 mt-1">
-            Current streak
-          </div>
+          <div className="text-[10px] text-white/40 mt-1">Current streak</div>
         </div>
 
         <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
           <TrendingUp className="w-4 h-4 text-[#ff8ca5] mb-3" />
           <div className="text-xl font-bold text-white">92%</div>
-          <div className="text-[10px] text-white/40 mt-1">
-            Consistency
-          </div>
+          <div className="text-[10px] text-white/40 mt-1">Consistency</div>
         </div>
 
         <div className="col-span-2 md:col-span-1 bg-white/5 border border-white/10 rounded-2xl p-4">
           <Target className="w-4 h-4 text-[#ff8ca5] mb-3" />
           <div className="text-xl font-bold text-white">5 / 6</div>
-          <div className="text-[10px] text-white/40 mt-1">
-            Goals achieved
-          </div>
+          <div className="text-[10px] text-white/40 mt-1">Goals achieved</div>
         </div>
       </div>
     </div>
   )
 
-  // CAROUSEL SLIDE CONTENT
   const renderSlide = () => {
     switch (activeSlide) {
       case 0:
@@ -690,7 +548,6 @@ export default function LandingPage() {
             <DashboardPreview />
           </>
         )
-
       case 1:
         return (
           <>
@@ -698,7 +555,6 @@ export default function LandingPage() {
             <StudyPreview />
           </>
         )
-
       case 2:
         return (
           <>
@@ -706,22 +562,20 @@ export default function LandingPage() {
             <HealthPreview />
           </>
         )
-
       default:
         return null
     }
   }
 
-  // MAIN RETURN
   return (
     <div className="min-h-screen flex flex-col relative overflow-hidden bg-[#0a0104]">
       <AuthModal />
 
-      {/* Background Ambient Glows */}
+      {/* Background ambient glows */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[#ff5c7c]/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute top-[40%] right-0 w-[600px] h-[600px] bg-[#e8264a]/5 rounded-full blur-[100px] pointer-events-none" />
 
-      {/* 1. STICKY NAVBAR */}
+      {/* Navbar */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-[#0a0104]/80 backdrop-blur-xl border-b border-white/5">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -751,10 +605,9 @@ export default function LandingPage() {
         </div>
       </nav>
 
-      {/* MAIN CONTENT */}
       <main className="flex-1 relative z-10 pt-32 pb-24 space-y-32">
 
-        {/* 2. HERO SECTION - STATIC TO PREVENT FLICKERING */}
+        {/* Hero section */}
         <section className="max-w-6xl mx-auto px-6 flex flex-col items-center text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 mb-8">
             <Sparkles className="w-4 h-4 text-[#ff5c7c]" />
@@ -794,15 +647,10 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 3. INTERACTIVE PRODUCT PREVIEW CAROUSEL */}
+        {/* Product preview carousel */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 w-full">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-100px' }}
-            variants={fadeUp}
-            className="text-center mb-12"
-          >
+          {/* Static heading: no entrance animation */}
+          <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#ff5c7c]/10 border border-[#ff5c7c]/20 text-[#ff8ca5] text-xs mb-5">
               <Sparkles className="w-3.5 h-3.5" />
               Explore DAYNIX
@@ -815,13 +663,9 @@ export default function LandingPage() {
             <p className="text-white/50 max-w-2xl mx-auto">
               Discover a clean, distraction-free experience designed to keep you focused on what matters most.
             </p>
-          </motion.div>
+          </div>
 
-          <div
-            className="relative"
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-          >
+          <div className="relative">
             <div className="absolute -inset-8 bg-[#ff5c7c]/10 blur-[100px] rounded-full pointer-events-none" />
 
             <div className="relative rounded-2xl sm:rounded-3xl border border-white/10 bg-[#050001] shadow-[0_20px_80px_-20px_rgba(255,92,124,0.2)] overflow-hidden">
@@ -900,21 +744,17 @@ export default function LandingPage() {
             </div>
 
             <div className="text-center mt-5 text-[10px] text-white/30">
-              {isHovered
-                ? 'Autoplay paused · Explore at your own pace'
-                : shouldReduceMotion
-                  ? 'Use the arrows to explore'
-                  : 'Swipe, click, or use the arrows to explore'}
+              Swipe, click, or use the arrows to explore
             </div>
           </div>
         </section>
 
-        {/* 4. HOW IT WORKS SECTION */}
+        {/* How it works */}
         <section className="max-w-6xl mx-auto px-6">
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: false, amount: 0.4 }}
+            viewport={{ once: true, amount: 0.4 }}
             variants={fadeUp}
             className="text-center mb-16"
           >
@@ -929,47 +769,23 @@ export default function LandingPage() {
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: false, amount: 0.2 }}
-            variants={{
-              hidden: {},
-              visible: {
-                transition: {
-                  staggerChildren: shouldReduceMotion ? 0 : 0.2
-                }
-              }
-            }}
+            viewport={{ once: true, amount: 0.2 }}
+            variants={staggerContainer}
             className="grid grid-cols-1 md:grid-cols-3 gap-6"
           >
-            {/* CARD 1 */}
+            {/* Step 1 */}
             <motion.div
-              variants={howItWorksCardVariants}
-              whileHover={shouldReduceMotion ? {} : {
-                y: -8,
-                rotateX: 2,
-                rotateY: -2,
-                transition: { duration: 0.3 }
-              }}
-              style={{ transformPerspective: 1000 }}
-              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 transition-colors duration-500"
+              variants={cardVariants}
+              whileHover={shouldReduceMotion ? {} : { y: -6 }}
+              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 transition-colors duration-300"
             >
-              <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
+              <div className="absolute top-0 right-0 p-6 opacity-5">
                 <span className="text-8xl font-display font-bold">01</span>
               </div>
 
-              <motion.div
-                animate={shouldReduceMotion ? {} : {
-                  y: [0, -5, 0],
-                  rotate: [0, -3, 3, 0]
-                }}
-                transition={{
-                  duration: 4,
-                  repeat: Infinity,
-                  ease: 'easeInOut'
-                }}
-                className="w-12 h-12 bg-[#ff5c7c]/10 rounded-xl flex items-center justify-center mb-6 text-[#ff5c7c]"
-              >
+              <div className="w-12 h-12 bg-[#ff5c7c]/10 rounded-xl flex items-center justify-center mb-6 text-[#ff5c7c]">
                 <ListTodo className="w-6 h-6" />
-              </motion.div>
+              </div>
 
               <h3 className="text-xl font-display font-semibold text-white mb-3">
                 Create Your Tracks
@@ -981,64 +797,18 @@ export default function LandingPage() {
 
               <div className="space-y-3 relative z-10">
                 {taskItems.map(task => (
-                  <motion.div
-                    key={task.label}
-                    initial={false}
-                    animate={shouldReduceMotion ? {} : {
-                      opacity: [0.45, 1, 1],
-                      x: [8, 0, 0]
-                    }}
-                    transition={{
-                      duration: 0.7,
-                      delay: task.delay,
-                      repeat: Infinity,
-                      repeatDelay: 3
-                    }}
+                  <div
+                    key={task}
                     className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/5"
                   >
-                    <motion.div
-                      initial={false}
-                      animate={shouldReduceMotion ? {} : {
-                        scale: [0.7, 1.15, 1],
-                        backgroundColor: [
-                          'rgba(255,92,124,0.08)',
-                          'rgba(255,92,124,0.3)',
-                          'rgba(255,92,124,0.15)'
-                        ]
-                      }}
-                      transition={{
-                        duration: 0.6,
-                        delay: task.delay,
-                        repeat: Infinity,
-                        repeatDelay: 3
-                      }}
-                      className="w-5 h-5 rounded-md border border-[#ff5c7c]/50 flex items-center justify-center"
-                    >
-                      <motion.div
-                        initial={false}
-                        animate={shouldReduceMotion ? {} : {
-                          opacity: [0, 1, 1],
-                          scale: [0.5, 1.2, 1]
-                        }}
-                        transition={{
-                          duration: 0.5,
-                          delay: task.delay,
-                          repeat: Infinity,
-                          repeatDelay: 3
-                        }}
-                      >
-                        <Check className="w-3 h-3 text-[#ff8ca5]" />
-                      </motion.div>
-                    </motion.div>
-
-                    <span className="text-xs text-white/70">
-                      {task.label}
-                    </span>
-
+                    <div className="w-5 h-5 rounded-md border border-[#ff5c7c]/50 flex items-center justify-center">
+                      <Check className="w-3 h-3 text-[#ff8ca5]" />
+                    </div>
+                    <span className="text-xs text-white/70">{task}</span>
                     <div className="ml-auto">
                       <CheckCircle2 className="w-4 h-4 text-[#ff5c7c]/70" />
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
 
@@ -1048,36 +818,19 @@ export default function LandingPage() {
               </div>
             </motion.div>
 
-            {/* CARD 2 */}
+            {/* Step 2 */}
             <motion.div
-              variants={howItWorksCardVariants}
-              whileHover={shouldReduceMotion ? {} : {
-                y: -8,
-                rotateX: 2,
-                rotateY: 2,
-                transition: { duration: 0.3 }
-              }}
-              style={{ transformPerspective: 1000 }}
-              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 transition-colors duration-500"
+              variants={cardVariants}
+              whileHover={shouldReduceMotion ? {} : { y: -6 }}
+              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 transition-colors duration-300"
             >
-              <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
+              <div className="absolute top-0 right-0 p-6 opacity-5">
                 <span className="text-8xl font-display font-bold">02</span>
               </div>
 
-              <motion.div
-                animate={shouldReduceMotion ? {} : {
-                  scale: [1, 1.12, 1],
-                  y: [0, -3, 0]
-                }}
-                transition={{
-                  duration: 2,
-                  repeat: Infinity,
-                  ease: 'easeInOut'
-                }}
-                className="w-12 h-12 bg-[#ff5c7c]/10 rounded-xl flex items-center justify-center mb-6 text-[#ff5c7c]"
-              >
+              <div className="w-12 h-12 bg-[#ff5c7c]/10 rounded-xl flex items-center justify-center mb-6 text-[#ff5c7c]">
                 <Flame className="w-6 h-6" />
-              </motion.div>
+              </div>
 
               <h3 className="text-xl font-display font-semibold text-white mb-3">
                 Stay Consistent
@@ -1093,35 +846,14 @@ export default function LandingPage() {
                     Current Streak
                   </div>
                   <div className="flex items-center gap-2">
-                    <motion.span
-                      animate={shouldReduceMotion ? {} : {
-                        scale: [1, 1.12, 1]
-                      }}
-                      transition={{
-                        duration: 1.5,
-                        repeat: Infinity
-                      }}
-                      className="text-3xl font-bold text-white"
-                    >
-                      12
-                    </motion.span>
+                    <span className="text-3xl font-bold text-white">12</span>
                     <span className="text-xs text-white/50">days</span>
                   </div>
                 </div>
 
-                <motion.div
-                  animate={shouldReduceMotion ? {} : {
-                    rotate: [0, -10, 10, 0],
-                    scale: [1, 1.1, 1]
-                  }}
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity
-                  }}
-                  className="w-12 h-12 rounded-full bg-[#ff5c7c]/15 flex items-center justify-center"
-                >
+                <div className="w-12 h-12 rounded-full bg-[#ff5c7c]/15 flex items-center justify-center">
                   <Flame className="w-6 h-6 text-[#ff5c7c]" />
-                </motion.div>
+                </div>
               </div>
 
               <div className="grid grid-cols-7 gap-2">
@@ -1135,31 +867,14 @@ export default function LandingPage() {
                 ))}
 
                 {Array.from({ length: 14 }, (_, index) => (
-                  <motion.div
+                  <div
                     key={index}
-                    initial={false}
-                    animate={shouldReduceMotion ? {} : {
-                      backgroundColor: [
-                        'rgba(255,92,124,0.08)',
-                        'rgba(255,92,124,0.35)',
-                        'rgba(255,92,124,0.15)'
-                      ],
-                      scale: [0.9, 1.08, 1]
-                    }}
-                    transition={{
-                      duration: 0.7,
-                      delay: index * 0.07,
-                      repeat: Infinity,
-                      repeatDelay: 4
-                    }}
                     className={`aspect-square rounded-md flex items-center justify-center ${
                       index < 9 ? 'bg-[#ff5c7c]/15' : 'bg-white/[0.04]'
                     }`}
                   >
-                    {index < 9 && (
-                      <Check className="w-3 h-3 text-[#ff8ca5]" />
-                    )}
-                  </motion.div>
+                    {index < 9 && <Check className="w-3 h-3 text-[#ff8ca5]" />}
+                  </div>
                 ))}
               </div>
 
@@ -1169,34 +884,19 @@ export default function LandingPage() {
               </div>
             </motion.div>
 
-            {/* CARD 3 */}
+            {/* Step 3 */}
             <motion.div
-              variants={howItWorksCardVariants}
-              whileHover={shouldReduceMotion ? {} : {
-                y: -8,
-                rotateX: 2,
-                rotateY: -2,
-                transition: { duration: 0.3 }
-              }}
-              style={{ transformPerspective: 1000 }}
-              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 transition-colors duration-500"
+              variants={cardVariants}
+              whileHover={shouldReduceMotion ? {} : { y: -6 }}
+              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 transition-colors duration-300"
             >
-              <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
+              <div className="absolute top-0 right-0 p-6 opacity-5">
                 <span className="text-8xl font-display font-bold">03</span>
               </div>
 
-              <motion.div
-                animate={shouldReduceMotion ? {} : {
-                  y: [0, -5, 0]
-                }}
-                transition={{
-                  duration: 3,
-                  repeat: Infinity
-                }}
-                className="w-12 h-12 bg-[#ff5c7c]/10 rounded-xl flex items-center justify-center mb-6 text-[#ff5c7c]"
-              >
+              <div className="w-12 h-12 bg-[#ff5c7c]/10 rounded-xl flex items-center justify-center mb-6 text-[#ff5c7c]">
                 <BarChart3 className="w-6 h-6" />
-              </motion.div>
+              </div>
 
               <h3 className="text-xl font-display font-semibold text-white mb-3">
                 Understand Your Progress
@@ -1207,35 +907,12 @@ export default function LandingPage() {
               </p>
 
               <div className="flex justify-between items-center mb-3">
-                <span className="text-xs text-white/50">
-                  Weekly progress
-                </span>
-                <motion.span
-                  animate={shouldReduceMotion ? {} : {
-                    opacity: [0.65, 1, 0.65]
-                  }}
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity
-                  }}
-                  className="text-sm font-semibold text-[#ff8ca5]"
-                >
-                  85%
-                </motion.span>
+                <span className="text-xs text-white/50">Weekly progress</span>
+                <span className="text-sm font-semibold text-[#ff8ca5]">85%</span>
               </div>
 
               <div className="h-2 bg-white/10 rounded-full overflow-hidden mb-6">
-                <motion.div
-                  initial={{ width: '0%' }}
-                  whileInView={{ width: '85%' }}
-                  viewport={{ once: false }}
-                  transition={{
-                    duration: shouldReduceMotion ? 0 : 1.5,
-                    delay: shouldReduceMotion ? 0 : 0.3,
-                    ease: 'easeOut'
-                  }}
-                  className="h-full bg-gradient-to-r from-[#ff5c7c] to-[#ff8ca5] rounded-full"
-                />
+                <div className="h-full w-[85%] bg-gradient-to-r from-[#ff5c7c] to-[#ff8ca5] rounded-full" />
               </div>
 
               <div className="flex items-end justify-between gap-2 h-24 px-1">
@@ -1244,33 +921,11 @@ export default function LandingPage() {
                     key={index}
                     className="flex-1 h-full flex flex-col justify-end items-center gap-2"
                   >
-                    <motion.div
-                      initial={{ height: '0%' }}
-                      whileInView={{ height: `${bar.height}%` }}
-                      viewport={{ once: false }}
-                      transition={{
-                        duration: shouldReduceMotion ? 0 : 0.8,
-                        delay: shouldReduceMotion ? 0 : index * 0.1,
-                        ease: 'easeOut'
-                      }}
-                      className="w-full max-w-[24px] bg-[#ff5c7c]/50 rounded-t-md relative overflow-hidden"
-                    >
-                      <motion.div
-                        animate={shouldReduceMotion ? {} : {
-                          opacity: [0.2, 0.7, 0.2]
-                        }}
-                        transition={{
-                          duration: 2.5,
-                          repeat: Infinity,
-                          delay: index * 0.15
-                        }}
-                        className="absolute inset-0 bg-[#ff8ca5]/40"
-                      />
-                    </motion.div>
-
-                    <span className="text-[9px] text-white/30">
-                      {bar.day}
-                    </span>
+                    <div
+                      style={{ height: `${bar.height}%` }}
+                      className="w-full max-w-[24px] bg-[#ff5c7c]/50 rounded-t-md"
+                    />
+                    <span className="text-[9px] text-white/30">{bar.day}</span>
                   </div>
                 ))}
               </div>
@@ -1283,12 +938,12 @@ export default function LandingPage() {
           </motion.div>
         </section>
 
-        {/* 5. FEATURE CARDS SECTION */}
+        {/* Features */}
         <section id="features" className="max-w-6xl mx-auto px-6 scroll-mt-24">
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: false, amount: 0.4 }}
+            viewport={{ once: true, amount: 0.4 }}
             variants={fadeUp}
             className="text-center mb-16"
           >
@@ -1300,39 +955,21 @@ export default function LandingPage() {
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: false, amount: 0.2 }}
-            variants={featureStaggerVariants}
+            viewport={{ once: true, amount: 0.2 }}
+            variants={staggerContainer}
             className="grid grid-cols-1 md:grid-cols-3 gap-6"
           >
-            {/* INTERACTIVE CALENDARS */}
+            {/* Interactive calendars */}
             <motion.div
-              variants={featureCardVariants}
-              whileHover={shouldReduceMotion ? {} : {
-                y: -9,
-                rotateX: 2,
-                rotateY: -2,
-                scale: 1.02
-              }}
-              transition={{ duration: 0.3 }}
-              style={{ transformPerspective: 1000 }}
-              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-500 group relative overflow-hidden"
+              variants={cardVariants}
+              whileHover={shouldReduceMotion ? {} : { y: -6 }}
+              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-300 group relative overflow-hidden"
             >
-              <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl group-hover:bg-[#ff5c7c]/20 transition-all duration-500" />
+              <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl" />
 
-              <motion.div
-                animate={shouldReduceMotion ? {} : {
-                  y: [0, -5, 0],
-                  rotate: [0, -4, 4, 0]
-                }}
-                transition={{
-                  duration: 4,
-                  repeat: Infinity,
-                  ease: 'easeInOut'
-                }}
-                className="w-14 h-14 bg-[#ff5c7c]/10 rounded-2xl flex items-center justify-center mb-6 text-[#ff5c7c] relative z-10"
-              >
+              <div className="w-14 h-14 bg-[#ff5c7c]/10 rounded-2xl flex items-center justify-center mb-6 text-[#ff5c7c] relative z-10">
                 <Calendar className="w-7 h-7" />
-              </motion.div>
+              </div>
 
               <h3 className="text-xl font-display font-semibold text-white mb-3 relative z-10">
                 Interactive Calendars
@@ -1347,13 +984,11 @@ export default function LandingPage() {
                   <span className="text-xs font-medium text-white/70">
                     Weekly activity
                   </span>
-                  <span className="text-[10px] text-[#ff8ca5]">
-                    This week
-                  </span>
+                  <span className="text-[10px] text-[#ff8ca5]">This week</span>
                 </div>
 
                 <div className="grid grid-cols-7 gap-2">
-                  {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => (
+                  {calendarDays.map((day, index) => (
                     <div
                       key={`feature-day-${index}`}
                       className="text-center text-[9px] text-white/30"
@@ -1363,74 +998,20 @@ export default function LandingPage() {
                   ))}
 
                   {[true, true, true, false, true, false, false].map((completed, index) => (
-                    <motion.div
+                    <div
                       key={index}
-                      initial={shouldReduceMotion ? false : {
-                        opacity: 0,
-                        scale: 0.5,
-                        y: 8
-                      }}
-                      whileInView={{
-                        opacity: 1,
-                        scale: 1,
-                        y: 0
-                      }}
-                      viewport={{ once: false }}
-                      transition={{
-                        duration: shouldReduceMotion ? 0 : 0.4,
-                        delay: shouldReduceMotion ? 0 : index * 0.08,
-                        ease: 'easeOut'
-                      }}
-                      animate={shouldReduceMotion ? {} : completed ? {
-                        backgroundColor: [
-                          'rgba(255,92,124,0.12)',
-                          'rgba(255,92,124,0.32)',
-                          'rgba(255,92,124,0.18)'
-                        ]
-                      } : {}}
                       className={`aspect-square rounded-md flex items-center justify-center ${
                         completed ? 'bg-[#ff5c7c]/15' : 'bg-white/[0.04]'
                       }`}
                     >
-                      {completed && (
-                        <motion.div
-                          initial={shouldReduceMotion ? false : {
-                            scale: 0,
-                            rotate: -45
-                          }}
-                          whileInView={{
-                            scale: 1,
-                            rotate: 0
-                          }}
-                          viewport={{ once: false }}
-                          transition={{
-                            duration: shouldReduceMotion ? 0 : 0.35,
-                            delay: shouldReduceMotion ? 0 : index * 0.08 + 0.15
-                          }}
-                        >
-                          <Check className="w-3 h-3 text-[#ff8ca5]" />
-                        </motion.div>
-                      )}
-                    </motion.div>
+                      {completed && <Check className="w-3 h-3 text-[#ff8ca5]" />}
+                    </div>
                   ))}
                 </div>
 
                 <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/5">
-                  <span className="text-[10px] text-white/40">
-                    Weekly completion
-                  </span>
-                  <motion.span
-                    animate={shouldReduceMotion ? {} : {
-                      opacity: [0.6, 1, 0.6]
-                    }}
-                    transition={{
-                      duration: 2,
-                      repeat: Infinity
-                    }}
-                    className="text-[10px] font-semibold text-[#ff8ca5]"
-                  >
-                    4 / 7 days
-                  </motion.span>
+                  <span className="text-[10px] text-white/40">Weekly completion</span>
+                  <span className="text-[10px] font-semibold text-[#ff8ca5]">4 / 7 days</span>
                 </div>
               </div>
 
@@ -1440,35 +1021,17 @@ export default function LandingPage() {
               </div>
             </motion.div>
 
-            {/* ADVANCED ANALYTICS */}
+            {/* Advanced analytics */}
             <motion.div
-              variants={featureCardVariants}
-              whileHover={shouldReduceMotion ? {} : {
-                y: -9,
-                rotateX: 2,
-                rotateY: 2,
-                scale: 1.02
-              }}
-              transition={{ duration: 0.3 }}
-              style={{ transformPerspective: 1000 }}
-              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-500 group relative overflow-hidden"
+              variants={cardVariants}
+              whileHover={shouldReduceMotion ? {} : { y: -6 }}
+              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-300 group relative overflow-hidden"
             >
-              <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl group-hover:bg-[#ff5c7c]/20 transition-all duration-500" />
+              <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl" />
 
-              <motion.div
-                animate={shouldReduceMotion ? {} : {
-                  y: [0, -5, 0],
-                  scale: [1, 1.06, 1]
-                }}
-                transition={{
-                  duration: 3,
-                  repeat: Infinity,
-                  ease: 'easeInOut'
-                }}
-                className="w-14 h-14 bg-[#ff5c7c]/10 rounded-2xl flex items-center justify-center mb-6 text-[#ff5c7c] relative z-10"
-              >
+              <div className="w-14 h-14 bg-[#ff5c7c]/10 rounded-2xl flex items-center justify-center mb-6 text-[#ff5c7c] relative z-10">
                 <BarChart3 className="w-7 h-7" />
-              </motion.div>
+              </div>
 
               <h3 className="text-xl font-display font-semibold text-white mb-3 relative z-10">
                 Advanced Analytics
@@ -1480,84 +1043,34 @@ export default function LandingPage() {
 
               <div className="mt-7 p-4 rounded-2xl bg-black/20 border border-white/5 relative z-10">
                 <div className="flex items-center justify-between mb-5">
-                  <span className="text-xs font-medium text-white/70">
-                    Activity overview
-                  </span>
-                  <span className="text-[10px] text-[#ff8ca5]">
-                    +18.5%
-                  </span>
+                  <span className="text-xs font-medium text-white/70">Activity overview</span>
+                  <span className="text-[10px] text-[#ff8ca5]">+18.5%</span>
                 </div>
 
                 <div className="flex items-end justify-between gap-2 h-24">
                   {[35, 55, 42, 78, 58, 92, 72].map((height, index) => (
-                    <div
-                      key={index}
-                      className="flex-1 h-full flex items-end"
-                    >
-                      <motion.div
-                        initial={{ height: '0%' }}
-                        whileInView={{ height: `${height}%` }}
-                        viewport={{ once: false }}
-                        transition={{
-                          duration: shouldReduceMotion ? 0 : 0.9,
-                          delay: shouldReduceMotion ? 0 : index * 0.1,
-                          ease: [0.22, 1, 0.36, 1]
-                        }}
-                        className="w-full rounded-t-md bg-gradient-to-t from-[#ff5c7c]/40 to-[#ff8ca5] relative overflow-hidden"
-                      >
-                        <motion.div
-                          animate={shouldReduceMotion ? {} : {
-                            opacity: [0.1, 0.45, 0.1]
-                          }}
-                          transition={{
-                            duration: 2.5,
-                            repeat: Infinity,
-                            delay: index * 0.15
-                          }}
-                          className="absolute inset-0 bg-white/30"
-                        />
-                      </motion.div>
+                    <div key={index} className="flex-1 h-full flex items-end">
+                      <div
+                        style={{ height: `${height}%` }}
+                        className="w-full rounded-t-md bg-gradient-to-t from-[#ff5c7c]/40 to-[#ff8ca5]"
+                      />
                     </div>
                   ))}
                 </div>
 
                 <div className="flex justify-between mt-3 text-[9px] text-white/30">
-                  {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => (
+                  {calendarDays.map((day, index) => (
                     <span key={index}>{day}</span>
                   ))}
                 </div>
 
                 <div className="mt-5 pt-4 border-t border-white/5">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] text-white/50">
-                      Weekly progress
-                    </span>
-                    <motion.span
-                      animate={shouldReduceMotion ? {} : {
-                        opacity: [0.6, 1, 0.6]
-                      }}
-                      transition={{
-                        duration: 2,
-                        repeat: Infinity
-                      }}
-                      className="text-[10px] font-semibold text-[#ff8ca5]"
-                    >
-                      85%
-                    </motion.span>
+                    <span className="text-[10px] text-white/50">Weekly progress</span>
+                    <span className="text-[10px] font-semibold text-[#ff8ca5]">85%</span>
                   </div>
-
                   <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: '0%' }}
-                      whileInView={{ width: '85%' }}
-                      viewport={{ once: false }}
-                      transition={{
-                        duration: shouldReduceMotion ? 0 : 1.4,
-                        delay: shouldReduceMotion ? 0 : 0.4,
-                        ease: 'easeOut'
-                      }}
-                      className="h-full rounded-full bg-gradient-to-r from-[#ff5c7c] to-[#ff8ca5]"
-                    />
+                    <div className="h-full w-[85%] rounded-full bg-gradient-to-r from-[#ff5c7c] to-[#ff8ca5]" />
                   </div>
                 </div>
               </div>
@@ -1568,35 +1081,17 @@ export default function LandingPage() {
               </div>
             </motion.div>
 
-            {/* CUSTOM COLLECTIONS */}
+            {/* Custom collections */}
             <motion.div
-              variants={featureCardVariants}
-              whileHover={shouldReduceMotion ? {} : {
-                y: -9,
-                rotateX: 2,
-                rotateY: -2,
-                scale: 1.02
-              }}
-              transition={{ duration: 0.3 }}
-              style={{ transformPerspective: 1000 }}
-              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-500 group relative overflow-hidden"
+              variants={cardVariants}
+              whileHover={shouldReduceMotion ? {} : { y: -6 }}
+              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-300 group relative overflow-hidden"
             >
-              <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl group-hover:bg-[#ff5c7c]/20 transition-all duration-500" />
+              <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl" />
 
-              <motion.div
-                animate={shouldReduceMotion ? {} : {
-                  y: [0, -5, 0],
-                  rotate: [0, -3, 3, 0]
-                }}
-                transition={{
-                  duration: 3.5,
-                  repeat: Infinity,
-                  ease: 'easeInOut'
-                }}
-                className="w-14 h-14 bg-[#ff5c7c]/10 rounded-2xl flex items-center justify-center mb-6 text-[#ff5c7c] relative z-10"
-              >
+              <div className="w-14 h-14 bg-[#ff5c7c]/10 rounded-2xl flex items-center justify-center mb-6 text-[#ff5c7c] relative z-10">
                 <Library className="w-7 h-7" />
-              </motion.div>
+              </div>
 
               <h3 className="text-xl font-display font-semibold text-white mb-3 relative z-10">
                 Custom Collections
@@ -1608,66 +1103,20 @@ export default function LandingPage() {
 
               <div className="mt-7 space-y-3 relative z-10">
                 {[
-                  {
-                    title: 'Fitness',
-                    subtitle: '4 trackers',
-                    icon: Dumbbell,
-                    count: '04'
-                  },
-                  {
-                    title: 'Learning',
-                    subtitle: '3 trackers',
-                    icon: BookOpen,
-                    count: '03'
-                  },
-                  {
-                    title: 'Daily Routine',
-                    subtitle: '5 trackers',
-                    icon: Target,
-                    count: '05'
-                  }
+                  { title: 'Fitness', subtitle: '4 trackers', icon: Dumbbell, count: '04' },
+                  { title: 'Learning', subtitle: '3 trackers', icon: BookOpen, count: '03' },
+                  { title: 'Daily Routine', subtitle: '5 trackers', icon: Target, count: '05' }
                 ].map((collection, index) => {
                   const Icon = collection.icon
 
                   return (
-                    <motion.div
+                    <div
                       key={collection.title}
-                      initial={shouldReduceMotion ? false : {
-                        opacity: 0,
-                        x: 25,
-                        scale: 0.95
-                      }}
-                      whileInView={{
-                        opacity: 1,
-                        x: 0,
-                        scale: 1
-                      }}
-                      viewport={{ once: false }}
-                      transition={{
-                        duration: shouldReduceMotion ? 0 : 0.5,
-                        delay: shouldReduceMotion ? 0 : index * 0.15,
-                        ease: 'easeOut'
-                      }}
-                      whileHover={shouldReduceMotion ? {} : {
-                        x: 5,
-                        backgroundColor: 'rgba(255,92,124,0.09)',
-                        transition: { duration: 0.2 }
-                      }}
                       className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/5"
                     >
-                      <motion.div
-                        animate={shouldReduceMotion ? {} : {
-                          scale: [1, 1.06, 1]
-                        }}
-                        transition={{
-                          duration: 3,
-                          repeat: Infinity,
-                          delay: index * 0.4
-                        }}
-                        className="w-10 h-10 rounded-xl bg-[#ff5c7c]/10 flex items-center justify-center text-[#ff8ca5] shrink-0"
-                      >
+                      <div className="w-10 h-10 rounded-xl bg-[#ff5c7c]/10 flex items-center justify-center text-[#ff8ca5] shrink-0">
                         <Icon className="w-4 h-4" />
-                      </motion.div>
+                      </div>
 
                       <div className="min-w-0">
                         <div className="text-xs font-medium text-white">
@@ -1681,35 +1130,20 @@ export default function LandingPage() {
                       <div className="ml-auto text-[10px] font-mono text-[#ff8ca5]/70">
                         {collection.count}
                       </div>
-                    </motion.div>
+                    </div>
                   )
                 })}
               </div>
 
-              <motion.div
-                initial={shouldReduceMotion ? false : {
-                  opacity: 0,
-                  y: 10
-                }}
-                whileInView={{
-                  opacity: 1,
-                  y: 0
-                }}
-                viewport={{ once: false }}
-                transition={{
-                  duration: shouldReduceMotion ? 0 : 0.5,
-                  delay: shouldReduceMotion ? 0 : 0.5
-                }}
-                className="flex items-center gap-2 mt-5 text-[10px] text-white/30 uppercase tracking-wider relative z-10"
-              >
+              <div className="flex items-center gap-2 mt-5 text-[10px] text-white/30 uppercase tracking-wider relative z-10">
                 <Plus className="w-3 h-3 text-[#ff8ca5]" />
                 Organize your daily life
-              </motion.div>
+              </div>
             </motion.div>
           </motion.div>
         </section>
 
-        {/* 6. BENEFITS & PRIVACY */}
+        {/* Benefits and privacy */}
         <section className="max-w-6xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -1739,9 +1173,7 @@ export default function LandingPage() {
                     <div className="w-6 h-6 rounded-full bg-[#ff5c7c]/20 flex items-center justify-center shrink-0">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#ff5c7c]" />
                     </div>
-                    <span className="text-white/80 font-medium">
-                      {benefit}
-                    </span>
+                    <span className="text-white/80 font-medium">{benefit}</span>
                   </div>
                 ))}
               </div>
@@ -1755,14 +1187,9 @@ export default function LandingPage() {
                   <div className="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center">
                     <Shield className="w-6 h-6 text-white" />
                   </div>
-
                   <div>
-                    <h4 className="text-white font-medium">
-                      Privacy First
-                    </h4>
-                    <p className="text-xs text-white/50">
-                      Your data is yours.
-                    </p>
+                    <h4 className="text-white font-medium">Privacy First</h4>
+                    <p className="text-xs text-white/50">Your data is yours.</p>
                   </div>
                 </div>
 
@@ -1774,7 +1201,7 @@ export default function LandingPage() {
           </motion.div>
         </section>
 
-        {/* 7. FAQ SECTION */}
+        {/* FAQ */}
         <section className="max-w-3xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -1804,9 +1231,7 @@ export default function LandingPage() {
                   aria-expanded={openFaq === index}
                   className="w-full flex items-center justify-between p-5 text-left transition-colors hover:bg-white/[0.02]"
                 >
-                  <span className="font-medium text-white">
-                    {faq.q}
-                  </span>
+                  <span className="font-medium text-white">{faq.q}</span>
 
                   <ChevronDown
                     className={`w-5 h-5 text-white/40 transition-transform duration-300 ${
@@ -1832,7 +1257,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 8. FINAL CTA */}
+        {/* Final CTA */}
         <section className="max-w-4xl mx-auto px-6 text-center pt-12">
           <motion.div
             initial="hidden"
@@ -1857,7 +1282,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      {/* 9. FOOTER */}
+      {/* Footer */}
       <footer className="border-t border-white/10 bg-[#050001] pt-16 pb-8 relative z-10">
         <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
           <div className="col-span-1 md:col-span-1">
