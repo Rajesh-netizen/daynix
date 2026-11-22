@@ -40,7 +40,6 @@ import {
 
 export default function LandingPage() {
   const [, setSearchParams] = useSearchParams()
-
   const shouldReduceMotion = useReducedMotion()
 
   // ---------------------------------------
@@ -184,6 +183,7 @@ export default function LandingPage() {
       }
     }
   }
+
 
   // ---------------------------------------
   // FEATURE CARD ANIMATION VARIANTS
@@ -818,24 +818,24 @@ export default function LandingPage() {
       case 0:
         return (
           <>
-            <BrowserHeader page="dashboard" />
-            <DashboardPreview />
+            {BrowserHeader({ page: 'dashboard' })}
+            {DashboardPreview()}
           </>
         )
 
       case 1:
         return (
           <>
-            <BrowserHeader page="study" />
-            <StudyPreview />
+            {BrowserHeader({ page: 'study' })}
+            {StudyPreview()}
           </>
         )
 
       case 2:
         return (
           <>
-            <BrowserHeader page="health" />
-            <HealthPreview />
+            {BrowserHeader({ page: 'health' })}
+            {HealthPreview()}
           </>
         )
 
@@ -1571,9 +1571,7 @@ export default function LandingPage() {
             className="grid grid-cols-1 md:grid-cols-3 gap-6"
           >
 
-            {/* -------------------------------- */}
             {/* CARD 1 - INTERACTIVE CALENDARS */}
-            {/* -------------------------------- */}
 
             <motion.div
               variants={featureCardVariants}
@@ -1588,11 +1586,7 @@ export default function LandingPage() {
               className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-500 group relative overflow-hidden"
             >
 
-              {/* Ambient Glow */}
-
               <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl group-hover:bg-[#ff5c7c]/20 transition-all duration-500" />
-
-              {/* Animated Calendar Icon */}
 
               <motion.div
                 animate={shouldReduceMotion ? {} : {
@@ -1616,8 +1610,6 @@ export default function LandingPage() {
               <p className="text-sm text-white/50 leading-relaxed relative z-10">
                 Mark your days with a satisfying cross and watch your streak grow day by day.
               </p>
-
-              {/* Calendar Preview */}
 
               <div className="mt-7 p-4 rounded-2xl bg-black/20 border border-white/5 relative z-10">
 
@@ -1698,8 +1690,6 @@ export default function LandingPage() {
 
                 </div>
 
-                {/* Calendar Completion Indicator */}
-
                 <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/5">
 
                   <span className="text-[10px] text-white/40">
@@ -1731,9 +1721,7 @@ export default function LandingPage() {
             </motion.div>
 
 
-            {/* -------------------------------- */}
             {/* CARD 2 - ADVANCED ANALYTICS */}
-            {/* -------------------------------- */}
 
             <motion.div
               variants={featureCardVariants}
@@ -1748,11 +1736,7 @@ export default function LandingPage() {
               className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-500 group relative overflow-hidden"
             >
 
-              {/* Ambient Glow */}
-
               <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl group-hover:bg-[#ff5c7c]/20 transition-all duration-500" />
-
-              {/* Animated Analytics Icon */}
 
               <motion.div
                 animate={shouldReduceMotion ? {} : {
@@ -1777,8 +1761,6 @@ export default function LandingPage() {
                 Beautiful real-time charts that show your total progress and daily consistency.
               </p>
 
-              {/* Analytics Preview */}
-
               <div className="mt-7 p-4 rounded-2xl bg-black/20 border border-white/5 relative z-10">
 
                 <div className="flex items-center justify-between mb-5">
@@ -1792,8 +1774,6 @@ export default function LandingPage() {
                   </span>
 
                 </div>
-
-                {/* Animated Chart */}
 
                 <div className="flex items-end justify-between gap-2 h-24">
 
@@ -1839,8 +1819,6 @@ export default function LandingPage() {
                     <span key={index}>{day}</span>
                   ))}
                 </div>
-
-                {/* Progress Indicator */}
 
                 <div className="mt-5 pt-4 border-t border-white/5">
 
@@ -1893,9 +1871,7 @@ export default function LandingPage() {
             </motion.div>
 
 
-            {/* -------------------------------- */}
             {/* CARD 3 - CUSTOM COLLECTIONS */}
-            {/* -------------------------------- */}
 
             <motion.div
               variants={featureCardVariants}
@@ -1910,11 +1886,7 @@ export default function LandingPage() {
               className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-500 group relative overflow-hidden"
             >
 
-              {/* Ambient Glow */}
-
               <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl group-hover:bg-[#ff5c7c]/20 transition-all duration-500" />
-
-              {/* Animated Library Icon */}
 
               <motion.div
                 animate={shouldReduceMotion ? {} : {
@@ -1938,8 +1910,6 @@ export default function LandingPage() {
               <p className="text-sm text-white/50 leading-relaxed relative z-10">
                 Group your habits into libraries like 'Fitness' or 'Learning' to stay organized.
               </p>
-
-              {/* Collection Preview */}
 
               <div className="mt-7 space-y-3 relative z-10">
 
@@ -2025,8 +1995,6 @@ export default function LandingPage() {
                 })}
 
               </div>
-
-              {/* Collection Footer */}
 
               <motion.div
                 initial={shouldReduceMotion ? false : {
