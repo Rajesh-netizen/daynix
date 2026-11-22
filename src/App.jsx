@@ -28,10 +28,14 @@ import { SplashScreen } from './components/layout/SplashScreen'
 import Tutorial from './components/Tutorial'
 import InviteModal from './components/InviteModal'
 
-// Layouts
+// ==========================================
+// PROTECTED LAYOUT
+// ==========================================
+
 function ProtectedLayout() {
   const { user, loading } = useAuth()
 
+  // Wait until Supabase finishes checking authentication.
   if (loading) {
     return (
       <div className="min-h-screen w-full flex items-center justify-center">
@@ -40,30 +44,38 @@ function ProtectedLayout() {
     )
   }
 
+  // IMPORTANT:
+  // Do not automatically open the login popup.
+  // Send logged-out users to the normal landing page.
   if (!user) {
-    return <Navigate to="/?auth=login" replace />
+    return <Navigate to="/" replace />
   }
 
   const triggerNewTracker = () => {
-    window.dispatchEvent(new CustomEvent('open-create-tracker'))
+    window.dispatchEvent(
+      new CustomEvent('open-create-tracker')
+    )
   }
 
   return (
     <div className="flex flex-col min-h-screen w-full min-w-0 max-w-full relative pb-32 overflow-x-clip">
-
       <main className="flex-1 w-full min-w-0 max-w-full relative overflow-x-clip">
         <Outlet />
       </main>
 
       <FloatingNav onPlusClick={triggerNewTracker} />
-
     </div>
   )
 }
 
+// ==========================================
+// PUBLIC LAYOUT
+// ==========================================
+
 function PublicLayout() {
   const { user, loading } = useAuth()
 
+  // Wait for authentication initialization.
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -72,61 +84,119 @@ function PublicLayout() {
     )
   }
 
+  // Already logged-in users can go to their dashboard.
   if (user) {
     return <Navigate to="/dashboard" replace />
   }
 
+  // Logged-out users can view the landing page.
   return <Outlet />
 }
+
+// ==========================================
+// MAIN APP
+// ==========================================
 
 export default function App() {
   const [showSplash, setShowSplash] = useState(true)
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false)
 
-  // Check for the welcome flag from the URL
   const [searchParams] = useSearchParams()
+
   const isNewUser = searchParams.get('welcome') === 'true'
 
+  // Invite modal event listener.
   useEffect(() => {
-    const handleOpenInvite = () => setIsInviteModalOpen(true)
+    const handleOpenInvite = () => {
+      setIsInviteModalOpen(true)
+    }
 
-    window.addEventListener('open-invite-modal', handleOpenInvite)
+    window.addEventListener(
+      'open-invite-modal',
+      handleOpenInvite
+    )
 
     return () => {
-      window.removeEventListener('open-invite-modal', handleOpenInvite)
+      window.removeEventListener(
+        'open-invite-modal',
+        handleOpenInvite
+      )
     }
   }, [])
 
   return (
     <AuthProvider>
       {showSplash ? (
-        <SplashScreen onComplete={() => setShowSplash(false)} />
+        <SplashScreen
+          onComplete={() => setShowSplash(false)}
+        />
       ) : (
         <>
           <Routes>
 
-            {/* Public Routes */}
+            {/* ==================================
+                PUBLIC ROUTES
+            ================================== */}
+
             <Route element={<PublicLayout />}>
-              <Route path="/" element={<LandingPage />} />
+              <Route
+                path="/"
+                element={<LandingPage />}
+              />
             </Route>
 
-            {/* Protected Routes */}
+            {/* ==================================
+                PROTECTED ROUTES
+            ================================== */}
+
             <Route element={<ProtectedLayout />}>
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/tracks" element={<MyTracks />} />
-              <Route path="/library" element={<Library />} />
-              <Route path="/calendar" element={<CalendarPage />} />
-              <Route path="/tracker/:id" element={<TrackerPage />} />
-              <Route path="/settings" element={<Settings />} />
+
+              <Route
+                path="/dashboard"
+                element={<Dashboard />}
+              />
+
+              <Route
+                path="/tracks"
+                element={<MyTracks />}
+              />
+
+              <Route
+                path="/library"
+                element={<Library />}
+              />
+
+              <Route
+                path="/calendar"
+                element={<CalendarPage />}
+              />
+
+              <Route
+                path="/tracker/:id"
+                element={<TrackerPage />}
+              />
+
+              <Route
+                path="/settings"
+                element={<Settings />}
+              />
+
             </Route>
 
-            <Route path="*" element={<Navigate to="/" replace />} />
+            {/* ==================================
+                UNKNOWN ROUTES
+            ================================== */}
+
+            <Route
+              path="*"
+              element={<Navigate to="/" replace />}
+            />
 
           </Routes>
 
+          {/* Global components */}
           <ToastContainer />
 
-          {/* Global Overlays */}
           <Tutorial forceStart={isNewUser} />
 
           <InviteModal
