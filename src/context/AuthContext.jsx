@@ -5,8 +5,10 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState
+  useState,
+  useCallback
 } from 'react'
+
 import { supabase } from '../lib/supabaseClient'
 
 const AuthContext = createContext(undefined)
@@ -24,25 +26,33 @@ export function AuthProvider({ children }) {
     // Listen for authentication changes.
     const {
       data: { subscription }
-    } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      authEventVersion.current += 1
+    } = supabase.auth.onAuthStateChange(
+      (_event, newSession) => {
+        authEventVersion.current += 1
 
-      if (!mounted) return
+        if (!mounted) return
 
-      setSession(newSession)
-      setUser(newSession?.user ?? null)
-      setLoading(false)
-    })
+        setSession(newSession)
+        setUser(newSession?.user ?? null)
+        setLoading(false)
+      }
+    )
 
-    // Restore the existing session.
+    // Remember the current authentication event version.
     const initialVersion = authEventVersion.current
 
-    supabase.auth.getSession()
-      .then(({ data, error }) => {
+    // Restore the existing Supabase session.
+    const restoreSession = async () => {
+      try {
+        const { data, error } = await supabase.auth.getSession()
+
         if (!mounted) return
 
         if (error) {
-          console.error('Session initialization error:', error)
+          console.error(
+            'Session initialization error:',
+            error
+          )
         }
 
         // Do not overwrite a newer authentication event.
@@ -52,30 +62,43 @@ export function AuthProvider({ children }) {
           setSession(currentSession)
           setUser(currentSession?.user ?? null)
         }
-
-        setLoading(false)
-      })
-      .catch((error) => {
+      } catch (error) {
         if (!mounted) return
 
-        console.error('Unable to restore session:', error)
-        setLoading(false)
-      })
+        console.error(
+          'Unable to restore session:',
+          error
+        )
+      } finally {
+        if (mounted) {
+          setLoading(false)
+        }
+      }
+    }
 
+    restoreSession()
+
+    // Clean up the authentication listener.
     return () => {
       mounted = false
       subscription.unsubscribe()
     }
   }, [])
 
-  const signUp = (credentials) =>
-    supabase.auth.signUp(credentials)
+  // Sign up.
+  const signUp = useCallback((credentials) => {
+    return supabase.auth.signUp(credentials)
+  }, [])
 
-  const signIn = (credentials) =>
-    supabase.auth.signInWithPassword(credentials)
+  // Sign in.
+  const signIn = useCallback((credentials) => {
+    return supabase.auth.signInWithPassword(credentials)
+  }, [])
 
-  const signOut = () =>
-    supabase.auth.signOut()
+  // Sign out.
+  const signOut = useCallback(() => {
+    return supabase.auth.signOut()
+  }, [])
 
   const value = useMemo(() => ({
     user,
@@ -84,7 +107,14 @@ export function AuthProvider({ children }) {
     signUp,
     signIn,
     signOut
-  }), [user, session, loading])
+  }), [
+    user,
+    session,
+    loading,
+    signUp,
+    signIn,
+    signOut
+  ])
 
   return (
     <AuthContext.Provider value={value}>
@@ -97,7 +127,9 @@ export function useAuth() {
   const context = useContext(AuthContext)
 
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider')
+    throw new Error(
+      'useAuth must be used within an AuthProvider'
+    )
   }
 
   return context
