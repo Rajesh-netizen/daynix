@@ -1,59 +1,104 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 import { supabase } from '../lib/supabaseClient'
 
-// 1. Create the context
 const AuthContext = createContext(undefined)
 
-// 2. Export the Provider component
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [session, setSession] = useState(null)
   const [loading, setLoading] = useState(true)
 
+  const authEventVersion = useRef(0)
+
   useEffect(() => {
-    // Get active session on mount
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session)
-      setUser(session?.user ?? null)
+    let mounted = true
+
+    // Listen for authentication changes.
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      authEventVersion.current += 1
+
+      if (!mounted) return
+
+      setSession(newSession)
+      setUser(newSession?.user ?? null)
       setLoading(false)
     })
 
-    // Listen for auth state changes (login, logout, token refresh)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session)
-      setUser(session?.user ?? null)
-      setLoading(false)
-    })
+    // Restore the existing session.
+    const initialVersion = authEventVersion.current
 
-    return () => subscription.unsubscribe()
+    supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (!mounted) return
+
+        if (error) {
+          console.error('Session initialization error:', error)
+        }
+
+        // Do not overwrite a newer authentication event.
+        if (authEventVersion.current === initialVersion) {
+          const currentSession = data?.session ?? null
+
+          setSession(currentSession)
+          setUser(currentSession?.user ?? null)
+        }
+
+        setLoading(false)
+      })
+      .catch((error) => {
+        if (!mounted) return
+
+        console.error('Unable to restore session:', error)
+        setLoading(false)
+      })
+
+    return () => {
+      mounted = false
+      subscription.unsubscribe()
+    }
   }, [])
 
-  // Auth actions
-  const signUp = (credentials) => supabase.auth.signUp(credentials)
-  const signIn = (credentials) => supabase.auth.signInWithPassword(credentials)
-  const signOut = () => supabase.auth.signOut()
+  const signUp = (credentials) =>
+    supabase.auth.signUp(credentials)
+
+  const signIn = (credentials) =>
+    supabase.auth.signInWithPassword(credentials)
+
+  const signOut = () =>
+    supabase.auth.signOut()
+
+  const value = useMemo(() => ({
+    user,
+    session,
+    loading,
+    signUp,
+    signIn,
+    signOut
+  }), [user, session, loading])
 
   return (
-    <AuthContext.Provider 
-      value={{ 
-        user, 
-        session, 
-        loading, 
-        signUp, 
-        signIn, 
-        signOut 
-      }}
-    >
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   )
 }
 
-// 3. Export the custom hook for easy access
 export function useAuth() {
   const context = useContext(AuthContext)
+
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider')
   }
+
   return context
 }

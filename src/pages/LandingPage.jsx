@@ -95,6 +95,7 @@ export default function LandingPage() {
   }
 
   // Automatic carousel rotation
+
   useEffect(() => {
     if (isHovered || shouldReduceMotion) return
 
@@ -112,12 +113,15 @@ export default function LandingPage() {
   // ---------------------------------------
 
   const fadeUp = {
-    hidden: { opacity: 0, y: 30 },
+    hidden: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : 30
+    },
     visible: {
       opacity: 1,
       y: 0,
       transition: {
-        duration: 0.6,
+        duration: shouldReduceMotion ? 0 : 0.6,
         ease: 'easeOut'
       }
     }
@@ -128,7 +132,7 @@ export default function LandingPage() {
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.15
+        staggerChildren: shouldReduceMotion ? 0 : 0.15
       }
     }
   }
@@ -136,7 +140,7 @@ export default function LandingPage() {
   const slideVariants = {
     enter: (direction) => ({
       x: shouldReduceMotion ? 0 : direction * 100,
-      opacity: 0,
+      opacity: shouldReduceMotion ? 1 : 0,
       scale: shouldReduceMotion ? 1 : 0.97
     }),
 
@@ -152,7 +156,7 @@ export default function LandingPage() {
 
     exit: (direction) => ({
       x: shouldReduceMotion ? 0 : direction * -100,
-      opacity: 0,
+      opacity: shouldReduceMotion ? 1 : 0,
       scale: shouldReduceMotion ? 1 : 0.97,
       transition: {
         duration: shouldReduceMotion ? 0 : 0.45,
@@ -160,6 +164,76 @@ export default function LandingPage() {
       }
     })
   }
+
+
+  // ---------------------------------------
+  // HOW IT WORKS CARD ANIMATION VARIANTS
+  // ---------------------------------------
+
+  const howItWorksCardVariants = {
+    hidden: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : 45
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: shouldReduceMotion ? 0 : 0.7,
+        ease: [0.22, 1, 0.36, 1]
+      }
+    }
+  }
+
+  // ---------------------------------------
+  // FEATURE CARD ANIMATION VARIANTS
+  // ---------------------------------------
+
+  const featureCardVariants = {
+    hidden: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : 55,
+      scale: shouldReduceMotion ? 1 : 0.96
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: {
+        duration: shouldReduceMotion ? 0 : 0.75,
+        ease: [0.22, 1, 0.36, 1]
+      }
+    }
+  }
+
+  const featureStaggerVariants = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: shouldReduceMotion ? 0 : 0.22
+      }
+    }
+  }
+
+  const taskItems = [
+    { label: 'Daily Coding', delay: 0.2 },
+    { label: 'Read 20 Pages', delay: 0.5 },
+    { label: 'Morning Workout', delay: 0.8 }
+  ]
+
+  const calendarDays = [
+    'M', 'T', 'W', 'T', 'F', 'S', 'S'
+  ]
+
+  const progressBars = [
+    { day: 'M', height: 40 },
+    { day: 'T', height: 65 },
+    { day: 'W', height: 48 },
+    { day: 'T', height: 85 },
+    { day: 'F', height: 58 },
+    { day: 'S', height: 100 },
+    { day: 'S', height: 75 }
+  ]
 
 
   // ---------------------------------------
@@ -240,7 +314,6 @@ export default function LandingPage() {
 
       </div>
 
-
       {/* Statistics */}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
@@ -273,7 +346,6 @@ export default function LandingPage() {
 
       </div>
 
-
       {/* Dashboard Content */}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -300,8 +372,8 @@ export default function LandingPage() {
                 initial={{ height: 0 }}
                 animate={{ height: `${height}%` }}
                 transition={{
-                  duration: 0.7,
-                  delay: index * 0.07
+                  duration: shouldReduceMotion ? 0 : 0.7,
+                  delay: shouldReduceMotion ? 0 : index * 0.07
                 }}
                 className="flex-1 bg-[#ff5c7c]/50 rounded-t-sm"
               />
@@ -316,7 +388,6 @@ export default function LandingPage() {
           </div>
 
         </div>
-
 
         {/* Tracker Card */}
 
@@ -374,7 +445,9 @@ export default function LandingPage() {
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: '60%' }}
-                transition={{ duration: 1 }}
+                transition={{
+                  duration: shouldReduceMotion ? 0 : 1
+                }}
                 className="h-full bg-[#ff5c7c] rounded-full"
               />
             </div>
@@ -415,7 +488,6 @@ export default function LandingPage() {
 
       </div>
 
-
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
         {/* Timer */}
@@ -451,7 +523,9 @@ export default function LandingPage() {
                 strokeDasharray="327"
                 initial={{ strokeDashoffset: 327 }}
                 animate={{ strokeDashoffset: 98 }}
-                transition={{ duration: 1.5 }}
+                transition={{
+                  duration: shouldReduceMotion ? 0 : 1.5
+                }}
               />
 
             </svg>
@@ -473,7 +547,6 @@ export default function LandingPage() {
           </div>
 
         </div>
-
 
         {/* Study Stats */}
 
@@ -505,13 +578,14 @@ export default function LandingPage() {
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: '75%' }}
-                transition={{ duration: 1 }}
+                transition={{
+                  duration: shouldReduceMotion ? 0 : 1
+                }}
                 className="h-full bg-[#ff5c7c] rounded-full"
               />
             </div>
 
           </div>
-
 
           <div className="grid grid-cols-2 gap-3">
 
@@ -532,7 +606,6 @@ export default function LandingPage() {
             </div>
 
           </div>
-
 
           <div className="bg-[#ff5c7c]/10 border border-[#ff5c7c]/20 rounded-2xl p-4 flex items-center justify-between">
             <div>
@@ -583,7 +656,6 @@ export default function LandingPage() {
 
       </div>
 
-
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
         {/* Workout Card */}
@@ -609,7 +681,6 @@ export default function LandingPage() {
             <CheckCircle2 className="w-5 h-5 text-[#ff5c7c]" />
           </div>
 
-
           <div className="text-3xl font-bold text-white mb-1">
             45 <span className="text-sm text-white/40 font-normal">min</span>
           </div>
@@ -622,7 +693,9 @@ export default function LandingPage() {
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: '75%' }}
-              transition={{ duration: 1 }}
+              transition={{
+                duration: shouldReduceMotion ? 0 : 1
+              }}
               className="h-full bg-[#ff5c7c] rounded-full"
             />
           </div>
@@ -633,7 +706,6 @@ export default function LandingPage() {
           </div>
 
         </div>
-
 
         {/* Health Activity */}
 
@@ -685,7 +757,10 @@ export default function LandingPage() {
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: item.percentage }}
-                      transition={{ duration: 0.8, delay: index * 0.1 }}
+                      transition={{
+                        duration: shouldReduceMotion ? 0 : 0.8,
+                        delay: shouldReduceMotion ? 0 : index * 0.1
+                      }}
                       className="h-full bg-[#ff5c7c] rounded-full"
                     />
                   </div>
@@ -699,7 +774,6 @@ export default function LandingPage() {
         </div>
 
       </div>
-
 
       {/* Health Statistics */}
 
@@ -780,13 +854,11 @@ export default function LandingPage() {
 
       <AuthModal />
 
-
       {/* Background Ambient Glows */}
 
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[#ff5c7c]/10 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="absolute top-[40%] right-0 w-[600px] h-[600px] bg-[#e8264a]/5 rounded-full blur-[100px] pointer-events-none" />
-
 
       {/* 1. STICKY NAVBAR */}
 
@@ -823,11 +895,9 @@ export default function LandingPage() {
 
       </nav>
 
-
       {/* MAIN CONTENT */}
 
       <main className="flex-1 relative z-10 pt-32 pb-24 space-y-32">
-
 
         {/* 2. HERO SECTION */}
 
@@ -845,7 +915,6 @@ export default function LandingPage() {
             </span>
           </motion.div>
 
-
           <motion.h1
             initial="hidden"
             animate="visible"
@@ -860,7 +929,6 @@ export default function LandingPage() {
             </span>
           </motion.h1>
 
-
           <motion.p
             initial="hidden"
             animate="visible"
@@ -869,7 +937,6 @@ export default function LandingPage() {
           >
             DAYNIX is a premium habit tracking system that helps you stay disciplined, visualize your streaks, and organize your life.
           </motion.p>
-
 
           <motion.div
             initial="hidden"
@@ -925,7 +992,6 @@ export default function LandingPage() {
 
           </motion.div>
 
-
           {/* Carousel Container */}
 
           <div
@@ -937,7 +1003,6 @@ export default function LandingPage() {
             {/* Ambient Glow */}
 
             <div className="absolute -inset-8 bg-[#ff5c7c]/10 blur-[100px] rounded-full pointer-events-none" />
-
 
             {/* Browser Frame */}
 
@@ -966,7 +1031,6 @@ export default function LandingPage() {
 
               </AnimatePresence>
 
-
               {/* Slide Counter */}
 
               <div className="absolute top-[54px] right-3 sm:right-5 z-20 px-3 py-1.5 bg-black/60 backdrop-blur-md border border-white/10 rounded-full text-[10px] font-mono text-white/70">
@@ -974,7 +1038,6 @@ export default function LandingPage() {
               </div>
 
             </div>
-
 
             {/* Navigation Controls */}
 
@@ -994,7 +1057,6 @@ export default function LandingPage() {
 
               </div>
 
-
               {/* Controls */}
 
               <div className="flex items-center gap-4">
@@ -1007,7 +1069,6 @@ export default function LandingPage() {
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
-
 
                 {/* Pagination */}
 
@@ -1030,7 +1091,6 @@ export default function LandingPage() {
 
                 </div>
 
-
                 <button
                   type="button"
                   onClick={nextSlide}
@@ -1044,7 +1104,6 @@ export default function LandingPage() {
 
             </div>
 
-
             <div className="text-center mt-5 text-[10px] text-white/30">
               {isHovered
                 ? 'Autoplay paused · Explore at your own pace'
@@ -1056,14 +1115,14 @@ export default function LandingPage() {
         </section>
 
 
-        {/* 4. HOW IT WORKS SECTION */}
+        {/* 4. HOW IT WORKS SECTION - ANIMATED */}
 
         <section className="max-w-6xl mx-auto px-6">
 
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once: false, amount: 0.4 }}
             variants={fadeUp}
             className="text-center mb-16"
           >
@@ -1078,79 +1137,421 @@ export default function LandingPage() {
 
           </motion.div>
 
-
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
-            variants={staggerContainer}
+            viewport={{ once: false, amount: 0.2 }}
+            variants={{
+              hidden: {},
+              visible: {
+                transition: {
+                  staggerChildren: shouldReduceMotion ? 0 : 0.2
+                }
+              }
+            }}
             className="grid grid-cols-1 md:grid-cols-3 gap-6"
           >
 
-            {[
-              {
-                step: '01',
-                title: 'Create Your Tracks',
-                desc: 'Create personalized trackers for the habits and routines you want to build.',
-                icon: ListTodo
-              },
-              {
-                step: '02',
-                title: 'Stay Consistent',
-                desc: 'Record daily progress, mark your calendar, and maintain your streaks.',
-                icon: CheckCircle2
-              },
-              {
-                step: '03',
-                title: 'Understand Your Progress',
-                desc: 'Use calendars and analytics to understand your consistency over time.',
-                icon: BarChart3
-              }
-            ].map((item, index) => {
-              const Icon = item.icon
+            {/* CARD 1 - CREATE YOUR TRACKS */}
 
-              return (
-                <motion.div
-                  key={index}
-                  variants={fadeUp}
-                  className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/30 transition-colors"
-                >
+            <motion.div
+              variants={howItWorksCardVariants}
+              whileHover={shouldReduceMotion ? {} : {
+                y: -8,
+                rotateX: 2,
+                rotateY: -2,
+                transition: { duration: 0.3 }
+              }}
+              style={{ transformPerspective: 1000 }}
+              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 transition-colors duration-500"
+            >
 
-                  <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                    <span className="text-8xl font-display font-bold">
-                      {item.step}
+              <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
+                <span className="text-8xl font-display font-bold">
+                  01
+                </span>
+              </div>
+
+              <motion.div
+                animate={shouldReduceMotion ? {} : {
+                  y: [0, -5, 0],
+                  rotate: [0, -3, 3, 0]
+                }}
+                transition={{
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: 'easeInOut'
+                }}
+                className="w-12 h-12 bg-[#ff5c7c]/10 rounded-xl flex items-center justify-center mb-6 text-[#ff5c7c]"
+              >
+                <ListTodo className="w-6 h-6" />
+              </motion.div>
+
+              <h3 className="text-xl font-display font-semibold text-white mb-3">
+                Create Your Tracks
+              </h3>
+
+              <p className="text-sm text-white/50 leading-relaxed relative z-10 mb-7">
+                Create personalized trackers for the habits and routines you want to build.
+              </p>
+
+              <div className="space-y-3 relative z-10">
+
+                {taskItems.map((task) => (
+                  <motion.div
+                    key={task.label}
+                    initial={false}
+                    animate={shouldReduceMotion ? {} : {
+                      opacity: [0.45, 1, 1],
+                      x: [8, 0, 0]
+                    }}
+                    transition={{
+                      duration: 0.7,
+                      delay: task.delay,
+                      repeat: Infinity,
+                      repeatDelay: 3
+                    }}
+                    className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/5"
+                  >
+
+                    <motion.div
+                      initial={false}
+                      animate={shouldReduceMotion ? {} : {
+                        scale: [0.7, 1.15, 1],
+                        backgroundColor: [
+                          'rgba(255,92,124,0.08)',
+                          'rgba(255,92,124,0.3)',
+                          'rgba(255,92,124,0.15)'
+                        ]
+                      }}
+                      transition={{
+                        duration: 0.6,
+                        delay: task.delay,
+                        repeat: Infinity,
+                        repeatDelay: 3
+                      }}
+                      className="w-5 h-5 rounded-md border border-[#ff5c7c]/50 flex items-center justify-center"
+                    >
+                      <motion.div
+                        initial={false}
+                        animate={shouldReduceMotion ? {} : {
+                          opacity: [0, 1, 1],
+                          scale: [0.5, 1.2, 1]
+                        }}
+                        transition={{
+                          duration: 0.5,
+                          delay: task.delay,
+                          repeat: Infinity,
+                          repeatDelay: 3
+                        }}
+                      >
+                        <Check className="w-3 h-3 text-[#ff8ca5]" />
+                      </motion.div>
+                    </motion.div>
+
+                    <span className="text-xs text-white/70">
+                      {task.label}
                     </span>
+
+                    <div className="ml-auto">
+                      <CheckCircle2 className="w-4 h-4 text-[#ff5c7c]/70" />
+                    </div>
+
+                  </motion.div>
+                ))}
+
+              </div>
+
+              <div className="flex items-center gap-2 mt-6 text-[10px] text-white/30 uppercase tracking-wider">
+                <Plus className="w-3 h-3 text-[#ff8ca5]" />
+                Build your daily routine
+              </div>
+
+            </motion.div>
+
+
+            {/* CARD 2 - STAY CONSISTENT */}
+
+            <motion.div
+              variants={howItWorksCardVariants}
+              whileHover={shouldReduceMotion ? {} : {
+                y: -8,
+                rotateX: 2,
+                rotateY: 2,
+                transition: { duration: 0.3 }
+              }}
+              style={{ transformPerspective: 1000 }}
+              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 transition-colors duration-500"
+            >
+
+              <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
+                <span className="text-8xl font-display font-bold">
+                  02
+                </span>
+              </div>
+
+              <motion.div
+                animate={shouldReduceMotion ? {} : {
+                  scale: [1, 1.12, 1],
+                  y: [0, -3, 0]
+                }}
+                transition={{
+                  duration: 2,
+                  repeat: Infinity,
+                  ease: 'easeInOut'
+                }}
+                className="w-12 h-12 bg-[#ff5c7c]/10 rounded-xl flex items-center justify-center mb-6 text-[#ff5c7c]"
+              >
+                <Flame className="w-6 h-6" />
+              </motion.div>
+
+              <h3 className="text-xl font-display font-semibold text-white mb-3">
+                Stay Consistent
+              </h3>
+
+              <p className="text-sm text-white/50 leading-relaxed relative z-10 mb-7">
+                Record daily progress, mark your calendar, and maintain your streaks.
+              </p>
+
+              <div className="flex items-center justify-between p-4 rounded-xl bg-[#ff5c7c]/[0.07] border border-[#ff5c7c]/15 mb-4">
+
+                <div>
+                  <div className="text-[10px] text-white/40 uppercase tracking-wider mb-1">
+                    Current Streak
                   </div>
 
-                  <div className="w-12 h-12 bg-[#ff5c7c]/10 rounded-xl flex items-center justify-center mb-6 text-[#ff5c7c]">
-                    <Icon className="w-6 h-6" />
+                  <div className="flex items-center gap-2">
+
+                    <motion.span
+                      animate={shouldReduceMotion ? {} : {
+                        scale: [1, 1.12, 1]
+                      }}
+                      transition={{
+                        duration: 1.5,
+                        repeat: Infinity
+                      }}
+                      className="text-3xl font-bold text-white"
+                    >
+                      12
+                    </motion.span>
+
+                    <span className="text-xs text-white/50">
+                      days
+                    </span>
+
                   </div>
+                </div>
 
-                  <h3 className="text-xl font-display font-semibold text-white mb-3">
-                    {item.title}
-                  </h3>
-
-                  <p className="text-sm text-white/50 leading-relaxed relative z-10">
-                    {item.desc}
-                  </p>
-
+                <motion.div
+                  animate={shouldReduceMotion ? {} : {
+                    rotate: [0, -10, 10, 0],
+                    scale: [1, 1.1, 1]
+                  }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity
+                  }}
+                  className="w-12 h-12 rounded-full bg-[#ff5c7c]/15 flex items-center justify-center"
+                >
+                  <Flame className="w-6 h-6 text-[#ff5c7c]" />
                 </motion.div>
-              )
-            })}
+
+              </div>
+
+              <div className="grid grid-cols-7 gap-2">
+
+                {calendarDays.map((day, index) => (
+                  <div
+                    key={`day-${index}`}
+                    className="text-center text-[9px] text-white/30"
+                  >
+                    {day}
+                  </div>
+                ))}
+
+                {Array.from({ length: 14 }, (_, index) => (
+                  <motion.div
+                    key={index}
+                    initial={false}
+                    animate={shouldReduceMotion ? {} : {
+                      backgroundColor: [
+                        'rgba(255,92,124,0.08)',
+                        'rgba(255,92,124,0.35)',
+                        'rgba(255,92,124,0.15)'
+                      ],
+                      scale: [0.9, 1.08, 1]
+                    }}
+                    transition={{
+                      duration: 0.7,
+                      delay: index * 0.07,
+                      repeat: Infinity,
+                      repeatDelay: 4
+                    }}
+                    className={`aspect-square rounded-md flex items-center justify-center ${
+                      index < 9
+                        ? 'bg-[#ff5c7c]/15'
+                        : 'bg-white/[0.04]'
+                    }`}
+                  >
+                    {index < 9 && (
+                      <Check className="w-3 h-3 text-[#ff8ca5]" />
+                    )}
+                  </motion.div>
+                ))}
+
+              </div>
+
+              <div className="flex items-center gap-2 mt-5 text-[10px] text-white/30 uppercase tracking-wider">
+                <Calendar className="w-3 h-3 text-[#ff8ca5]" />
+                Every day counts
+              </div>
+
+            </motion.div>
+
+
+            {/* CARD 3 - UNDERSTAND YOUR PROGRESS */}
+
+            <motion.div
+              variants={howItWorksCardVariants}
+              whileHover={shouldReduceMotion ? {} : {
+                y: -8,
+                rotateX: 2,
+                rotateY: -2,
+                transition: { duration: 0.3 }
+              }}
+              style={{ transformPerspective: 1000 }}
+              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 transition-colors duration-500"
+            >
+
+              <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
+                <span className="text-8xl font-display font-bold">
+                  03
+                </span>
+              </div>
+
+              <motion.div
+                animate={shouldReduceMotion ? {} : {
+                  y: [0, -5, 0]
+                }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity
+                }}
+                className="w-12 h-12 bg-[#ff5c7c]/10 rounded-xl flex items-center justify-center mb-6 text-[#ff5c7c]"
+              >
+                <BarChart3 className="w-6 h-6" />
+              </motion.div>
+
+              <h3 className="text-xl font-display font-semibold text-white mb-3">
+                Understand Your Progress
+              </h3>
+
+              <p className="text-sm text-white/50 leading-relaxed relative z-10 mb-7">
+                Use calendars and analytics to understand your consistency over time.
+              </p>
+
+              <div className="flex justify-between items-center mb-3">
+
+                <span className="text-xs text-white/50">
+                  Weekly progress
+                </span>
+
+                <motion.span
+                  animate={shouldReduceMotion ? {} : {
+                    opacity: [0.65, 1, 0.65]
+                  }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity
+                  }}
+                  className="text-sm font-semibold text-[#ff8ca5]"
+                >
+                  85%
+                </motion.span>
+
+              </div>
+
+              <div className="h-2 bg-white/10 rounded-full overflow-hidden mb-6">
+
+                <motion.div
+                  initial={{ width: '0%' }}
+                  whileInView={{ width: '85%' }}
+                  viewport={{ once: false }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0 : 1.5,
+                    delay: shouldReduceMotion ? 0 : 0.3,
+                    ease: 'easeOut'
+                  }}
+                  className="h-full bg-gradient-to-r from-[#ff5c7c] to-[#ff8ca5] rounded-full"
+                />
+
+              </div>
+
+              <div className="flex items-end justify-between gap-2 h-24 px-1">
+
+                {progressBars.map((bar, index) => (
+                  <div
+                    key={index}
+                    className="flex-1 h-full flex flex-col justify-end items-center gap-2"
+                  >
+
+                    <motion.div
+                      initial={{ height: '0%' }}
+                      whileInView={{
+                        height: `${bar.height}%`
+                      }}
+                      viewport={{ once: false }}
+                      transition={{
+                        duration: shouldReduceMotion ? 0 : 0.8,
+                        delay: shouldReduceMotion ? 0 : index * 0.1,
+                        ease: 'easeOut'
+                      }}
+                      className="w-full max-w-[24px] bg-[#ff5c7c]/50 rounded-t-md relative overflow-hidden"
+                    >
+
+                      <motion.div
+                        animate={shouldReduceMotion ? {} : {
+                          opacity: [0.2, 0.7, 0.2]
+                        }}
+                        transition={{
+                          duration: 2.5,
+                          repeat: Infinity,
+                          delay: index * 0.15
+                        }}
+                        className="absolute inset-0 bg-[#ff8ca5]/40"
+                      />
+
+                    </motion.div>
+
+                    <span className="text-[9px] text-white/30">
+                      {bar.day}
+                    </span>
+
+                  </div>
+                ))}
+
+              </div>
+
+              <div className="flex items-center gap-2 mt-4 text-[10px] text-white/30 uppercase tracking-wider">
+                <TrendingUp className="w-3 h-3 text-[#ff8ca5]" />
+                Visualize your growth
+              </div>
+
+            </motion.div>
 
           </motion.div>
 
         </section>
 
 
-        {/* 5. FEATURE CARDS SECTION */}
+        {/* 5. FEATURE CARDS SECTION - ENHANCED ANIMATIONS */}
 
         <section id="features" className="max-w-6xl mx-auto px-6 scroll-mt-24">
 
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once: false, amount: 0.4 }}
             variants={fadeUp}
             className="text-center mb-16"
           >
@@ -1165,52 +1566,489 @@ export default function LandingPage() {
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
-            variants={staggerContainer}
+            viewport={{ once: false, amount: 0.2 }}
+            variants={featureStaggerVariants}
             className="grid grid-cols-1 md:grid-cols-3 gap-6"
           >
 
-            {[
-              {
-                title: 'Interactive Calendars',
-                desc: 'Mark your days with a satisfying cross and watch your streak grow day by day.',
-                icon: CheckCircle2
-              },
-              {
-                title: 'Advanced Analytics',
-                desc: 'Beautiful real-time charts that show your total progress and daily consistency.',
-                icon: BarChart3
-              },
-              {
-                title: 'Custom Collections',
-                desc: "Group your habits into libraries like 'Fitness' or 'Learning' to stay organized.",
-                icon: Library
-              }
-            ].map((feature, index) => {
-              const Icon = feature.icon
+            {/* -------------------------------- */}
+            {/* CARD 1 - INTERACTIVE CALENDARS */}
+            {/* -------------------------------- */}
 
-              return (
-                <motion.div
-                  key={index}
-                  variants={fadeUp}
-                  className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-all duration-300 group"
-                >
+            <motion.div
+              variants={featureCardVariants}
+              whileHover={shouldReduceMotion ? {} : {
+                y: -9,
+                rotateX: 2,
+                rotateY: -2,
+                scale: 1.02
+              }}
+              transition={{ duration: 0.3 }}
+              style={{ transformPerspective: 1000 }}
+              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-500 group relative overflow-hidden"
+            >
 
-                  <div className="w-14 h-14 bg-[#ff5c7c]/10 rounded-2xl flex items-center justify-center mb-6 text-[#ff5c7c] group-hover:scale-110 transition-transform">
-                    <Icon className="w-7 h-7" />
+              {/* Ambient Glow */}
+
+              <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl group-hover:bg-[#ff5c7c]/20 transition-all duration-500" />
+
+              {/* Animated Calendar Icon */}
+
+              <motion.div
+                animate={shouldReduceMotion ? {} : {
+                  y: [0, -5, 0],
+                  rotate: [0, -4, 4, 0]
+                }}
+                transition={{
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: 'easeInOut'
+                }}
+                className="w-14 h-14 bg-[#ff5c7c]/10 rounded-2xl flex items-center justify-center mb-6 text-[#ff5c7c] relative z-10"
+              >
+                <Calendar className="w-7 h-7" />
+              </motion.div>
+
+              <h3 className="text-xl font-display font-semibold text-white mb-3 relative z-10">
+                Interactive Calendars
+              </h3>
+
+              <p className="text-sm text-white/50 leading-relaxed relative z-10">
+                Mark your days with a satisfying cross and watch your streak grow day by day.
+              </p>
+
+              {/* Calendar Preview */}
+
+              <div className="mt-7 p-4 rounded-2xl bg-black/20 border border-white/5 relative z-10">
+
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-xs font-medium text-white/70">
+                    Weekly activity
+                  </span>
+
+                  <span className="text-[10px] text-[#ff8ca5]">
+                    This week
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-7 gap-2">
+
+                  {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => (
+                    <div
+                      key={`feature-day-${index}`}
+                      className="text-center text-[9px] text-white/30"
+                    >
+                      {day}
+                    </div>
+                  ))}
+
+                  {[true, true, true, false, true, false, false].map((completed, index) => (
+                    <motion.div
+                      key={index}
+                      initial={shouldReduceMotion ? false : {
+                        opacity: 0,
+                        scale: 0.5,
+                        y: 8
+                      }}
+                      whileInView={{
+                        opacity: 1,
+                        scale: 1,
+                        y: 0
+                      }}
+                      viewport={{ once: false }}
+                      transition={{
+                        duration: shouldReduceMotion ? 0 : 0.4,
+                        delay: shouldReduceMotion ? 0 : index * 0.08,
+                        ease: 'easeOut'
+                      }}
+                      animate={shouldReduceMotion ? {} : completed ? {
+                        backgroundColor: [
+                          'rgba(255,92,124,0.12)',
+                          'rgba(255,92,124,0.32)',
+                          'rgba(255,92,124,0.18)'
+                        ]
+                      } : {}}
+                      className={`aspect-square rounded-md flex items-center justify-center ${
+                        completed
+                          ? 'bg-[#ff5c7c]/15'
+                          : 'bg-white/[0.04]'
+                      }`}
+                    >
+                      {completed && (
+                        <motion.div
+                          initial={shouldReduceMotion ? false : {
+                            scale: 0,
+                            rotate: -45
+                          }}
+                          whileInView={{
+                            scale: 1,
+                            rotate: 0
+                          }}
+                          viewport={{ once: false }}
+                          transition={{
+                            duration: shouldReduceMotion ? 0 : 0.35,
+                            delay: shouldReduceMotion ? 0 : index * 0.08 + 0.15
+                          }}
+                        >
+                          <Check className="w-3 h-3 text-[#ff8ca5]" />
+                        </motion.div>
+                      )}
+                    </motion.div>
+                  ))}
+
+                </div>
+
+                {/* Calendar Completion Indicator */}
+
+                <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/5">
+
+                  <span className="text-[10px] text-white/40">
+                    Weekly completion
+                  </span>
+
+                  <motion.span
+                    animate={shouldReduceMotion ? {} : {
+                      opacity: [0.6, 1, 0.6]
+                    }}
+                    transition={{
+                      duration: 2,
+                      repeat: Infinity
+                    }}
+                    className="text-[10px] font-semibold text-[#ff8ca5]"
+                  >
+                    4 / 7 days
+                  </motion.span>
+
+                </div>
+
+              </div>
+
+              <div className="flex items-center gap-2 mt-5 text-[10px] text-white/30 uppercase tracking-wider relative z-10">
+                <CheckCircle2 className="w-3 h-3 text-[#ff8ca5]" />
+                Every day counts
+              </div>
+
+            </motion.div>
+
+
+            {/* -------------------------------- */}
+            {/* CARD 2 - ADVANCED ANALYTICS */}
+            {/* -------------------------------- */}
+
+            <motion.div
+              variants={featureCardVariants}
+              whileHover={shouldReduceMotion ? {} : {
+                y: -9,
+                rotateX: 2,
+                rotateY: 2,
+                scale: 1.02
+              }}
+              transition={{ duration: 0.3 }}
+              style={{ transformPerspective: 1000 }}
+              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-500 group relative overflow-hidden"
+            >
+
+              {/* Ambient Glow */}
+
+              <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl group-hover:bg-[#ff5c7c]/20 transition-all duration-500" />
+
+              {/* Animated Analytics Icon */}
+
+              <motion.div
+                animate={shouldReduceMotion ? {} : {
+                  y: [0, -5, 0],
+                  scale: [1, 1.06, 1]
+                }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  ease: 'easeInOut'
+                }}
+                className="w-14 h-14 bg-[#ff5c7c]/10 rounded-2xl flex items-center justify-center mb-6 text-[#ff5c7c] relative z-10"
+              >
+                <BarChart3 className="w-7 h-7" />
+              </motion.div>
+
+              <h3 className="text-xl font-display font-semibold text-white mb-3 relative z-10">
+                Advanced Analytics
+              </h3>
+
+              <p className="text-sm text-white/50 leading-relaxed relative z-10">
+                Beautiful real-time charts that show your total progress and daily consistency.
+              </p>
+
+              {/* Analytics Preview */}
+
+              <div className="mt-7 p-4 rounded-2xl bg-black/20 border border-white/5 relative z-10">
+
+                <div className="flex items-center justify-between mb-5">
+
+                  <span className="text-xs font-medium text-white/70">
+                    Activity overview
+                  </span>
+
+                  <span className="text-[10px] text-[#ff8ca5]">
+                    +18.5%
+                  </span>
+
+                </div>
+
+                {/* Animated Chart */}
+
+                <div className="flex items-end justify-between gap-2 h-24">
+
+                  {[35, 55, 42, 78, 58, 92, 72].map((height, index) => (
+                    <div
+                      key={index}
+                      className="flex-1 h-full flex items-end"
+                    >
+                      <motion.div
+                        initial={{ height: '0%' }}
+                        whileInView={{
+                          height: `${height}%`
+                        }}
+                        viewport={{ once: false }}
+                        transition={{
+                          duration: shouldReduceMotion ? 0 : 0.9,
+                          delay: shouldReduceMotion ? 0 : index * 0.1,
+                          ease: [0.22, 1, 0.36, 1]
+                        }}
+                        className="w-full rounded-t-md bg-gradient-to-t from-[#ff5c7c]/40 to-[#ff8ca5] relative overflow-hidden"
+                      >
+
+                        <motion.div
+                          animate={shouldReduceMotion ? {} : {
+                            opacity: [0.1, 0.45, 0.1]
+                          }}
+                          transition={{
+                            duration: 2.5,
+                            repeat: Infinity,
+                            delay: index * 0.15
+                          }}
+                          className="absolute inset-0 bg-white/30"
+                        />
+
+                      </motion.div>
+                    </div>
+                  ))}
+
+                </div>
+
+                <div className="flex justify-between mt-3 text-[9px] text-white/30">
+                  {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => (
+                    <span key={index}>{day}</span>
+                  ))}
+                </div>
+
+                {/* Progress Indicator */}
+
+                <div className="mt-5 pt-4 border-t border-white/5">
+
+                  <div className="flex items-center justify-between mb-2">
+
+                    <span className="text-[10px] text-white/50">
+                      Weekly progress
+                    </span>
+
+                    <motion.span
+                      animate={shouldReduceMotion ? {} : {
+                        opacity: [0.6, 1, 0.6]
+                      }}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity
+                      }}
+                      className="text-[10px] font-semibold text-[#ff8ca5]"
+                    >
+                      85%
+                    </motion.span>
+
                   </div>
 
-                  <h3 className="text-xl font-display font-semibold text-white mb-3">
-                    {feature.title}
-                  </h3>
+                  <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
 
-                  <p className="text-sm text-white/50 leading-relaxed">
-                    {feature.desc}
-                  </p>
+                    <motion.div
+                      initial={{ width: '0%' }}
+                      whileInView={{ width: '85%' }}
+                      viewport={{ once: false }}
+                      transition={{
+                        duration: shouldReduceMotion ? 0 : 1.4,
+                        delay: shouldReduceMotion ? 0 : 0.4,
+                        ease: 'easeOut'
+                      }}
+                      className="h-full rounded-full bg-gradient-to-r from-[#ff5c7c] to-[#ff8ca5]"
+                    />
 
-                </motion.div>
-              )
-            })}
+                  </div>
+
+                </div>
+
+              </div>
+
+              <div className="flex items-center gap-2 mt-5 text-[10px] text-white/30 uppercase tracking-wider relative z-10">
+                <TrendingUp className="w-3 h-3 text-[#ff8ca5]" />
+                Visualize your growth
+              </div>
+
+            </motion.div>
+
+
+            {/* -------------------------------- */}
+            {/* CARD 3 - CUSTOM COLLECTIONS */}
+            {/* -------------------------------- */}
+
+            <motion.div
+              variants={featureCardVariants}
+              whileHover={shouldReduceMotion ? {} : {
+                y: -9,
+                rotateX: 2,
+                rotateY: -2,
+                scale: 1.02
+              }}
+              transition={{ duration: 0.3 }}
+              style={{ transformPerspective: 1000 }}
+              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-500 group relative overflow-hidden"
+            >
+
+              {/* Ambient Glow */}
+
+              <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl group-hover:bg-[#ff5c7c]/20 transition-all duration-500" />
+
+              {/* Animated Library Icon */}
+
+              <motion.div
+                animate={shouldReduceMotion ? {} : {
+                  y: [0, -5, 0],
+                  rotate: [0, -3, 3, 0]
+                }}
+                transition={{
+                  duration: 3.5,
+                  repeat: Infinity,
+                  ease: 'easeInOut'
+                }}
+                className="w-14 h-14 bg-[#ff5c7c]/10 rounded-2xl flex items-center justify-center mb-6 text-[#ff5c7c] relative z-10"
+              >
+                <Library className="w-7 h-7" />
+              </motion.div>
+
+              <h3 className="text-xl font-display font-semibold text-white mb-3 relative z-10">
+                Custom Collections
+              </h3>
+
+              <p className="text-sm text-white/50 leading-relaxed relative z-10">
+                Group your habits into libraries like 'Fitness' or 'Learning' to stay organized.
+              </p>
+
+              {/* Collection Preview */}
+
+              <div className="mt-7 space-y-3 relative z-10">
+
+                {[
+                  {
+                    title: 'Fitness',
+                    subtitle: '4 trackers',
+                    icon: Dumbbell,
+                    count: '04'
+                  },
+                  {
+                    title: 'Learning',
+                    subtitle: '3 trackers',
+                    icon: BookOpen,
+                    count: '03'
+                  },
+                  {
+                    title: 'Daily Routine',
+                    subtitle: '5 trackers',
+                    icon: Target,
+                    count: '05'
+                  }
+                ].map((collection, index) => {
+                  const Icon = collection.icon
+
+                  return (
+                    <motion.div
+                      key={collection.title}
+                      initial={shouldReduceMotion ? false : {
+                        opacity: 0,
+                        x: 25,
+                        scale: 0.95
+                      }}
+                      whileInView={{
+                        opacity: 1,
+                        x: 0,
+                        scale: 1
+                      }}
+                      viewport={{ once: false }}
+                      transition={{
+                        duration: shouldReduceMotion ? 0 : 0.5,
+                        delay: shouldReduceMotion ? 0 : index * 0.15,
+                        ease: 'easeOut'
+                      }}
+                      whileHover={shouldReduceMotion ? {} : {
+                        x: 5,
+                        backgroundColor: 'rgba(255,92,124,0.09)',
+                        transition: { duration: 0.2 }
+                      }}
+                      className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/5"
+                    >
+
+                      <motion.div
+                        animate={shouldReduceMotion ? {} : {
+                          scale: [1, 1.06, 1]
+                        }}
+                        transition={{
+                          duration: 3,
+                          repeat: Infinity,
+                          delay: index * 0.4
+                        }}
+                        className="w-10 h-10 rounded-xl bg-[#ff5c7c]/10 flex items-center justify-center text-[#ff8ca5] shrink-0"
+                      >
+                        <Icon className="w-4 h-4" />
+                      </motion.div>
+
+                      <div className="min-w-0">
+                        <div className="text-xs font-medium text-white">
+                          {collection.title}
+                        </div>
+
+                        <div className="text-[10px] text-white/40 mt-1">
+                          {collection.subtitle}
+                        </div>
+                      </div>
+
+                      <div className="ml-auto text-[10px] font-mono text-[#ff8ca5]/70">
+                        {collection.count}
+                      </div>
+
+                    </motion.div>
+                  )
+                })}
+
+              </div>
+
+              {/* Collection Footer */}
+
+              <motion.div
+                initial={shouldReduceMotion ? false : {
+                  opacity: 0,
+                  y: 10
+                }}
+                whileInView={{
+                  opacity: 1,
+                  y: 0
+                }}
+                viewport={{ once: false }}
+                transition={{
+                  duration: shouldReduceMotion ? 0 : 0.5,
+                  delay: shouldReduceMotion ? 0 : 0.5
+                }}
+                className="flex items-center gap-2 mt-5 text-[10px] text-white/30 uppercase tracking-wider relative z-10"
+              >
+                <Plus className="w-3 h-3 text-[#ff8ca5]" />
+                Organize your daily life
+              </motion.div>
+
+            </motion.div>
 
           </motion.div>
 
@@ -1239,7 +2077,6 @@ export default function LandingPage() {
                 We focus on what actually works: simplicity, consistency, and visual progress.
               </p>
 
-
               <div className="space-y-4 pt-4">
 
                 {[
@@ -1265,7 +2102,6 @@ export default function LandingPage() {
               </div>
 
             </motion.div>
-
 
             <motion.div variants={fadeUp} className="relative">
 
@@ -1322,7 +2158,6 @@ export default function LandingPage() {
 
           </motion.div>
 
-
           <div className="space-y-3">
 
             {faqs.map((faq, index) => (
@@ -1349,7 +2184,6 @@ export default function LandingPage() {
                   }`} />
 
                 </button>
-
 
                 <motion.div
                   initial={false}
@@ -1426,7 +2260,6 @@ export default function LandingPage() {
 
           </div>
 
-
           <div>
 
             <h4 className="text-white font-medium mb-4">
@@ -1463,7 +2296,6 @@ export default function LandingPage() {
 
           </div>
 
-
           <div>
 
             <h4 className="text-white font-medium mb-4">
@@ -1494,7 +2326,6 @@ export default function LandingPage() {
 
           </div>
 
-
           <div>
 
             <h4 className="text-white font-medium mb-4">
@@ -1520,7 +2351,6 @@ export default function LandingPage() {
           </div>
 
         </div>
-
 
         <div className="max-w-6xl mx-auto px-6 pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4">
 

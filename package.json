@@ -10,6 +10,8 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
     "@supabase/supabase-js": "^2.119.0",
     "date-fns": "^4.4.0",
     "framer-motion": "^11.18.2",
@@ -20,9 +22,11 @@
     "react-router-dom": "^6.30.6",
     "react-toastify": "^11.2.0",
     "recharts": "^3.10.1",
-    "shepherd.js": "^16.0.0"
+    "shepherd.js": "^16.0.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.3.3",
     "autoprefixer": "^10.6.2",
     "postcss": "^8.5.32",
