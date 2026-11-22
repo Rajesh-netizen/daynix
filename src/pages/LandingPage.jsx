@@ -96,7 +96,7 @@ export default function LandingPage() {
   // Automatic carousel rotation
 
   useEffect(() => {
-    if (isHovered || shouldReduceMotion) return
+    if (true) return
 
     const interval = setInterval(() => {
       setDirection(1)
