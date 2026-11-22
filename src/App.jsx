@@ -1,6 +1,13 @@
+
 import { useState, useEffect } from 'react'
-// 1. Make sure useSearchParams is imported
-import { Routes, Route, Navigate, Outlet, useSearchParams } from 'react-router-dom'
+import {
+  Routes,
+  Route,
+  Navigate,
+  Outlet,
+  useSearchParams
+} from 'react-router-dom'
+
 import { AuthProvider } from './context/AuthContext'
 import useAuth from './hooks/useAuth'
 
@@ -17,60 +24,88 @@ import Settings from './pages/Settings'
 import { Skeleton } from './components/ui/Skeleton'
 import { ToastContainer } from './components/ui/Toast'
 import { FloatingNav } from './components/layout/FloatingNav'
-import { SplashScreen } from './components/layout/SplashScreen' 
+import { SplashScreen } from './components/layout/SplashScreen'
 import Tutorial from './components/Tutorial'
 import InviteModal from './components/InviteModal'
 
 // Layouts
 function ProtectedLayout() {
   const { user, loading } = useAuth()
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><Skeleton className="h-8 w-64" /></div>
-  if (!user) return <Navigate to="/?auth=login" replace /> // Redirect to Landing Page with Login Modal open
+
+  if (loading) {
+    return (
+      <div className="min-h-screen w-full flex items-center justify-center">
+        <Skeleton className="h-8 w-64" />
+      </div>
+    )
+  }
+
+  if (!user) {
+    return <Navigate to="/?auth=login" replace />
+  }
 
   const triggerNewTracker = () => {
     window.dispatchEvent(new CustomEvent('open-create-tracker'))
   }
 
   return (
-    <div className="flex min-h-screen relative pb-32">
-      <main className="flex-1 relative">
+    <div className="flex flex-col min-h-screen w-full min-w-0 max-w-full relative pb-32 overflow-x-clip">
+
+      <main className="flex-1 w-full min-w-0 max-w-full relative overflow-x-clip">
         <Outlet />
       </main>
+
       <FloatingNav onPlusClick={triggerNewTracker} />
+
     </div>
   )
 }
 
 function PublicLayout() {
   const { user, loading } = useAuth()
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><Skeleton className="h-8 w-64" /></div>
-  if (user) return <Navigate to="/dashboard" replace />
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Skeleton className="h-8 w-64" />
+      </div>
+    )
+  }
+
+  if (user) {
+    return <Navigate to="/dashboard" replace />
+  }
+
   return <Outlet />
 }
 
 export default function App() {
   const [showSplash, setShowSplash] = useState(true)
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false)
-  
+
   // Check for the welcome flag from the URL
-  const [searchParams] = useSearchParams();
-  const isNewUser = searchParams.get('welcome') === 'true';
+  const [searchParams] = useSearchParams()
+  const isNewUser = searchParams.get('welcome') === 'true'
 
   useEffect(() => {
     const handleOpenInvite = () => setIsInviteModalOpen(true)
+
     window.addEventListener('open-invite-modal', handleOpenInvite)
-    return () => window.removeEventListener('open-invite-modal', handleOpenInvite)
+
+    return () => {
+      window.removeEventListener('open-invite-modal', handleOpenInvite)
+    }
   }, [])
 
   return (
     <AuthProvider>
-      {/* If showSplash is true, render ONLY the SplashScreen */}
       {showSplash ? (
         <SplashScreen onComplete={() => setShowSplash(false)} />
       ) : (
         <>
           <Routes>
-            {/* Public Routes (Only Landing Page now) */}
+
+            {/* Public Routes */}
             <Route element={<PublicLayout />}>
               <Route path="/" element={<LandingPage />} />
             </Route>
@@ -86,16 +121,17 @@ export default function App() {
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />
+
           </Routes>
-          
+
           <ToastContainer />
-          
+
           {/* Global Overlays */}
           <Tutorial forceStart={isNewUser} />
-          
-          <InviteModal 
-            open={isInviteModalOpen} 
-            onClose={() => setIsInviteModalOpen(false)} 
+
+          <InviteModal
+            open={isInviteModalOpen}
+            onClose={() => setIsInviteModalOpen(false)}
           />
         </>
       )}

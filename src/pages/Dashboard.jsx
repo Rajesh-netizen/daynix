@@ -1,38 +1,20 @@
+
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import useAuth from '../hooks/useAuth'
 import { supabase } from '../lib/supabaseClient'
-import { 
+import {
   Layers, Activity, CheckCircle2, Flame, LogOut, MapPin, Plus
 } from 'lucide-react'
 import { Skeleton } from '../components/ui/Skeleton'
 import AdvancedAnalytics from '../components/analytics/AdvancedAnalytics'
 import { getNonRepeatingQuote } from '../lib/quotes'
 
-// --- CUSTOM HOOK FOR AUTO-DETECTING SCREEN SIZE ---
-function useWindowSize() {
-  const [windowSize, setWindowSize] = useState({
-    width: typeof window !== 'undefined' ? window.innerWidth : 1200,
-  });
-
-  useEffect(() => {
-    const handleResize = () => setWindowSize({ width: window.innerWidth });
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  return windowSize;
-}
-
 export default function Dashboard() {
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
-  const { width } = useWindowSize();
-  const isMobile = width < 768;
-  const isSmallMobile = width < 400;
-
   const username = user?.user_metadata?.username || user?.email?.split('@')[0] || 'User'
-  
+
   // --- UI States ---
   const [timeRange, setTimeRange] = useState('7')
   const [isExpanded, setIsExpanded] = useState(false)
@@ -49,12 +31,14 @@ export default function Dashboard() {
     completedToday: 0,
     allTimeCompletions: 0,
   })
+
   const [chartData, setChartData] = useState({
     line: Array(7).fill(0),
     bar: Array(7).fill(0),
     labels: []
   })
 
+  // --- Quote State ---
   const [dailyQuote, setDailyQuote] = useState(null)
 
   // 1. Live Clock
@@ -67,6 +51,7 @@ export default function Dashboard() {
   useEffect(() => {
     async function loadQuote() {
       if (!user) return
+
       const todayStr = new Date().toISOString().split('T')[0]
       const lastQuoteDate = user.user_metadata?.last_quote_date
       const seenIds = user.user_metadata?.seen_quote_ids || []
@@ -93,203 +78,585 @@ export default function Dashboard() {
         console.error("Failed to save daily quote:", err)
       }
     }
+
     loadQuote()
   }, [user])
 
-  // 3. Analytics Logic
+  // 3. Fetch Live Analytics Data
   const fetchAnalytics = useCallback(async () => {
     if (!user) return
+
     try {
-      const { data: trackers } = await supabase.from('trackers').select('*').eq('user_id', user.id)
-      if (!trackers) return
+      const { data: trackers, error: trackersError } = await supabase
+        .from('trackers')
+        .select('*')
+        .eq('user_id', user.id)
+
+      if (trackersError) throw trackersError
+
       const trackerIds = trackers.map(t => t.id)
       let completions = []
+
       if (trackerIds.length > 0) {
-        const { data: compData } = await supabase.from('completions').select('*').in('tracker_id', trackerIds)
-        completions = compData || []
+        const { data: compData, error: compError } = await supabase
+          .from('completions')
+          .select('*')
+          .in('tracker_id', trackerIds)
+
+        if (compError) throw compError
+        completions = compData
       }
-      const todayString = new Date().toLocaleDateString('en-US') 
+
+      const today = new Date()
+      const todayString = today.toLocaleDateString('en-US')
+
+      const activeCount = trackers.filter(t => !t.archived_at).length
+
+      const todayCount = completions.filter(c => {
+        const dateValue = c.completion_date || c.date || c.completed_at || c.created_at
+        if (!dateValue) return false
+        return new Date(dateValue).toLocaleDateString('en-US') === todayString
+      }).length
+
+      const allTimeCount = completions.length
+
       setStats({
         totalTrackers: trackers.length,
-        activeTrackers: trackers.filter(t => !t.archived_at).length,
-        completedToday: completions.filter(c => new Date(c.created_at).toLocaleDateString('en-US') === todayString).length,
-        allTimeCompletions: completions.length,
+        activeTrackers: activeCount,
+        completedToday: todayCount,
+        allTimeCompletions: allTimeCount,
       })
+
+      // Process Charts (Last 7 Days)
       const last7Days = [...Array(7)].map((_, i) => {
-        const d = new Date(); d.setDate(d.getDate() - (6 - i));
+        const d = new Date()
+        d.setDate(d.getDate() - (6 - i))
         return d.toLocaleDateString('en-US')
       })
-      const dailyCounts = last7Days.map(ds => completions.filter(c => new Date(c.created_at).toLocaleDateString('en-US') === ds).length)
-      let runningTotal = 0
-      setChartData({
-        line: dailyCounts.map(count => { runningTotal += count; return runningTotal }),
-        bar: dailyCounts,
-        labels: last7Days.map(d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))
+
+      const dailyCounts = last7Days.map(dateString => {
+        return completions.filter(c => {
+          const dateValue = c.completion_date || c.date || c.completed_at || c.created_at
+          if (!dateValue) return false
+          return new Date(dateValue).toLocaleDateString('en-US') === dateString
+        }).length
       })
-    } catch (err) { console.error(err) } finally { setLoading(false) }
+
+      let runningTotal = 0
+      const cumulativeCounts = dailyCounts.map(count => {
+        runningTotal += count
+        return runningTotal
+      })
+
+      setChartData({
+        line: cumulativeCounts,
+        bar: dailyCounts,
+        labels: last7Days.map(d => new Date(d).toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric'
+        }))
+      })
+
+    } catch (err) {
+      console.error("Error fetching analytics:", err)
+    } finally {
+      setLoading(false)
+    }
   }, [user])
 
+  // 4. Initial Fetch & Window Focus Re-fetch
   useEffect(() => {
-    fetchAnalytics();
+    fetchAnalytics()
     window.addEventListener('focus', fetchAnalytics)
     return () => window.removeEventListener('focus', fetchAnalytics)
   }, [fetchAnalytics])
 
+  // 5. Live Supabase Subscription
   useEffect(() => {
-    const handleClickOutside = (e) => { if (islandRef.current && !islandRef.current.contains(e.target)) setIsExpanded(false) }
-    document.addEventListener("mousedown", handleClickOutside); return () => document.removeEventListener("mousedown", handleClickOutside)
-  }, [])
+    if (!user) return
 
+    const channel = supabase
+      .channel('dashboard_changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'trackers' }, fetchAnalytics)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'completions' }, fetchAnalytics)
+      .subscribe()
+
+    return () => supabase.removeChannel(channel)
+  }, [user, fetchAnalytics])
+
+  // 6. Click Outside to Close Island
   useEffect(() => {
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(async (pos) => {
-        const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&localityLanguage=en`);
-        const data = await res.json();
-        setLocationString(`${data.city || data.locality}, ${data.principalSubdivision || ''}`);
-      }, () => setLocationString("Location blocked"));
+    const handleClickOutside = (event) => {
+      if (islandRef.current && !islandRef.current.contains(event.target)) {
+        setIsExpanded(false)
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside)
+    document.addEventListener("touchstart", handleClickOutside)
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+      document.removeEventListener("touchstart", handleClickOutside)
     }
   }, [])
 
-  const timeString = currentTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })
-  const [weekday, ...restOfDate] = currentTime.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).split(',')
+  // 7. Fetch Real Location
+  useEffect(() => {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          try {
+            const { latitude, longitude } = position.coords
+            const res = await fetch(
+              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
+            )
+            const data = await res.json()
+            const city = data.city || data.locality || data.principalSubdivision
+            const region = data.principalSubdivision || data.countryName
+            setLocationString(`${city}, ${region}`)
+          } catch (error) {
+            setLocationString("Location unavailable")
+          }
+        },
+        () => setLocationString("Location blocked")
+      )
+    } else {
+      setLocationString("Geolocation unsupported")
+    }
+  }, [])
+
+  const handleMouseEnter = () => {
+    if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current)
+    setIsExpanded(true)
+  }
+
+  const handleMouseLeave = () => {
+    hoverTimeoutRef.current = setTimeout(() => setIsExpanded(false), 150)
+  }
+
+  const timeString = currentTime.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  })
+
+  const dateString = currentTime.toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric'
+  })
+
+  const [weekday, ...restOfDate] = dateString.split(',')
 
   const maxLineVal = Math.max(...chartData.line, 1)
+
   const linePath = useMemo(() => {
+    if (!chartData.line || chartData.line.length === 0) {
+      return "M 0,100 L 100,100"
+    }
+
     const stepX = 100 / (chartData.line.length - 1)
-    return chartData.line.map((val, i) => `${i === 0 ? 'M' : 'L'} ${i * stepX},${100 - (val / maxLineVal) * 80}`).join(' ')
+
+    return chartData.line.map((val, i) => {
+      const x = i * stepX
+      const y = 100 - (val / maxLineVal) * 80
+      return `${i === 0 ? 'M' : 'L'} ${x},${y}`
+    }).join(' ')
   }, [chartData.line, maxLineVal])
 
   return (
-    <div className="min-h-screen pb-32 relative overflow-x-hidden bg-[#050102]">
-      {/* Background Glow */}
-      <div className="absolute top-[-10%] left-[-10%] w-[300px] md:w-[500px] h-[300px] md:h-[500px] bg-[#ff5c7c]/10 rounded-full blur-[80px] md:blur-[100px] pointer-events-none" />
+    <div className="w-full min-w-0 min-h-screen pb-32 relative overflow-x-hidden">
 
-      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 relative z-10">
-        
-        {/* Logout */}
-        <div className="w-full flex justify-end mb-2">
-          <button onClick={signOut} className="p-2 rounded-xl bg-white/5 border border-white/10 text-white/50 hover:text-white transition-all"><LogOut size={18} /></button>
+      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-[#ff5c7c]/10 rounded-full blur-[100px] pointer-events-none" />
+
+      {/* MAIN RESPONSIVE CONTAINER */}
+      <div className="w-full min-w-0 max-w-xl lg:max-w-7xl mx-auto px-3 sm:px-4 md:px-8 pt-6 relative z-10 flex flex-col items-stretch">
+
+        {/* SIGN OUT */}
+        <div className="w-full min-w-0 flex justify-end mb-2 h-10">
+          <button
+            onClick={signOut}
+            className="p-2 rounded-xl bg-white/5 border border-white/10 text-white/50 hover:text-white hover:bg-white/10 transition-all z-20 relative"
+          >
+            <LogOut size={18} />
+          </button>
         </div>
 
-        {/* --- DYNAMIC ISLAND (RESPONSIVE) --- */}
-        <div className="w-full flex justify-center mb-8 relative h-[160px] md:h-[200px]">
+        {/* --- DYNAMIC ISLAND --- */}
+        <div className="w-full min-w-0 flex justify-center mb-8 relative h-[220px]">
+
           <div className={`
-              absolute top-0 left-1/2 -translate-x-1/2 bg-gradient-to-b from-white/[0.05] to-transparent border border-white/[0.05] rounded-[2.5rem] transition-all duration-500 pointer-events-none
-              ${isExpanded ? 'w-[90vw] max-w-[330px] h-[180px] mt-2 opacity-100' : 'w-[160px] md:w-[220px] h-[60px] md:h-[80px] mt-[30px] md:mt-[40px] opacity-100'}
+            absolute top-0 left-1/2 -translate-x-1/2
+            max-w-[calc(100vw-2rem)]
+            bg-gradient-to-b from-white/[0.05] to-white/[0.01] border border-white/[0.05]
+            shadow-[0_0_40px_rgba(0,0,0,0.2)] rounded-[2.5rem]
+            transition-all duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] pointer-events-none
+            ${isExpanded ? 'w-[330px] h-[190px] mt-2 opacity-100' : 'w-[220px] h-[80px] mt-[35px] opacity-100'}
           `} />
 
-          <div 
+          <div
             ref={islandRef}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
             onClick={() => setIsExpanded(!isExpanded)}
             className={`
-              absolute top-0 left-1/2 -translate-x-1/2 z-10 bg-[#0c0406] backdrop-blur-3xl border border-white/10 flex flex-col items-center overflow-hidden cursor-pointer transition-all duration-500 shadow-2xl
-              ${isExpanded ? 'w-[85vw] max-w-[280px] rounded-[1.5rem] py-5 px-5 mt-6' : 'w-[140px] md:w-[190px] h-[44px] md:h-[50px] rounded-[1.5rem] mt-[45px] md:mt-[55px] justify-center'}
+              absolute top-0 left-1/2 -translate-x-1/2 z-10
+              max-w-[calc(100vw-2rem)]
+              bg-[#050102]/95 backdrop-blur-3xl border border-white/10
+              flex flex-col items-center justify-start overflow-hidden cursor-pointer
+              transition-all duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]
+              shadow-[0_20px_50px_rgba(0,0,0,0.5)]
+              ${isExpanded
+                ? 'w-[260px] rounded-[1.5rem] py-5 px-5 shadow-[0_20px_40px_rgba(0,0,0,0.8)] mt-7'
+                : 'w-[190px] h-[50px] rounded-[1.5rem] py-0 px-4 mt-[50px]'
+              }
             `}
           >
-            <div className={`flex items-center justify-center gap-2 transition-all ${isExpanded ? 'mb-4' : ''}`}>
-              <div className="w-2 h-2 rounded-full bg-[#ff4b72] animate-pulse shadow-[0_0_8px_#ff4b72]" />
-              <span className={`font-mono font-bold tracking-tight text-white ${isSmallMobile ? 'text-sm' : 'text-base md:text-lg'}`}>{timeString}</span>
+
+            <div className={`flex items-center justify-center gap-2.5 transition-all duration-300 w-full min-w-0 ${isExpanded ? 'mb-4 h-6' : 'h-full'}`}>
+              <div className="w-2.5 h-2.5 rounded-full bg-[#ff4b72] shadow-[0_0_8px_#ff4b72] shrink-0" />
+              <span className="font-mono text-lg font-semibold tracking-wider text-white whitespace-nowrap">
+                {timeString}
+              </span>
             </div>
 
-            {isExpanded && (
-              <div className="w-full animate-in fade-in slide-in-from-top-2 duration-300">
-                <div className="w-full h-px bg-white/10 mb-4" />
-                <p className="text-white text-sm md:text-base font-medium mb-2 text-center truncate">
-                  <span className="text-[#ff4b72]">{weekday}</span>, {restOfDate}
-                </p>
-                <div className="flex items-center justify-center gap-1.5 text-white/40 text-xs truncate">
-                  <MapPin size={12} /> <span>{locationString}</span>
-                </div>
+            <div className={`flex flex-col items-center justify-center w-full min-w-0 transition-all duration-500 overflow-hidden ${isExpanded ? 'max-h-[150px] opacity-100 delay-100' : 'max-h-0 opacity-0'}`}>
+              <div className="w-full h-px bg-white/10 mb-4" />
+
+              <p className="text-white text-base font-medium mb-3 text-center break-words">
+                <span className="text-[#ff4b72]">{weekday}</span>,{restOfDate}
+              </p>
+
+              <div className="flex items-center gap-1.5 text-white/50 text-sm min-w-0 max-w-full">
+                <MapPin size={14} className="shrink-0" />
+                <span className="truncate">{locationString}</span>
               </div>
-            )}
+            </div>
+
           </div>
         </div>
 
-        {/* --- GREETING & QUOTE (RESPONSIVE) --- */}
-        <div className="text-center mb-10">
-          <p className="text-white/40 text-xs md:text-sm uppercase tracking-widest mb-2">Good Evening</p>
-          <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold text-white tracking-tight mb-6 px-4">
-            Welcome back, <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-white/60">{username}</span>
+        {/* --- GREETING & QUOTE --- */}
+        <div className="text-center mb-10 w-full min-w-0" data-tour="dashboard-header">
+
+          <p className="text-white/50 text-sm mb-1">Good Evening</p>
+
+          <h1 className="text-3xl md:text-5xl font-display font-bold text-white tracking-tight mb-6 break-words">
+            Welcome back, {username}
           </h1>
-          
+
+          {/* DAILY MOTIVATION QUOTE */}
           {dailyQuote && (
-            <div className="inline-flex flex-col items-center w-full max-w-xl mx-auto px-5 md:px-8 py-5 bg-white/[0.03] border border-white/10 rounded-2xl relative backdrop-blur-sm">
+            <div className="flex flex-col items-center w-full min-w-0 max-w-2xl mx-auto px-3 sm:px-6 py-4 bg-white/5 border border-white/10 rounded-2xl relative overflow-hidden backdrop-blur-md">
+
               <div className="absolute top-0 left-0 w-1 h-full bg-[#ff4b72]" />
-              <p className="text-sm md:text-lg font-medium text-white/80 italic leading-relaxed">"{dailyQuote.text}"</p>
-              <p className="text-xs md:text-sm text-[#ff4b72] mt-3 font-bold">— {dailyQuote.author}</p>
+
+              <p className="w-full min-w-0 text-base sm:text-lg md:text-xl font-medium text-white/90 italic text-center relative z-10 break-words [overflow-wrap:anywhere]">
+                "{dailyQuote.text}"
+              </p>
+
+              <p className="text-sm text-[#ff4b72] mt-2 font-semibold break-words max-w-full">
+                — {dailyQuote.author}
+              </p>
+
             </div>
           )}
         </div>
 
-        {/* --- STATS GRID --- */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 mb-10">
-          {[
-            { label: 'Total Trackers', val: stats.totalTrackers, icon: Layers, color: 'text-white/60' },
-            { label: 'Active Trackers', val: stats.activeTrackers, icon: Activity, color: 'text-white/60' },
-            { label: 'Done Today', val: stats.completedToday, icon: CheckCircle2, color: 'text-[#ff4b72]', highlight: true },
-            { label: 'All-Time', val: stats.allTimeCompletions, icon: Flame, color: 'text-white/60' }
-          ].map((s, i) => (
-            <div key={i} className={`card p-4 md:p-6 flex flex-col justify-between border-white/5 ${s.highlight ? 'border-[#ff4b72]/20 bg-[#ff4b72]/5' : ''}`}>
-               <div className="flex items-center gap-2 md:gap-3 mb-4">
-                 <div className="p-2 rounded-lg bg-white/5 border border-white/10"><s.icon size={16} className={s.color} /></div>
-                 <span className="text-[10px] md:text-xs uppercase font-bold text-white/30 leading-tight">{s.label}</span>
-               </div>
-               <span className={`text-2xl md:text-4xl font-bold ${s.highlight ? 'text-[#ff4b72]' : 'text-white'}`}>{loading ? '...' : s.val}</span>
-            </div>
-          ))}
-        </div>
+        {/* --- LIVE STATS CARDS --- */}
+        {loading ? (
 
-        {/* --- CHARTS (RESPONSIVE LABELS) --- */}
-        <div className="card p-5 md:p-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-            <div>
-              <h2 className="text-xl font-bold text-white">Activity Overview</h2>
-              <p className="text-white/40 text-xs md:text-sm">Monitoring your consistency trends.</p>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 mb-10 w-full min-w-0">
+            <Skeleton className="h-32 w-full min-w-0" />
+            <Skeleton className="h-32 w-full min-w-0" />
+            <Skeleton className="h-32 w-full min-w-0" />
+            <Skeleton className="h-32 w-full min-w-0" />
+          </div>
+
+        ) : (
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 mb-10 w-full min-w-0">
+
+            {/* TOTAL TRACKERS */}
+            <div className="card min-w-0 p-3 sm:p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden group">
+
+              <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 blur-2xl rounded-full pointer-events-none" />
+
+              <div className="flex items-center gap-2 sm:gap-3 mb-4 min-w-0 relative">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
+                  <Layers size={18} className="text-white/60" />
+                </div>
+
+                <span className="text-[10px] sm:text-[11px] lg:text-xs uppercase tracking-wider font-semibold text-white/40 min-w-0">
+                  Total<br />Trackers
+                </span>
+              </div>
+
+              <span className="text-3xl sm:text-4xl font-bold text-white relative">
+                {stats.totalTrackers}
+              </span>
             </div>
-            <div className="flex bg-black/40 p-1 rounded-xl border border-white/5 w-fit">
-              {['7', '30'].map(r => (
-                <button key={r} onClick={() => setTimeRange(r)} className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all ${timeRange === r ? 'bg-[#ff4b72] text-white' : 'text-white/30'}`}>{r} Days</button>
-              ))}
+
+            {/* ACTIVE TRACKERS */}
+            <div className="card min-w-0 p-3 sm:p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden group">
+
+              <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 blur-2xl rounded-full pointer-events-none" />
+
+              <div className="flex items-center gap-2 sm:gap-3 mb-4 min-w-0 relative">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
+                  <Activity size={18} className="text-white/60" />
+                </div>
+
+                <span className="text-[10px] sm:text-[11px] lg:text-xs uppercase tracking-wider font-semibold text-white/40 min-w-0">
+                  Active<br />Trackers
+                </span>
+              </div>
+
+              <span className="text-3xl sm:text-4xl font-bold text-white relative">
+                {stats.activeTrackers}
+              </span>
+            </div>
+
+            {/* COMPLETED TODAY */}
+            <div className="card min-w-0 p-3 sm:p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden border-[#ff4b72]/30 shadow-[0_0_20px_rgba(255,75,114,0.05)]">
+
+              <div className="absolute top-0 right-0 w-24 h-24 bg-[#ff4b72]/10 blur-2xl rounded-full pointer-events-none" />
+
+              <div className="flex items-center gap-2 sm:gap-3 mb-4 min-w-0 relative">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-[#ff4b72]/10 border border-[#ff4b72]/20 flex items-center justify-center">
+                  <CheckCircle2 size={18} className="text-[#ff4b72]" />
+                </div>
+
+                <span className="text-[10px] sm:text-[11px] lg:text-xs uppercase tracking-wider font-semibold text-white/40 min-w-0">
+                  Completed<br />Today
+                </span>
+              </div>
+
+              <span className="text-3xl sm:text-4xl font-bold text-[#ff4b72] relative">
+                {stats.completedToday}
+              </span>
+            </div>
+
+            {/* ALL-TIME COMPLETIONS */}
+            <div className="card min-w-0 p-3 sm:p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden group">
+
+              <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 blur-2xl rounded-full pointer-events-none" />
+
+              <div className="flex items-center gap-2 sm:gap-3 mb-4 min-w-0 relative">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
+                  <Flame size={18} className="text-white/60" />
+                </div>
+
+                <span className="text-[10px] sm:text-[11px] lg:text-xs uppercase tracking-wider font-semibold text-white/40 min-w-0">
+                  All-Time<br />Completions
+                </span>
+              </div>
+
+              <span className="text-3xl sm:text-4xl font-bold text-white relative">
+                {stats.allTimeCompletions}
+              </span>
+            </div>
+
+          </div>
+        )}
+
+        {/* --- LIVE ACTIVITY OVERVIEW CHART --- */}
+        <div className="card p-4 sm:p-6 md:p-8 w-full min-w-0 max-w-full overflow-hidden">
+
+          <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0">
+
+            <div className="min-w-0">
+              <h2 className="text-xl md:text-2xl font-semibold text-white">
+                Activity Overview
+              </h2>
+
+              <p className="text-white/40 text-sm mt-1 break-words">
+                Your consistency over the last {timeRange} days.
+              </p>
+            </div>
+
+            <div className="flex bg-black/20 p-1 rounded-xl w-fit max-w-full border border-white/5 shrink-0">
+
+              <button
+                onClick={() => setTimeRange('7')}
+                className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all ${timeRange === '7' ? 'bg-white/10 text-white shadow-sm' : 'text-white/40 hover:text-white/80'}`}
+              >
+                7 Days
+              </button>
+
+              <button
+                onClick={() => setTimeRange('30')}
+                className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all ${timeRange === '30' ? 'bg-white/10 text-white shadow-sm' : 'text-white/40 hover:text-white/80'}`}
+              >
+                30 Days
+              </button>
+
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            {/* Line Chart */}
-            <div className="h-64 relative">
-              <div className="absolute inset-0 flex flex-col justify-between text-[10px] text-white/20 pb-8">
-                {[maxLineVal, 0].map(v => <span key={v}>{v}</span>)}
+          {stats.totalTrackers === 0 ? (
+
+            <div className="flex flex-col items-center justify-center py-12 text-center min-w-0">
+
+              <div className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center mb-4">
+                <Activity size={32} className="text-white/20" />
               </div>
-              <div className="ml-8 h-full">
-                <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-[calc(100%-2rem)] overflow-visible">
-                  <path d={`M 0,100 L ${linePath.replace('M ', '')} L 100,100 Z`} fill="url(#grad)" opacity="0.1" />
-                  <defs><linearGradient id="grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ff4b72"/><stop offset="100%" stopColor="transparent"/></linearGradient></defs>
-                  <path d={linePath} fill="none" stroke="#ff4b72" strokeWidth="2" strokeLinecap="round" />
-                </svg>
-                <div className="flex justify-between mt-4 text-[10px] text-white/30">
-                  {chartData.labels.slice(0, isMobile ? 4 : 7).map((l, i) => <span key={i}>{l}</span>)}
+
+              <h3 className="text-lg font-semibold text-white mb-2">
+                No analytics yet
+              </h3>
+
+              <p className="text-white/50 mb-6 max-w-md px-2">
+                You need to create a tracker and start checking off days to see your progress charts here.
+              </p>
+
+              <button
+                onClick={() => navigate('/tracks')}
+                className="flex items-center gap-2 px-6 py-3 bg-[#ff4b72] hover:bg-[#ff4b72]/90 text-white rounded-xl font-medium transition-all shadow-[0_0_20px_rgba(255,75,114,0.3)]"
+              >
+                <Plus size={20} />
+                Create First Tracker
+              </button>
+
+            </div>
+
+          ) : (
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 w-full min-w-0">
+
+              {/* LINE CHART */}
+              <div className="relative w-full min-w-0">
+
+                <h3 className="text-[11px] uppercase tracking-wider font-semibold text-white/40 mb-4">
+                  Total Progress Growth
+                </h3>
+
+                <div className="relative h-56 w-full min-w-0">
+
+                  <div className="absolute left-0 top-0 h-full flex flex-col justify-between text-xs text-white/30 pb-6">
+                    <span>{maxLineVal}</span>
+                    <span>{Math.round(maxLineVal * 0.75)}</span>
+                    <span>{Math.round(maxLineVal * 0.5)}</span>
+                    <span>{Math.round(maxLineVal * 0.25)}</span>
+                    <span>0</span>
+                  </div>
+
+                  <div className="ml-6 h-full relative min-w-0">
+
+                    <div className="absolute inset-0 flex flex-col justify-between pb-6">
+                      {[1, 2, 3, 4, 5].map((_, i) => (
+                        <div key={i} className="border-t border-white/5 w-full border-dashed" />
+                      ))}
+                    </div>
+
+                    <svg
+                      viewBox="0 0 100 100"
+                      preserveAspectRatio="none"
+                      className="absolute inset-0 w-full h-[calc(100%-1.5rem)] overflow-visible"
+                    >
+                      <defs>
+                        <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#ff4b72" stopOpacity="0.3" />
+                          <stop offset="100%" stopColor="#ff4b72" stopOpacity="0" />
+                        </linearGradient>
+                      </defs>
+
+                      <path
+                        d={`M 0,100 L ${linePath.replace('M ', '')} L 100,100 Z`}
+                        fill="url(#lineGrad)"
+                      />
+
+                      <path
+                        d={linePath}
+                        fill="none"
+                        stroke="#ff4b72"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        style={{
+                          filter: 'drop-shadow(0 4px 6px rgba(255,75,114,0.4))'
+                        }}
+                      />
+                    </svg>
+
+                    <div className="absolute bottom-0 left-0 w-full flex justify-between gap-1 text-[10px] sm:text-xs text-white/30 pt-2">
+                      {chartData.labels?.slice(0, 4).map((l, i) => (
+                        <span key={i}>{l}</span>
+                      ))}
+                    </div>
+
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Bar Chart */}
-            <div className="h-64 relative">
-               <div className="ml-8 h-full flex items-end justify-between gap-2 pb-8">
-                 {chartData.bar.map((v, i) => (
-                   <div key={i} className="flex-1 bg-[#ff4b72]/20 rounded-t-sm relative group" style={{ height: `${(v / (Math.max(...chartData.bar, 1))) * 100}%` }}>
-                      <div className="absolute inset-0 bg-[#ff4b72] opacity-40 group-hover:opacity-100 transition-opacity" />
-                   </div>
-                 ))}
-               </div>
-               <div className="ml-8 flex justify-between text-[10px] text-white/30">
-                  {chartData.labels.slice(0, isMobile ? 4 : 7).map((l, i) => <span key={i}>{l}</span>)}
-               </div>
+              {/* BAR CHART */}
+              <div className="relative w-full min-w-0">
+
+                <h3 className="text-[11px] uppercase tracking-wider font-semibold text-white/40 mb-4">
+                  Daily Consistency
+                </h3>
+
+                <div className="relative h-56 w-full min-w-0">
+
+                  <div className="absolute left-0 top-0 h-full flex flex-col justify-between text-xs text-white/30 pb-6">
+                    <span>8</span>
+                    <span>6</span>
+                    <span>4</span>
+                    <span>2</span>
+                    <span>0</span>
+                  </div>
+
+                  <div className="ml-6 h-full relative min-w-0">
+
+                    <div className="absolute inset-0 flex flex-col justify-between pb-6">
+                      {[1, 2, 3, 4, 5].map((_, i) => (
+                        <div key={i} className="border-t border-white/5 w-full border-dashed" />
+                      ))}
+                    </div>
+
+                    <div className="absolute inset-0 flex items-end justify-between pb-6 px-2 min-w-0">
+
+                      {chartData.bar?.map((val, i) => {
+                        const heightPercent = val > 0 ? Math.max((val / 8) * 100, 10) : 0
+
+                        return (
+                          <div
+                            key={i}
+                            className="relative group w-8 max-w-[12%]"
+                            style={{ height: `${heightPercent}%` }}
+                          >
+                            {val > 0 && (
+                              <div className="w-full h-full bg-gradient-to-t from-[#ff4b72] to-[#ff8ca5] rounded-sm shadow-[0_0_15px_rgba(255,75,114,0.3)]">
+                                <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity rounded-sm" />
+                              </div>
+                            )}
+                          </div>
+                        )
+                      })}
+
+                    </div>
+
+                    <div className="absolute bottom-0 left-0 w-full flex justify-between gap-1 text-[10px] sm:text-xs text-white/30 pt-2">
+                      {chartData.labels?.slice(0, 4).map((l, i) => (
+                        <span key={i}>{l}</span>
+                      ))}
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
             </div>
-          </div>
+          )}
         </div>
 
-        <div className="w-full mt-6 md:mt-8">
+        {/* --- NEW ADVANCED ANALYTICS SECTION --- */}
+        <div className="w-full min-w-0 max-w-full mt-8 overflow-x-clip">
           <AdvancedAnalytics timeRange={timeRange} />
         </div>
+
       </div>
     </div>
   )
