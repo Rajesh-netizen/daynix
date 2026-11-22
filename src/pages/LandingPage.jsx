@@ -37,21 +37,14 @@ import {
   Coffee
 } from 'lucide-react'
 
-
 export default function LandingPage() {
   const [, setSearchParams] = useSearchParams()
   const shouldReduceMotion = useReducedMotion()
 
-  // ---------------------------------------
   // FAQ STATE
-  // ---------------------------------------
-
   const [openFaq, setOpenFaq] = useState(null)
 
-  // ---------------------------------------
   // CAROUSEL STATE
-  // ---------------------------------------
-
   const [activeSlide, setActiveSlide] = useState(0)
   const [direction, setDirection] = useState(1)
   const [isHovered, setIsHovered] = useState(false)
@@ -76,41 +69,36 @@ export default function LandingPage() {
 
   const nextSlide = () => {
     setDirection(1)
-    setActiveSlide((previous) => (previous + 1) % slides.length)
+    setActiveSlide(previous => (previous + 1) % slides.length)
   }
 
   const previousSlide = () => {
     setDirection(-1)
-    setActiveSlide((previous) =>
+    setActiveSlide(previous =>
       (previous - 1 + slides.length) % slides.length
     )
   }
 
-  const goToSlide = (index) => {
+  const goToSlide = index => {
     if (index === activeSlide) return
 
     setDirection(index > activeSlide ? 1 : -1)
     setActiveSlide(index)
   }
 
-  // Automatic carousel rotation
-
+  // CAROUSEL AUTOPLAY
   useEffect(() => {
-    if (true) return
+    if (isHovered || shouldReduceMotion) return
 
     const interval = setInterval(() => {
       setDirection(1)
-      setActiveSlide((previous) => (previous + 1) % slides.length)
+      setActiveSlide(previous => (previous + 1) % slides.length)
     }, 5000)
 
     return () => clearInterval(interval)
   }, [isHovered, shouldReduceMotion, slides.length])
 
-
-  // ---------------------------------------
   // ANIMATION VARIANTS
-  // ---------------------------------------
-
   const fadeUp = {
     hidden: {
       opacity: 0,
@@ -137,7 +125,7 @@ export default function LandingPage() {
   }
 
   const slideVariants = {
-    enter: (direction) => ({
+    enter: direction => ({
       x: shouldReduceMotion ? 0 : direction * 100,
       opacity: shouldReduceMotion ? 1 : 0,
       scale: shouldReduceMotion ? 1 : 0.97
@@ -153,7 +141,7 @@ export default function LandingPage() {
       }
     },
 
-    exit: (direction) => ({
+    exit: direction => ({
       x: shouldReduceMotion ? 0 : direction * -100,
       opacity: shouldReduceMotion ? 1 : 0,
       scale: shouldReduceMotion ? 1 : 0.97,
@@ -164,11 +152,7 @@ export default function LandingPage() {
     })
   }
 
-
-  // ---------------------------------------
   // HOW IT WORKS CARD ANIMATION VARIANTS
-  // ---------------------------------------
-
   const howItWorksCardVariants = {
     hidden: {
       opacity: 0,
@@ -184,11 +168,7 @@ export default function LandingPage() {
     }
   }
 
-
-  // ---------------------------------------
   // FEATURE CARD ANIMATION VARIANTS
-  // ---------------------------------------
-
   const featureCardVariants = {
     hidden: {
       opacity: 0,
@@ -221,9 +201,7 @@ export default function LandingPage() {
     { label: 'Morning Workout', delay: 0.8 }
   ]
 
-  const calendarDays = [
-    'M', 'T', 'W', 'T', 'F', 'S', 'S'
-  ]
+  const calendarDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
   const progressBars = [
     { day: 'M', height: 40 },
@@ -235,11 +213,7 @@ export default function LandingPage() {
     { day: 'S', height: 75 }
   ]
 
-
-  // ---------------------------------------
   // FAQ DATA
-  // ---------------------------------------
-
   const faqs = [
     {
       q: 'What is DAYNIX?',
@@ -263,14 +237,9 @@ export default function LandingPage() {
     }
   ]
 
-
-  // ---------------------------------------
   // BROWSER FRAME HEADER
-  // ---------------------------------------
-
   const BrowserHeader = ({ page }) => (
     <div className="h-11 bg-[#120308] border-b border-white/10 flex items-center px-4 gap-2">
-
       <div className="w-3 h-3 rounded-full bg-[#ff5f56]" />
       <div className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
       <div className="w-3 h-3 rounded-full bg-[#27c93f]" />
@@ -283,25 +252,17 @@ export default function LandingPage() {
         <Shield className="w-3 h-3" />
         Secure Preview
       </div>
-
     </div>
   )
 
-
-  // ---------------------------------------
   // DASHBOARD PREVIEW
-  // ---------------------------------------
-
   const DashboardPreview = () => (
     <div className="p-4 sm:p-6 md:p-8">
-
       <div className="flex justify-between items-center mb-6">
-
         <div>
           <div className="text-[10px] text-white/50 uppercase tracking-widest mb-1">
             Good Afternoon
           </div>
-
           <div className="text-lg sm:text-xl font-display font-bold text-white">
             Welcome back, Raj
           </div>
@@ -311,13 +272,9 @@ export default function LandingPage() {
           <span className="w-1.5 h-1.5 rounded-full bg-[#ff5c7c] animate-pulse" />
           13:10:04
         </div>
-
       </div>
 
-      {/* Statistics */}
-
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-
         {[
           { label: 'Total Trackers', val: '6' },
           { label: 'Active', val: '4' },
@@ -335,7 +292,6 @@ export default function LandingPage() {
             <div className="text-[9px] text-white/50 uppercase tracking-wider mb-1">
               {item.label}
             </div>
-
             <div className={`text-lg font-display font-bold ${
               item.highlight ? 'text-[#ff5c7c]' : 'text-white'
             }`}>
@@ -343,29 +299,20 @@ export default function LandingPage() {
             </div>
           </div>
         ))}
-
       </div>
 
-      {/* Dashboard Content */}
-
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-        {/* Activity Chart */}
-
         <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
-
           <div className="flex items-center justify-between mb-5">
             <div className="text-xs font-medium text-white">
               Activity Overview
             </div>
-
             <div className="text-[9px] text-white/40">
               Last 7 days
             </div>
           </div>
 
           <div className="flex items-end gap-2 h-32 pt-4">
-
             {[40, 60, 30, 80, 50, 90, 100].map((height, index) => (
               <motion.div
                 key={index}
@@ -378,7 +325,6 @@ export default function LandingPage() {
                 className="flex-1 bg-[#ff5c7c]/50 rounded-t-sm"
               />
             ))}
-
           </div>
 
           <div className="flex justify-between mt-3 text-[9px] text-white/30">
@@ -386,13 +332,9 @@ export default function LandingPage() {
               <span key={day}>{day}</span>
             ))}
           </div>
-
         </div>
 
-        {/* Tracker Card */}
-
         <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden">
-
           <div className="absolute top-0 right-0 p-4">
             <div className="w-8 h-8 rounded-full bg-[#ff5c7c] flex items-center justify-center text-white">
               <Check className="w-4 h-4" />
@@ -403,19 +345,16 @@ export default function LandingPage() {
             <div className="text-sm font-display font-semibold text-white mb-1">
               Daily Coding
             </div>
-
             <div className="text-[10px] text-white/50 mb-5">
               Build better software
             </div>
           </div>
 
           <div className="flex items-center gap-6 text-xs">
-
             <div>
               <div className="text-[9px] text-white/40 uppercase mb-1">
                 Streak
               </div>
-
               <div className="font-medium text-white flex items-center gap-1">
                 <Flame className="w-3 h-3 text-[#ff5c7c]" />
                 12 days
@@ -426,16 +365,13 @@ export default function LandingPage() {
               <div className="text-[9px] text-white/40 uppercase mb-1">
                 This Month
               </div>
-
               <div className="font-medium text-white">
                 18 days
               </div>
             </div>
-
           </div>
 
           <div className="mt-5">
-
             <div className="flex justify-between text-[9px] text-white/40 mb-2">
               <span>Progress</span>
               <span className="text-[#ff5c7c]">60%</span>
@@ -451,31 +387,20 @@ export default function LandingPage() {
                 className="h-full bg-[#ff5c7c] rounded-full"
               />
             </div>
-
           </div>
-
         </div>
-
       </div>
-
     </div>
   )
 
-
-  // ---------------------------------------
   // STUDY PREVIEW
-  // ---------------------------------------
-
   const StudyPreview = () => (
     <div className="p-4 sm:p-6 md:p-8">
-
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-
         <div>
           <div className="text-[10px] uppercase tracking-widest text-white/40 mb-1">
             Focus Mode
           </div>
-
           <div className="text-lg sm:text-xl font-display font-bold text-white">
             Study Workspace
           </div>
@@ -485,24 +410,17 @@ export default function LandingPage() {
           <span className="w-2 h-2 rounded-full bg-[#ff5c7c] animate-pulse" />
           Session Active
         </div>
-
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-        {/* Timer */}
-
         <div className="bg-white/5 border border-white/10 rounded-2xl p-5 flex flex-col items-center justify-center min-h-[240px]">
-
           <div className="flex items-center gap-2 text-xs text-white/50 mb-5">
             <Timer className="w-4 h-4 text-[#ff5c7c]" />
             Focus Session
           </div>
 
           <div className="relative w-36 h-36 flex items-center justify-center">
-
             <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
-
               <circle
                 cx="60"
                 cy="60"
@@ -527,7 +445,6 @@ export default function LandingPage() {
                   duration: shouldReduceMotion ? 0 : 1.5
                 }}
               />
-
             </svg>
 
             <div className="absolute text-center">
@@ -538,27 +455,20 @@ export default function LandingPage() {
                 Remaining
               </div>
             </div>
-
           </div>
 
           <div className="flex items-center gap-2 mt-4 text-xs text-white/50">
             <Coffee className="w-3.5 h-3.5 text-[#ff8ca5]" />
             Take a break after your session
           </div>
-
         </div>
 
-        {/* Study Stats */}
-
         <div className="space-y-3">
-
           <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
-
             <div className="flex items-center gap-3 mb-4">
               <div className="w-9 h-9 rounded-xl bg-[#ff5c7c]/10 flex items-center justify-center text-[#ff5c7c]">
                 <BookOpen className="w-4 h-4" />
               </div>
-
               <div>
                 <div className="text-sm text-white font-medium">
                   Daily Learning
@@ -584,11 +494,9 @@ export default function LandingPage() {
                 className="h-full bg-[#ff5c7c] rounded-full"
               />
             </div>
-
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-
             <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
               <Clock className="w-4 h-4 text-[#ff8ca5] mb-3" />
               <div className="text-xl font-bold text-white">3h 20m</div>
@@ -604,7 +512,6 @@ export default function LandingPage() {
                 Study streak
               </div>
             </div>
-
           </div>
 
           <div className="bg-[#ff5c7c]/10 border border-[#ff5c7c]/20 rounded-2xl p-4 flex items-center justify-between">
@@ -616,34 +523,23 @@ export default function LandingPage() {
                 You're building a strong routine
               </div>
             </div>
-
             <div className="text-xl font-bold text-[#ff8ca5]">
               85%
             </div>
           </div>
-
         </div>
-
       </div>
-
     </div>
   )
 
-
-  // ---------------------------------------
   // HEALTH PREVIEW
-  // ---------------------------------------
-
   const HealthPreview = () => (
     <div className="p-4 sm:p-6 md:p-8">
-
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-
         <div>
           <div className="text-[10px] uppercase tracking-widest text-white/40 mb-1">
             Wellness Overview
           </div>
-
           <div className="text-lg sm:text-xl font-display font-bold text-white">
             Health Workspace
           </div>
@@ -653,21 +549,15 @@ export default function LandingPage() {
           <Heart className="w-3.5 h-3.5" />
           Daily Wellness
         </div>
-
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-        {/* Workout Card */}
-
         <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#ff5c7c]/10 flex items-center justify-center text-[#ff5c7c]">
                 <Dumbbell className="w-5 h-5" />
               </div>
-
               <div>
                 <div className="text-sm font-semibold text-white">
                   Daily Workout
@@ -677,14 +567,12 @@ export default function LandingPage() {
                 </div>
               </div>
             </div>
-
             <CheckCircle2 className="w-5 h-5 text-[#ff5c7c]" />
           </div>
 
           <div className="text-3xl font-bold text-white mb-1">
             45 <span className="text-sm text-white/40 font-normal">min</span>
           </div>
-
           <div className="text-[10px] text-white/40 mb-5">
             Out of 60 minutes daily goal
           </div>
@@ -704,19 +592,14 @@ export default function LandingPage() {
             <span>75% completed</span>
             <span>15 min left</span>
           </div>
-
         </div>
 
-        {/* Health Activity */}
-
         <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-
           <div className="text-xs text-white/50 mb-4">
             Activity Summary
           </div>
 
           <div className="space-y-4">
-
             {[
               {
                 label: 'Walking',
@@ -741,13 +624,11 @@ export default function LandingPage() {
 
               return (
                 <div key={index}>
-
                   <div className="flex justify-between items-center mb-2">
                     <div className="flex items-center gap-2 text-xs text-white">
                       <Icon className="w-3.5 h-3.5 text-[#ff8ca5]" />
                       {item.label}
                     </div>
-
                     <span className="text-[10px] text-white/50">
                       {item.value}
                     </span>
@@ -764,21 +645,14 @@ export default function LandingPage() {
                       className="h-full bg-[#ff5c7c] rounded-full"
                     />
                   </div>
-
                 </div>
               )
             })}
-
           </div>
-
         </div>
-
       </div>
 
-      {/* Health Statistics */}
-
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
-
         <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
           <Flame className="w-4 h-4 text-[#ff8ca5] mb-3" />
           <div className="text-xl font-bold text-white">21 days</div>
@@ -802,40 +676,34 @@ export default function LandingPage() {
             Goals achieved
           </div>
         </div>
-
       </div>
-
     </div>
   )
 
-
-  // ---------------------------------------
   // CAROUSEL SLIDE CONTENT
-  // ---------------------------------------
-
   const renderSlide = () => {
     switch (activeSlide) {
       case 0:
         return (
           <>
-            {BrowserHeader({ page: 'dashboard' })}
-            {DashboardPreview()}
+            <BrowserHeader page="dashboard" />
+            <DashboardPreview />
           </>
         )
 
       case 1:
         return (
           <>
-            {BrowserHeader({ page: 'study' })}
-            {StudyPreview()}
+            <BrowserHeader page="study" />
+            <StudyPreview />
           </>
         )
 
       case 2:
         return (
           <>
-            {BrowserHeader({ page: 'health' })}
-            {HealthPreview()}
+            <BrowserHeader page="health" />
+            <HealthPreview />
           </>
         )
 
@@ -844,28 +712,18 @@ export default function LandingPage() {
     }
   }
 
-
-  // ---------------------------------------
   // MAIN RETURN
-  // ---------------------------------------
-
   return (
     <div className="min-h-screen flex flex-col relative overflow-hidden bg-[#0a0104]">
-
       <AuthModal />
 
       {/* Background Ambient Glows */}
-
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[#ff5c7c]/10 rounded-full blur-[120px] pointer-events-none" />
-
       <div className="absolute top-[40%] right-0 w-[600px] h-[600px] bg-[#e8264a]/5 rounded-full blur-[100px] pointer-events-none" />
 
       {/* 1. STICKY NAVBAR */}
-
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#0a0104]/80 backdrop-blur-xl border-b border-white/5 transition-all">
-
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#0a0104]/80 backdrop-blur-xl border-b border-white/5">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-
           <div className="flex items-center gap-3">
             <BrandLogo className="w-8 h-8" />
             <span className="font-display text-xl font-bold text-white tracking-wide">
@@ -874,80 +732,54 @@ export default function LandingPage() {
           </div>
 
           <div className="flex items-center gap-6">
-
             <button
+              type="button"
               onClick={() => setSearchParams({ auth: 'login' })}
-              className="text-sm font-medium text-white/70 hover:text-white transition-colors"
+              className="text-sm font-medium text-gray-200 hover:text-white transition-colors duration-200"
             >
               Log In
             </button>
 
             <button
+              type="button"
               onClick={() => setSearchParams({ auth: 'register' })}
-              className="px-5 py-2.5 bg-[#ff5c7c] hover:bg-[#ff8ca5] text-white text-sm font-medium rounded-xl transition-all shadow-[0_0_20px_rgba(255,92,124,0.3)]"
+              className="px-5 py-2.5 bg-[#ff5c7c] hover:bg-[#ff8ca5] text-white text-sm font-medium rounded-xl transition-colors duration-200 shadow-[0_0_16px_rgba(255,92,124,0.2)]"
             >
               Get Started
             </button>
-
           </div>
-
         </div>
-
       </nav>
 
       {/* MAIN CONTENT */}
-
       <main className="flex-1 relative z-10 pt-32 pb-24 space-y-32">
 
-        {/* 2. HERO SECTION */}
-
+        {/* 2. HERO SECTION - STATIC TO PREVENT FLICKERING */}
         <section className="max-w-6xl mx-auto px-6 flex flex-col items-center text-center">
-
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 mb-8"
-          >
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 mb-8">
             <Sparkles className="w-4 h-4 text-[#ff5c7c]" />
             <span className="text-xs font-medium text-white/80">
               The ultimate consistency tracker
             </span>
-          </motion.div>
+          </div>
 
-          <motion.h1
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            className="text-5xl md:text-7xl font-display font-bold text-white tracking-tight leading-tight max-w-4xl"
-          >
+          <h1 className="text-5xl md:text-7xl font-display font-bold text-white tracking-tight leading-tight max-w-4xl">
             Build better habits.
             <br />
-
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ff5c7c] to-[#ff8ca5]">
               Track your consistency.
             </span>
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            className="text-lg md:text-xl text-white/50 max-w-2xl mt-6 mb-10 font-light"
-          >
+          <p className="text-lg md:text-xl text-white/50 max-w-2xl mt-6 mb-10 font-light">
             DAYNIX is a premium habit tracking system that helps you stay disciplined, visualize your streaks, and organize your life.
-          </motion.p>
+          </p>
 
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            className="flex flex-col sm:flex-row items-center gap-4"
-          >
-
+          <div className="flex flex-col sm:flex-row items-center gap-4">
             <button
+              type="button"
               onClick={() => setSearchParams({ auth: 'register' })}
-              className="flex items-center gap-2 px-8 py-4 bg-[#ff5c7c] hover:bg-[#ff8ca5] text-white font-semibold rounded-2xl transition-all shadow-[0_0_30px_rgba(255,92,124,0.4)] hover:scale-105"
+              className="flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-[#ff5c7c] to-[#ff8ca5] text-white font-semibold rounded-2xl shadow-[0_0_20px_rgba(255,92,124,0.2)] hover:shadow-[0_0_28px_rgba(255,92,124,0.3)] hover:brightness-105 transition-all duration-300 active:scale-[0.98]"
             >
               Start Tracking for Free
               <ArrowRight className="w-5 h-5" />
@@ -955,20 +787,15 @@ export default function LandingPage() {
 
             <a
               href="#features"
-              className="flex items-center gap-2 px-8 py-4 bg-white/5 hover:bg-white/10 text-white font-medium rounded-2xl transition-all border border-white/10"
+              className="flex items-center gap-2 px-8 py-4 bg-white/5 hover:bg-white/10 text-white font-medium rounded-2xl transition-colors duration-300 border border-white/10"
             >
               Explore Features
             </a>
-
-          </motion.div>
-
+          </div>
         </section>
 
-
         {/* 3. INTERACTIVE PRODUCT PREVIEW CAROUSEL */}
-
         <section className="max-w-6xl mx-auto px-4 sm:px-6 w-full">
-
           <motion.div
             initial="hidden"
             whileInView="visible"
@@ -976,7 +803,6 @@ export default function LandingPage() {
             variants={fadeUp}
             className="text-center mb-12"
           >
-
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#ff5c7c]/10 border border-[#ff5c7c]/20 text-[#ff8ca5] text-xs mb-5">
               <Sparkles className="w-3.5 h-3.5" />
               Explore DAYNIX
@@ -989,27 +815,17 @@ export default function LandingPage() {
             <p className="text-white/50 max-w-2xl mx-auto">
               Discover a clean, distraction-free experience designed to keep you focused on what matters most.
             </p>
-
           </motion.div>
-
-          {/* Carousel Container */}
 
           <div
             className="relative"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
           >
-
-            {/* Ambient Glow */}
-
             <div className="absolute -inset-8 bg-[#ff5c7c]/10 blur-[100px] rounded-full pointer-events-none" />
 
-            {/* Browser Frame */}
-
             <div className="relative rounded-2xl sm:rounded-3xl border border-white/10 bg-[#050001] shadow-[0_20px_80px_-20px_rgba(255,92,124,0.2)] overflow-hidden">
-
               <AnimatePresence initial={false} custom={direction} mode="wait">
-
                 <motion.div
                   key={slides[activeSlide].id}
                   custom={direction}
@@ -1028,39 +844,24 @@ export default function LandingPage() {
                 >
                   {renderSlide()}
                 </motion.div>
-
               </AnimatePresence>
-
-              {/* Slide Counter */}
 
               <div className="absolute top-[54px] right-3 sm:right-5 z-20 px-3 py-1.5 bg-black/60 backdrop-blur-md border border-white/10 rounded-full text-[10px] font-mono text-white/70">
                 {String(activeSlide + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
               </div>
-
             </div>
 
-            {/* Navigation Controls */}
-
             <div className="flex flex-col sm:flex-row items-center justify-between gap-5 mt-7">
-
-              {/* Current Slide Information */}
-
               <div className="text-center sm:text-left">
-
                 <div className="text-sm font-semibold text-white">
                   {slides[activeSlide].title}
                 </div>
-
                 <div className="text-xs text-white/40 mt-1">
                   {slides[activeSlide].description}
                 </div>
-
               </div>
 
-              {/* Controls */}
-
               <div className="flex items-center gap-4">
-
                 <button
                   type="button"
                   onClick={previousSlide}
@@ -1070,10 +871,7 @@ export default function LandingPage() {
                   <ChevronLeft className="w-5 h-5" />
                 </button>
 
-                {/* Pagination */}
-
                 <div className="flex items-center gap-2">
-
                   {slides.map((slide, index) => (
                     <button
                       key={slide.id}
@@ -1088,7 +886,6 @@ export default function LandingPage() {
                       }`}
                     />
                   ))}
-
                 </div>
 
                 <button
@@ -1099,26 +896,21 @@ export default function LandingPage() {
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
-
               </div>
-
             </div>
 
             <div className="text-center mt-5 text-[10px] text-white/30">
               {isHovered
                 ? 'Autoplay paused · Explore at your own pace'
-                : 'Swipe, click, or use the arrows to explore'}
+                : shouldReduceMotion
+                  ? 'Use the arrows to explore'
+                  : 'Swipe, click, or use the arrows to explore'}
             </div>
-
           </div>
-
         </section>
 
-
-        {/* 4. HOW IT WORKS SECTION - ANIMATED */}
-
+        {/* 4. HOW IT WORKS SECTION */}
         <section className="max-w-6xl mx-auto px-6">
-
           <motion.div
             initial="hidden"
             whileInView="visible"
@@ -1126,15 +918,12 @@ export default function LandingPage() {
             variants={fadeUp}
             className="text-center mb-16"
           >
-
             <h2 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">
               Your consistency journey starts here.
             </h2>
-
             <p className="text-white/50">
               Three simple steps to a better routine.
             </p>
-
           </motion.div>
 
           <motion.div
@@ -1151,9 +940,7 @@ export default function LandingPage() {
             }}
             className="grid grid-cols-1 md:grid-cols-3 gap-6"
           >
-
-            {/* CARD 1 - CREATE YOUR TRACKS */}
-
+            {/* CARD 1 */}
             <motion.div
               variants={howItWorksCardVariants}
               whileHover={shouldReduceMotion ? {} : {
@@ -1165,11 +952,8 @@ export default function LandingPage() {
               style={{ transformPerspective: 1000 }}
               className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 transition-colors duration-500"
             >
-
               <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                <span className="text-8xl font-display font-bold">
-                  01
-                </span>
+                <span className="text-8xl font-display font-bold">01</span>
               </div>
 
               <motion.div
@@ -1196,8 +980,7 @@ export default function LandingPage() {
               </p>
 
               <div className="space-y-3 relative z-10">
-
-                {taskItems.map((task) => (
+                {taskItems.map(task => (
                   <motion.div
                     key={task.label}
                     initial={false}
@@ -1213,7 +996,6 @@ export default function LandingPage() {
                     }}
                     className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/5"
                   >
-
                     <motion.div
                       initial={false}
                       animate={shouldReduceMotion ? {} : {
@@ -1256,22 +1038,17 @@ export default function LandingPage() {
                     <div className="ml-auto">
                       <CheckCircle2 className="w-4 h-4 text-[#ff5c7c]/70" />
                     </div>
-
                   </motion.div>
                 ))}
-
               </div>
 
               <div className="flex items-center gap-2 mt-6 text-[10px] text-white/30 uppercase tracking-wider">
                 <Plus className="w-3 h-3 text-[#ff8ca5]" />
                 Build your daily routine
               </div>
-
             </motion.div>
 
-
-            {/* CARD 2 - STAY CONSISTENT */}
-
+            {/* CARD 2 */}
             <motion.div
               variants={howItWorksCardVariants}
               whileHover={shouldReduceMotion ? {} : {
@@ -1283,11 +1060,8 @@ export default function LandingPage() {
               style={{ transformPerspective: 1000 }}
               className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 transition-colors duration-500"
             >
-
               <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                <span className="text-8xl font-display font-bold">
-                  02
-                </span>
+                <span className="text-8xl font-display font-bold">02</span>
               </div>
 
               <motion.div
@@ -1314,14 +1088,11 @@ export default function LandingPage() {
               </p>
 
               <div className="flex items-center justify-between p-4 rounded-xl bg-[#ff5c7c]/[0.07] border border-[#ff5c7c]/15 mb-4">
-
                 <div>
                   <div className="text-[10px] text-white/40 uppercase tracking-wider mb-1">
                     Current Streak
                   </div>
-
                   <div className="flex items-center gap-2">
-
                     <motion.span
                       animate={shouldReduceMotion ? {} : {
                         scale: [1, 1.12, 1]
@@ -1334,11 +1105,7 @@ export default function LandingPage() {
                     >
                       12
                     </motion.span>
-
-                    <span className="text-xs text-white/50">
-                      days
-                    </span>
-
+                    <span className="text-xs text-white/50">days</span>
                   </div>
                 </div>
 
@@ -1355,11 +1122,9 @@ export default function LandingPage() {
                 >
                   <Flame className="w-6 h-6 text-[#ff5c7c]" />
                 </motion.div>
-
               </div>
 
               <div className="grid grid-cols-7 gap-2">
-
                 {calendarDays.map((day, index) => (
                   <div
                     key={`day-${index}`}
@@ -1388,9 +1153,7 @@ export default function LandingPage() {
                       repeatDelay: 4
                     }}
                     className={`aspect-square rounded-md flex items-center justify-center ${
-                      index < 9
-                        ? 'bg-[#ff5c7c]/15'
-                        : 'bg-white/[0.04]'
+                      index < 9 ? 'bg-[#ff5c7c]/15' : 'bg-white/[0.04]'
                     }`}
                   >
                     {index < 9 && (
@@ -1398,19 +1161,15 @@ export default function LandingPage() {
                     )}
                   </motion.div>
                 ))}
-
               </div>
 
               <div className="flex items-center gap-2 mt-5 text-[10px] text-white/30 uppercase tracking-wider">
                 <Calendar className="w-3 h-3 text-[#ff8ca5]" />
                 Every day counts
               </div>
-
             </motion.div>
 
-
-            {/* CARD 3 - UNDERSTAND YOUR PROGRESS */}
-
+            {/* CARD 3 */}
             <motion.div
               variants={howItWorksCardVariants}
               whileHover={shouldReduceMotion ? {} : {
@@ -1422,11 +1181,8 @@ export default function LandingPage() {
               style={{ transformPerspective: 1000 }}
               className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 transition-colors duration-500"
             >
-
               <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                <span className="text-8xl font-display font-bold">
-                  03
-                </span>
+                <span className="text-8xl font-display font-bold">03</span>
               </div>
 
               <motion.div
@@ -1451,11 +1207,9 @@ export default function LandingPage() {
               </p>
 
               <div className="flex justify-between items-center mb-3">
-
                 <span className="text-xs text-white/50">
                   Weekly progress
                 </span>
-
                 <motion.span
                   animate={shouldReduceMotion ? {} : {
                     opacity: [0.65, 1, 0.65]
@@ -1468,11 +1222,9 @@ export default function LandingPage() {
                 >
                   85%
                 </motion.span>
-
               </div>
 
               <div className="h-2 bg-white/10 rounded-full overflow-hidden mb-6">
-
                 <motion.div
                   initial={{ width: '0%' }}
                   whileInView={{ width: '85%' }}
@@ -1484,22 +1236,17 @@ export default function LandingPage() {
                   }}
                   className="h-full bg-gradient-to-r from-[#ff5c7c] to-[#ff8ca5] rounded-full"
                 />
-
               </div>
 
               <div className="flex items-end justify-between gap-2 h-24 px-1">
-
                 {progressBars.map((bar, index) => (
                   <div
                     key={index}
                     className="flex-1 h-full flex flex-col justify-end items-center gap-2"
                   >
-
                     <motion.div
                       initial={{ height: '0%' }}
-                      whileInView={{
-                        height: `${bar.height}%`
-                      }}
+                      whileInView={{ height: `${bar.height}%` }}
                       viewport={{ once: false }}
                       transition={{
                         duration: shouldReduceMotion ? 0 : 0.8,
@@ -1508,7 +1255,6 @@ export default function LandingPage() {
                       }}
                       className="w-full max-w-[24px] bg-[#ff5c7c]/50 rounded-t-md relative overflow-hidden"
                     >
-
                       <motion.div
                         animate={shouldReduceMotion ? {} : {
                           opacity: [0.2, 0.7, 0.2]
@@ -1520,34 +1266,25 @@ export default function LandingPage() {
                         }}
                         className="absolute inset-0 bg-[#ff8ca5]/40"
                       />
-
                     </motion.div>
 
                     <span className="text-[9px] text-white/30">
                       {bar.day}
                     </span>
-
                   </div>
                 ))}
-
               </div>
 
               <div className="flex items-center gap-2 mt-4 text-[10px] text-white/30 uppercase tracking-wider">
                 <TrendingUp className="w-3 h-3 text-[#ff8ca5]" />
                 Visualize your growth
               </div>
-
             </motion.div>
-
           </motion.div>
-
         </section>
 
-
-        {/* 5. FEATURE CARDS SECTION - ENHANCED ANIMATIONS */}
-
+        {/* 5. FEATURE CARDS SECTION */}
         <section id="features" className="max-w-6xl mx-auto px-6 scroll-mt-24">
-
           <motion.div
             initial="hidden"
             whileInView="visible"
@@ -1555,13 +1292,10 @@ export default function LandingPage() {
             variants={fadeUp}
             className="text-center mb-16"
           >
-
             <h2 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">
               Everything you need to stay on track.
             </h2>
-
           </motion.div>
-
 
           <motion.div
             initial="hidden"
@@ -1570,9 +1304,7 @@ export default function LandingPage() {
             variants={featureStaggerVariants}
             className="grid grid-cols-1 md:grid-cols-3 gap-6"
           >
-
-            {/* CARD 1 - INTERACTIVE CALENDARS */}
-
+            {/* INTERACTIVE CALENDARS */}
             <motion.div
               variants={featureCardVariants}
               whileHover={shouldReduceMotion ? {} : {
@@ -1585,7 +1317,6 @@ export default function LandingPage() {
               style={{ transformPerspective: 1000 }}
               className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-500 group relative overflow-hidden"
             >
-
               <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl group-hover:bg-[#ff5c7c]/20 transition-all duration-500" />
 
               <motion.div
@@ -1612,19 +1343,16 @@ export default function LandingPage() {
               </p>
 
               <div className="mt-7 p-4 rounded-2xl bg-black/20 border border-white/5 relative z-10">
-
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-xs font-medium text-white/70">
                     Weekly activity
                   </span>
-
                   <span className="text-[10px] text-[#ff8ca5]">
                     This week
                   </span>
                 </div>
 
                 <div className="grid grid-cols-7 gap-2">
-
                   {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => (
                     <div
                       key={`feature-day-${index}`}
@@ -1661,9 +1389,7 @@ export default function LandingPage() {
                         ]
                       } : {}}
                       className={`aspect-square rounded-md flex items-center justify-center ${
-                        completed
-                          ? 'bg-[#ff5c7c]/15'
-                          : 'bg-white/[0.04]'
+                        completed ? 'bg-[#ff5c7c]/15' : 'bg-white/[0.04]'
                       }`}
                     >
                       {completed && (
@@ -1687,15 +1413,12 @@ export default function LandingPage() {
                       )}
                     </motion.div>
                   ))}
-
                 </div>
 
                 <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/5">
-
                   <span className="text-[10px] text-white/40">
                     Weekly completion
                   </span>
-
                   <motion.span
                     animate={shouldReduceMotion ? {} : {
                       opacity: [0.6, 1, 0.6]
@@ -1708,21 +1431,16 @@ export default function LandingPage() {
                   >
                     4 / 7 days
                   </motion.span>
-
                 </div>
-
               </div>
 
               <div className="flex items-center gap-2 mt-5 text-[10px] text-white/30 uppercase tracking-wider relative z-10">
                 <CheckCircle2 className="w-3 h-3 text-[#ff8ca5]" />
                 Every day counts
               </div>
-
             </motion.div>
 
-
-            {/* CARD 2 - ADVANCED ANALYTICS */}
-
+            {/* ADVANCED ANALYTICS */}
             <motion.div
               variants={featureCardVariants}
               whileHover={shouldReduceMotion ? {} : {
@@ -1735,7 +1453,6 @@ export default function LandingPage() {
               style={{ transformPerspective: 1000 }}
               className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-500 group relative overflow-hidden"
             >
-
               <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl group-hover:bg-[#ff5c7c]/20 transition-all duration-500" />
 
               <motion.div
@@ -1762,21 +1479,16 @@ export default function LandingPage() {
               </p>
 
               <div className="mt-7 p-4 rounded-2xl bg-black/20 border border-white/5 relative z-10">
-
                 <div className="flex items-center justify-between mb-5">
-
                   <span className="text-xs font-medium text-white/70">
                     Activity overview
                   </span>
-
                   <span className="text-[10px] text-[#ff8ca5]">
                     +18.5%
                   </span>
-
                 </div>
 
                 <div className="flex items-end justify-between gap-2 h-24">
-
                   {[35, 55, 42, 78, 58, 92, 72].map((height, index) => (
                     <div
                       key={index}
@@ -1784,9 +1496,7 @@ export default function LandingPage() {
                     >
                       <motion.div
                         initial={{ height: '0%' }}
-                        whileInView={{
-                          height: `${height}%`
-                        }}
+                        whileInView={{ height: `${height}%` }}
                         viewport={{ once: false }}
                         transition={{
                           duration: shouldReduceMotion ? 0 : 0.9,
@@ -1795,7 +1505,6 @@ export default function LandingPage() {
                         }}
                         className="w-full rounded-t-md bg-gradient-to-t from-[#ff5c7c]/40 to-[#ff8ca5] relative overflow-hidden"
                       >
-
                         <motion.div
                           animate={shouldReduceMotion ? {} : {
                             opacity: [0.1, 0.45, 0.1]
@@ -1807,11 +1516,9 @@ export default function LandingPage() {
                           }}
                           className="absolute inset-0 bg-white/30"
                         />
-
                       </motion.div>
                     </div>
                   ))}
-
                 </div>
 
                 <div className="flex justify-between mt-3 text-[9px] text-white/30">
@@ -1821,13 +1528,10 @@ export default function LandingPage() {
                 </div>
 
                 <div className="mt-5 pt-4 border-t border-white/5">
-
                   <div className="flex items-center justify-between mb-2">
-
                     <span className="text-[10px] text-white/50">
                       Weekly progress
                     </span>
-
                     <motion.span
                       animate={shouldReduceMotion ? {} : {
                         opacity: [0.6, 1, 0.6]
@@ -1840,11 +1544,9 @@ export default function LandingPage() {
                     >
                       85%
                     </motion.span>
-
                   </div>
 
                   <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
-
                     <motion.div
                       initial={{ width: '0%' }}
                       whileInView={{ width: '85%' }}
@@ -1856,23 +1558,17 @@ export default function LandingPage() {
                       }}
                       className="h-full rounded-full bg-gradient-to-r from-[#ff5c7c] to-[#ff8ca5]"
                     />
-
                   </div>
-
                 </div>
-
               </div>
 
               <div className="flex items-center gap-2 mt-5 text-[10px] text-white/30 uppercase tracking-wider relative z-10">
                 <TrendingUp className="w-3 h-3 text-[#ff8ca5]" />
                 Visualize your growth
               </div>
-
             </motion.div>
 
-
-            {/* CARD 3 - CUSTOM COLLECTIONS */}
-
+            {/* CUSTOM COLLECTIONS */}
             <motion.div
               variants={featureCardVariants}
               whileHover={shouldReduceMotion ? {} : {
@@ -1885,7 +1581,6 @@ export default function LandingPage() {
               style={{ transformPerspective: 1000 }}
               className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-500 group relative overflow-hidden"
             >
-
               <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl group-hover:bg-[#ff5c7c]/20 transition-all duration-500" />
 
               <motion.div
@@ -1912,7 +1607,6 @@ export default function LandingPage() {
               </p>
 
               <div className="mt-7 space-y-3 relative z-10">
-
                 {[
                   {
                     title: 'Fitness',
@@ -1961,7 +1655,6 @@ export default function LandingPage() {
                       }}
                       className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/5"
                     >
-
                       <motion.div
                         animate={shouldReduceMotion ? {} : {
                           scale: [1, 1.06, 1]
@@ -1980,7 +1673,6 @@ export default function LandingPage() {
                         <div className="text-xs font-medium text-white">
                           {collection.title}
                         </div>
-
                         <div className="text-[10px] text-white/40 mt-1">
                           {collection.subtitle}
                         </div>
@@ -1989,11 +1681,9 @@ export default function LandingPage() {
                       <div className="ml-auto text-[10px] font-mono text-[#ff8ca5]/70">
                         {collection.count}
                       </div>
-
                     </motion.div>
                   )
                 })}
-
               </div>
 
               <motion.div
@@ -2015,18 +1705,12 @@ export default function LandingPage() {
                 <Plus className="w-3 h-3 text-[#ff8ca5]" />
                 Organize your daily life
               </motion.div>
-
             </motion.div>
-
           </motion.div>
-
         </section>
 
-
         {/* 6. BENEFITS & PRIVACY */}
-
         <section className="max-w-6xl mx-auto px-6">
-
           <motion.div
             initial="hidden"
             whileInView="visible"
@@ -2034,9 +1718,7 @@ export default function LandingPage() {
             variants={staggerContainer}
             className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center"
           >
-
             <motion.div variants={fadeUp} className="space-y-6">
-
               <h2 className="text-3xl md:text-4xl font-display font-bold text-white leading-tight">
                 Why thousands choose DAYNIX.
               </h2>
@@ -2046,7 +1728,6 @@ export default function LandingPage() {
               </p>
 
               <div className="space-y-4 pt-4">
-
                 {[
                   'Build consistent daily routines',
                   'Track multiple habits in one place',
@@ -2055,30 +1736,22 @@ export default function LandingPage() {
                   'Understand your consistency through analytics'
                 ].map((benefit, index) => (
                   <div key={index} className="flex items-center gap-3">
-
                     <div className="w-6 h-6 rounded-full bg-[#ff5c7c]/20 flex items-center justify-center shrink-0">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#ff5c7c]" />
                     </div>
-
                     <span className="text-white/80 font-medium">
                       {benefit}
                     </span>
-
                   </div>
                 ))}
-
               </div>
-
             </motion.div>
 
             <motion.div variants={fadeUp} className="relative">
-
               <div className="absolute inset-0 bg-gradient-to-tr from-[#ff5c7c]/20 to-transparent rounded-3xl blur-2xl pointer-events-none" />
 
               <div className="card p-8 bg-white/5 backdrop-blur-xl border border-white/10 relative z-10">
-
                 <div className="flex items-center gap-4 mb-6 pb-6 border-b border-white/10">
-
                   <div className="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center">
                     <Shield className="w-6 h-6 text-white" />
                   </div>
@@ -2087,31 +1760,22 @@ export default function LandingPage() {
                     <h4 className="text-white font-medium">
                       Privacy First
                     </h4>
-
                     <p className="text-xs text-white/50">
                       Your data is yours.
                     </p>
                   </div>
-
                 </div>
 
                 <p className="text-sm text-white/60 leading-relaxed">
                   DAYNIX is built with privacy at its core. We use secure authentication to ensure that your trackers, completion history, and personal progress are strictly accessible only to you. We do not sell your data.
                 </p>
-
               </div>
-
             </motion.div>
-
           </motion.div>
-
         </section>
 
-
         {/* 7. FAQ SECTION */}
-
         <section className="max-w-3xl mx-auto px-6">
-
           <motion.div
             initial="hidden"
             whileInView="visible"
@@ -2119,15 +1783,12 @@ export default function LandingPage() {
             variants={fadeUp}
             className="text-center mb-12"
           >
-
             <h2 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">
               Frequently Asked Questions
             </h2>
-
           </motion.div>
 
           <div className="space-y-3">
-
             {faqs.map((faq, index) => (
               <motion.div
                 key={index}
@@ -2137,20 +1798,21 @@ export default function LandingPage() {
                 variants={fadeUp}
                 className="card bg-white/5 border border-white/10 overflow-hidden"
               >
-
                 <button
+                  type="button"
                   onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                  aria-expanded={openFaq === index}
                   className="w-full flex items-center justify-between p-5 text-left transition-colors hover:bg-white/[0.02]"
                 >
-
                   <span className="font-medium text-white">
                     {faq.q}
                   </span>
 
-                  <ChevronDown className={`w-5 h-5 text-white/40 transition-transform duration-300 ${
-                    openFaq === index ? 'rotate-180' : ''
-                  }`} />
-
+                  <ChevronDown
+                    className={`w-5 h-5 text-white/40 transition-transform duration-300 ${
+                      openFaq === index ? 'rotate-180' : ''
+                    }`}
+                  />
                 </button>
 
                 <motion.div
@@ -2161,25 +1823,17 @@ export default function LandingPage() {
                   }}
                   className="overflow-hidden"
                 >
-
                   <div className="p-5 pt-0 text-sm text-white/50 leading-relaxed border-t border-white/5">
                     {faq.a}
                   </div>
-
                 </motion.div>
-
               </motion.div>
             ))}
-
           </div>
-
         </section>
 
-
         {/* 8. FINAL CTA */}
-
         <section className="max-w-4xl mx-auto px-6 text-center pt-12">
-
           <motion.div
             initial="hidden"
             whileInView="visible"
@@ -2187,34 +1841,26 @@ export default function LandingPage() {
             variants={fadeUp}
             className="card p-12 bg-gradient-to-b from-[#ff5c7c]/10 to-transparent border border-[#ff5c7c]/20"
           >
-
             <h2 className="text-3xl md:text-4xl font-display font-bold text-white mb-6">
               Ready to build better habits?
             </h2>
 
             <button
+              type="button"
               onClick={() => setSearchParams({ auth: 'register' })}
-              className="inline-flex items-center gap-2 px-8 py-4 bg-[#ff5c7c] hover:bg-[#ff8ca5] text-white font-semibold rounded-2xl transition-all shadow-[0_0_30px_rgba(255,92,124,0.4)] hover:scale-105"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-[#ff5c7c] to-[#ff8ca5] text-white font-semibold rounded-2xl transition-all duration-300 shadow-[0_0_20px_rgba(255,92,124,0.2)] hover:shadow-[0_0_28px_rgba(255,92,124,0.3)] hover:brightness-105 active:scale-[0.98]"
             >
               Create Your Free Account
               <ArrowRight className="w-5 h-5" />
             </button>
-
           </motion.div>
-
         </section>
-
       </main>
 
-
       {/* 9. FOOTER */}
-
       <footer className="border-t border-white/10 bg-[#050001] pt-16 pb-8 relative z-10">
-
         <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
-
           <div className="col-span-1 md:col-span-1">
-
             <div className="flex items-center gap-2 mb-4">
               <BrandLogo className="w-6 h-6" />
               <span className="font-display text-lg font-bold text-white">
@@ -2225,111 +1871,81 @@ export default function LandingPage() {
             <p className="text-sm text-white/40 leading-relaxed">
               The premium personal consistency tracker. Build habits, visualize progress, and organize your life.
             </p>
-
           </div>
 
           <div>
-
-            <h4 className="text-white font-medium mb-4">
-              Product
-            </h4>
-
+            <h4 className="text-white font-medium mb-4">Product</h4>
             <ul className="space-y-2 text-sm text-white/50">
-
               <li>
                 <a href="#features" className="hover:text-[#ff5c7c] transition-colors">
                   Features
                 </a>
               </li>
-
               <li>
                 <Link to="/calendar" className="hover:text-[#ff5c7c] transition-colors">
                   Interactive Calendar
                 </Link>
               </li>
-
               <li>
                 <Link to="/tracks" className="hover:text-[#ff5c7c] transition-colors">
                   My Tracks
                 </Link>
               </li>
-
               <li>
                 <Link to="/library" className="hover:text-[#ff5c7c] transition-colors">
                   Library
                 </Link>
               </li>
-
             </ul>
-
           </div>
 
           <div>
-
-            <h4 className="text-white font-medium mb-4">
-              Account
-            </h4>
-
+            <h4 className="text-white font-medium mb-4">Account</h4>
             <ul className="space-y-2 text-sm text-white/50">
-
               <li>
                 <button
+                  type="button"
                   onClick={() => setSearchParams({ auth: 'login' })}
                   className="hover:text-[#ff5c7c] transition-colors"
                 >
                   Log In
                 </button>
               </li>
-
               <li>
                 <button
+                  type="button"
                   onClick={() => setSearchParams({ auth: 'register' })}
                   className="hover:text-[#ff5c7c] transition-colors"
                 >
                   Get Started
                 </button>
               </li>
-
             </ul>
-
           </div>
 
           <div>
-
-            <h4 className="text-white font-medium mb-4">
-              Legal
-            </h4>
-
+            <h4 className="text-white font-medium mb-4">Legal</h4>
             <ul className="space-y-2 text-sm text-white/50">
-
               <li>
                 <a href="#" className="hover:text-[#ff5c7c] transition-colors">
                   Privacy Policy
                 </a>
               </li>
-
               <li>
                 <a href="#" className="hover:text-[#ff5c7c] transition-colors">
                   Terms and Conditions
                 </a>
               </li>
-
             </ul>
-
           </div>
-
         </div>
 
         <div className="max-w-6xl mx-auto px-6 pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4">
-
           <p className="text-xs text-white/30">
             © {new Date().getFullYear()} DAYNIX. All rights reserved.
           </p>
-
         </div>
-
       </footer>
-
     </div>
   )
 }
