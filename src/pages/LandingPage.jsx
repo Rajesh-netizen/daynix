@@ -1,11 +1,7 @@
 
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import {
-  motion,
-  AnimatePresence,
-  useReducedMotion
-} from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 
 import { BrandLogo } from '../components/ui/BrandLogo'
 import AuthModal from '../components/ui/AuthModal'
@@ -37,9 +33,32 @@ import {
   Coffee
 } from 'lucide-react'
 
+// Keep animation variants outside the component.
+// This prevents a new variants object from being created on every render.
+const slideVariants = {
+  enter: direction => ({
+    x: direction * 70,
+    opacity: 0
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    transition: {
+      duration: 0.4,
+      ease: 'easeOut'
+    }
+  },
+  exit: direction => ({
+    x: direction * -70,
+    opacity: 0,
+    transition: {
+      duration: 0.25
+    }
+  })
+}
+
 export default function LandingPage() {
   const [, setSearchParams] = useSearchParams()
-  const shouldReduceMotion = useReducedMotion()
 
   const [openFaq, setOpenFaq] = useState(null)
   const [activeSlide, setActiveSlide] = useState(0)
@@ -80,69 +99,6 @@ export default function LandingPage() {
 
     setDirection(index > activeSlide ? 1 : -1)
     setActiveSlide(index)
-  }
-
-  // Animation settings
-  const fadeUp = {
-    hidden: {
-      opacity: 0,
-      y: shouldReduceMotion ? 0 : 25
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: shouldReduceMotion ? 0 : 0.55,
-        ease: 'easeOut'
-      }
-    }
-  }
-
-  const staggerContainer = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: shouldReduceMotion ? 0 : 0.12
-      }
-    }
-  }
-
-  const cardVariants = {
-    hidden: {
-      opacity: 0,
-      y: shouldReduceMotion ? 0 : 35
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: shouldReduceMotion ? 0 : 0.6,
-        ease: [0.22, 1, 0.36, 1]
-      }
-    }
-  }
-
-  const slideVariants = {
-    enter: direction => ({
-      x: shouldReduceMotion ? 0 : direction * 70,
-      opacity: shouldReduceMotion ? 1 : 0
-    }),
-    center: {
-      x: 0,
-      opacity: 1,
-      transition: {
-        duration: shouldReduceMotion ? 0 : 0.4,
-        ease: 'easeOut'
-      }
-    },
-    exit: direction => ({
-      x: shouldReduceMotion ? 0 : direction * -70,
-      opacity: shouldReduceMotion ? 1 : 0,
-      transition: {
-        duration: shouldReduceMotion ? 0 : 0.25
-      }
-    })
   }
 
   const taskItems = [
@@ -241,9 +197,11 @@ export default function LandingPage() {
             <div className="text-[9px] text-white/50 uppercase tracking-wider mb-1">
               {item.label}
             </div>
-            <div className={`text-lg font-display font-bold ${
-              item.highlight ? 'text-[#ff5c7c]' : 'text-white'
-            }`}>
+            <div
+              className={`text-lg font-display font-bold ${
+                item.highlight ? 'text-[#ff5c7c]' : 'text-white'
+              }`}
+            >
               {item.val}
             </div>
           </div>
@@ -649,7 +607,6 @@ export default function LandingPage() {
 
         {/* Product preview carousel */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 w-full">
-          {/* Static heading: no entrance animation */}
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#ff5c7c]/10 border border-[#ff5c7c]/20 text-[#ff8ca5] text-xs mb-5">
               <Sparkles className="w-3.5 h-3.5" />
@@ -677,7 +634,7 @@ export default function LandingPage() {
                   initial="enter"
                   animate="center"
                   exit="exit"
-                  drag={shouldReduceMotion ? false : 'x'}
+                  drag="x"
                   dragConstraints={{ left: 0, right: 0 }}
                   dragElastic={0.12}
                   onDragEnd={(_, info) => {
@@ -751,34 +708,18 @@ export default function LandingPage() {
 
         {/* How it works */}
         <section className="max-w-6xl mx-auto px-6">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.4 }}
-            variants={fadeUp}
-            className="text-center mb-16"
-          >
+          <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">
               Your consistency journey starts here.
             </h2>
             <p className="text-white/50">
               Three simple steps to a better routine.
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={staggerContainer}
-            className="grid grid-cols-1 md:grid-cols-3 gap-6"
-          >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Step 1 */}
-            <motion.div
-              variants={cardVariants}
-              whileHover={shouldReduceMotion ? {} : { y: -6 }}
-              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 transition-colors duration-300"
-            >
+            <div className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 hover:-translate-y-1 transition-all duration-300">
               <div className="absolute top-0 right-0 p-6 opacity-5">
                 <span className="text-8xl font-display font-bold">01</span>
               </div>
@@ -816,14 +757,10 @@ export default function LandingPage() {
                 <Plus className="w-3 h-3 text-[#ff8ca5]" />
                 Build your daily routine
               </div>
-            </motion.div>
+            </div>
 
             {/* Step 2 */}
-            <motion.div
-              variants={cardVariants}
-              whileHover={shouldReduceMotion ? {} : { y: -6 }}
-              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 transition-colors duration-300"
-            >
+            <div className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 hover:-translate-y-1 transition-all duration-300">
               <div className="absolute top-0 right-0 p-6 opacity-5">
                 <span className="text-8xl font-display font-bold">02</span>
               </div>
@@ -882,14 +819,10 @@ export default function LandingPage() {
                 <Calendar className="w-3 h-3 text-[#ff8ca5]" />
                 Every day counts
               </div>
-            </motion.div>
+            </div>
 
             {/* Step 3 */}
-            <motion.div
-              variants={cardVariants}
-              whileHover={shouldReduceMotion ? {} : { y: -6 }}
-              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 transition-colors duration-300"
-            >
+            <div className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 relative overflow-hidden group hover:border-[#ff5c7c]/40 hover:-translate-y-1 transition-all duration-300">
               <div className="absolute top-0 right-0 p-6 opacity-5">
                 <span className="text-8xl font-display font-bold">03</span>
               </div>
@@ -934,37 +867,21 @@ export default function LandingPage() {
                 <TrendingUp className="w-3 h-3 text-[#ff8ca5]" />
                 Visualize your growth
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </section>
 
         {/* Features */}
         <section id="features" className="max-w-6xl mx-auto px-6 scroll-mt-24">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.4 }}
-            variants={fadeUp}
-            className="text-center mb-16"
-          >
+          <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">
               Everything you need to stay on track.
             </h2>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={staggerContainer}
-            className="grid grid-cols-1 md:grid-cols-3 gap-6"
-          >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Interactive calendars */}
-            <motion.div
-              variants={cardVariants}
-              whileHover={shouldReduceMotion ? {} : { y: -6 }}
-              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-300 group relative overflow-hidden"
-            >
+            <div className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden">
               <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl" />
 
               <div className="w-14 h-14 bg-[#ff5c7c]/10 rounded-2xl flex items-center justify-center mb-6 text-[#ff5c7c] relative z-10">
@@ -1019,14 +936,10 @@ export default function LandingPage() {
                 <CheckCircle2 className="w-3 h-3 text-[#ff8ca5]" />
                 Every day counts
               </div>
-            </motion.div>
+            </div>
 
             {/* Advanced analytics */}
-            <motion.div
-              variants={cardVariants}
-              whileHover={shouldReduceMotion ? {} : { y: -6 }}
-              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-300 group relative overflow-hidden"
-            >
+            <div className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden">
               <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl" />
 
               <div className="w-14 h-14 bg-[#ff5c7c]/10 rounded-2xl flex items-center justify-center mb-6 text-[#ff5c7c] relative z-10">
@@ -1079,14 +992,10 @@ export default function LandingPage() {
                 <TrendingUp className="w-3 h-3 text-[#ff8ca5]" />
                 Visualize your growth
               </div>
-            </motion.div>
+            </div>
 
             {/* Custom collections */}
-            <motion.div
-              variants={cardVariants}
-              whileHover={shouldReduceMotion ? {} : { y: -6 }}
-              className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 transition-colors duration-300 group relative overflow-hidden"
-            >
+            <div className="card p-8 bg-white/5 backdrop-blur-md border border-white/10 hover:border-[#ff5c7c]/50 hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden">
               <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#ff5c7c]/10 rounded-full blur-3xl" />
 
               <div className="w-14 h-14 bg-[#ff5c7c]/10 rounded-2xl flex items-center justify-center mb-6 text-[#ff5c7c] relative z-10">
@@ -1106,7 +1015,7 @@ export default function LandingPage() {
                   { title: 'Fitness', subtitle: '4 trackers', icon: Dumbbell, count: '04' },
                   { title: 'Learning', subtitle: '3 trackers', icon: BookOpen, count: '03' },
                   { title: 'Daily Routine', subtitle: '5 trackers', icon: Target, count: '05' }
-                ].map((collection, index) => {
+                ].map(collection => {
                   const Icon = collection.icon
 
                   return (
@@ -1139,20 +1048,14 @@ export default function LandingPage() {
                 <Plus className="w-3 h-3 text-[#ff8ca5]" />
                 Organize your daily life
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </section>
 
         {/* Benefits and privacy */}
         <section className="max-w-6xl mx-auto px-6">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={staggerContainer}
-            className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center"
-          >
-            <motion.div variants={fadeUp} className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div className="space-y-6">
               <h2 className="text-3xl md:text-4xl font-display font-bold text-white leading-tight">
                 Why thousands choose DAYNIX.
               </h2>
@@ -1177,9 +1080,9 @@ export default function LandingPage() {
                   </div>
                 ))}
               </div>
-            </motion.div>
+            </div>
 
-            <motion.div variants={fadeUp} className="relative">
+            <div className="relative">
               <div className="absolute inset-0 bg-gradient-to-tr from-[#ff5c7c]/20 to-transparent rounded-3xl blur-2xl pointer-events-none" />
 
               <div className="card p-8 bg-white/5 backdrop-blur-xl border border-white/10 relative z-10">
@@ -1197,32 +1100,22 @@ export default function LandingPage() {
                   DAYNIX is built with privacy at its core. We use secure authentication to ensure that your trackers, completion history, and personal progress are strictly accessible only to you. We do not sell your data.
                 </p>
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </section>
 
         {/* FAQ */}
         <section className="max-w-3xl mx-auto px-6">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
-            className="text-center mb-12"
-          >
+          <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">
               Frequently Asked Questions
             </h2>
-          </motion.div>
+          </div>
 
           <div className="space-y-3">
             {faqs.map((faq, index) => (
-              <motion.div
+              <div
                 key={index}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
                 className="card bg-white/5 border border-white/10 overflow-hidden"
               >
                 <button
@@ -1246,26 +1139,24 @@ export default function LandingPage() {
                     height: openFaq === index ? 'auto' : 0,
                     opacity: openFaq === index ? 1 : 0
                   }}
+                  transition={{
+                    height: { duration: 0.3, ease: 'easeInOut' },
+                    opacity: { duration: 0.2 }
+                  }}
                   className="overflow-hidden"
                 >
                   <div className="p-5 pt-0 text-sm text-white/50 leading-relaxed border-t border-white/5">
                     {faq.a}
                   </div>
                 </motion.div>
-              </motion.div>
+              </div>
             ))}
           </div>
         </section>
 
         {/* Final CTA */}
         <section className="max-w-4xl mx-auto px-6 text-center pt-12">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
-            className="card p-12 bg-gradient-to-b from-[#ff5c7c]/10 to-transparent border border-[#ff5c7c]/20"
-          >
+          <div className="card p-12 bg-gradient-to-b from-[#ff5c7c]/10 to-transparent border border-[#ff5c7c]/20">
             <h2 className="text-3xl md:text-4xl font-display font-bold text-white mb-6">
               Ready to build better habits?
             </h2>
@@ -1278,7 +1169,7 @@ export default function LandingPage() {
               Create Your Free Account
               <ArrowRight className="w-5 h-5" />
             </button>
-          </motion.div>
+          </div>
         </section>
       </main>
 
