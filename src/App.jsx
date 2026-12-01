@@ -55,7 +55,7 @@ function AnimatedProtectedOutlet() {
   const outlet = useOutlet()
   const shouldReduceMotion = useReducedMotion()
 
-  const duration = shouldReduceMotion ? 0.01 : 0.45
+  const duration = shouldReduceMotion ? 0.01 : 0.24
 
   return (
     <AnimatePresence mode="wait" initial={false}>
@@ -64,10 +64,10 @@ function AnimatedProtectedOutlet() {
         className="daynix-page-transition relative w-full min-w-0"
         initial={{
           opacity: 0,
-          x: shouldReduceMotion ? 0 : 20,
-          y: shouldReduceMotion ? 0 : 10,
-          scale: shouldReduceMotion ? 1 : 0.985,
-          filter: shouldReduceMotion ? 'blur(0px)' : 'blur(6px)',
+          x: shouldReduceMotion ? 0 : 14,
+          y: shouldReduceMotion ? 0 : 5,
+          scale: shouldReduceMotion ? 1 : 0.995,
+          filter: shouldReduceMotion ? 'blur(0px)' : 'blur(2px)',
         }}
         animate={{
           opacity: 1,
@@ -78,10 +78,10 @@ function AnimatedProtectedOutlet() {
         }}
         exit={{
           opacity: 0,
-          x: shouldReduceMotion ? 0 : -14,
-          y: shouldReduceMotion ? 0 : -3,
-          scale: shouldReduceMotion ? 1 : 0.992,
-          filter: shouldReduceMotion ? 'blur(0px)' : 'blur(4px)',
+          x: shouldReduceMotion ? 0 : -10,
+          y: shouldReduceMotion ? 0 : -2,
+          scale: shouldReduceMotion ? 1 : 0.997,
+          filter: shouldReduceMotion ? 'blur(0px)' : 'blur(1px)',
         }}
         transition={{
           duration,
@@ -98,15 +98,15 @@ function AnimatedProtectedOutlet() {
             }}
             animate={{
               x: '240%',
-              opacity: [0, 0.55, 0],
+              opacity: [0, 0.45, 0],
             }}
             transition={{
               x: {
-                duration: 0.65,
+                duration: 0.48,
                 ease: [0.22, 1, 0.36, 1],
               },
               opacity: {
-                duration: 0.65,
+                duration: 0.48,
                 times: [0, 0.45, 1],
                 ease: 'easeInOut',
               },
@@ -120,7 +120,6 @@ function AnimatedProtectedOutlet() {
       <style>{`
         .daynix-page-transition {
           transform-origin: center center;
-          will-change: transform, opacity, filter;
           backface-visibility: hidden;
         }
 
@@ -142,7 +141,7 @@ function AnimatedProtectedOutlet() {
             transparent 100%
           );
 
-          filter: blur(18px);
+          filter: blur(8px);
           mix-blend-mode: screen;
         }
 
@@ -263,9 +262,7 @@ function AppContent() {
     <>
       <Routes>
 
-        {/* ==================================
-            PUBLIC ROUTES
-        ================================== */}
+        {/* PUBLIC ROUTES */}
 
         <Route element={<PublicLayout />}>
           <Route
@@ -274,34 +271,24 @@ function AppContent() {
           />
         </Route>
 
-        {/* ==================================
-            PROTECTED ROUTES
-        ================================== */}
+        {/* PROTECTED ROUTES */}
 
         <Route element={<ProtectedLayout />}>
-
-          {/* Dashboard */}
 
           <Route
             path="/dashboard"
             element={<Dashboard />}
           />
 
-          {/* Social Discovery */}
-
           <Route
             path="/find-friends"
             element={<FindFriends />}
           />
 
-          {/* Incoming Friend Requests */}
-
           <Route
             path="/friend-requests"
             element={<FriendRequests />}
           />
-
-          {/* Trackers */}
 
           <Route
             path="/tracks"
@@ -313,8 +300,6 @@ function AppContent() {
             element={<TrackerPage />}
           />
 
-          {/* Library */}
-
           <Route
             path="/library"
             element={<Library />}
@@ -325,14 +310,10 @@ function AppContent() {
             element={<LibraryDetail />}
           />
 
-          {/* Calendar */}
-
           <Route
             path="/calendar"
             element={<CalendarPage />}
           />
-
-          {/* Account */}
 
           <Route
             path="/settings"
@@ -346,9 +327,7 @@ function AppContent() {
 
         </Route>
 
-        {/* ==================================
-            UNKNOWN ROUTES
-        ================================== */}
+        {/* UNKNOWN ROUTES */}
 
         <Route
           path="*"
@@ -357,9 +336,7 @@ function AppContent() {
 
       </Routes>
 
-      {/* ==================================
-          GLOBAL COMPONENTS
-      ================================== */}
+      {/* GLOBAL COMPONENTS */}
 
       <ToastContainer />
 

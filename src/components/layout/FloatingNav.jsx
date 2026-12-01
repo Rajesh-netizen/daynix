@@ -83,15 +83,55 @@ export function FloatingNav({ onPlusClick }) {
   // CREATE BUTTON CLICK
   // ==========================================
 
-  const handleCreateClick = () => {
-    setActivated(true)
+  useEffect(() => {
+    if (!activated) return
 
-    onPlusClick?.()
-
-    window.setTimeout(() => {
+    const timeout = window.setTimeout(() => {
       setActivated(false)
     }, 550)
+
+    return () => window.clearTimeout(timeout)
+  }, [activated])
+
+  const handleCreateClick = () => {
+    setActivated(true)
+    onPlusClick?.()
   }
+
+  // ==========================================
+  // NAVIGATION LINK
+  // ==========================================
+
+  const renderNavItem = ({
+    to,
+    icon: Icon,
+    label,
+    tour,
+    end
+  }) => (
+    <NavLink
+      key={to}
+      to={to}
+      end={end}
+      data-tour={tour}
+      aria-label={label}
+      title={label}
+      className={({ isActive }) =>
+        `daynix-nav-link ${isActive ? 'is-active' : ''}`
+      }
+    >
+      <span
+        className="daynix-nav-ripple"
+        aria-hidden="true"
+      />
+
+      <Icon
+        size={24}
+        strokeWidth={1.7}
+        className="daynix-nav-icon"
+      />
+    </NavLink>
+  )
 
   // ==========================================
   // NAVIGATION RENDER
@@ -104,34 +144,7 @@ export function FloatingNav({ onPlusClick }) {
     >
       <div className="daynix-dock-inner">
 
-        {/* FIRST TWO NAVIGATION ITEMS */}
-
-        {navItems.slice(0, 2).map(
-          ({ to, icon: Icon, label, tour, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              data-tour={tour}
-              aria-label={label}
-              title={label}
-              className={({ isActive }) =>
-                `daynix-nav-link ${isActive ? 'is-active' : ''}`
-              }
-            >
-              <span
-                className="daynix-nav-ripple"
-                aria-hidden="true"
-              />
-
-              <Icon
-                size={24}
-                strokeWidth={1.7}
-                className="daynix-nav-icon"
-              />
-            </NavLink>
-          )
-        )}
+        {navItems.slice(0, 2).map(renderNavItem)}
 
         {/* CENTRAL CREATE BUTTON */}
 
@@ -164,34 +177,7 @@ export function FloatingNav({ onPlusClick }) {
           )}
         </div>
 
-        {/* REMAINING NAVIGATION ITEMS */}
-
-        {navItems.slice(2).map(
-          ({ to, icon: Icon, label, tour, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              data-tour={tour}
-              aria-label={label}
-              title={label}
-              className={({ isActive }) =>
-                `daynix-nav-link ${isActive ? 'is-active' : ''}`
-              }
-            >
-              <span
-                className="daynix-nav-ripple"
-                aria-hidden="true"
-              />
-
-              <Icon
-                size={24}
-                strokeWidth={1.7}
-                className="daynix-nav-icon"
-              />
-            </NavLink>
-          )
-        )}
+        {navItems.slice(2).map(renderNavItem)}
 
       </div>
 
@@ -258,9 +244,10 @@ export function FloatingNav({ onPlusClick }) {
           border: 1px solid rgba(255,255,255,.24);
 
           transition:
-            transform 350ms cubic-bezier(.22,1,.36,1),
-            border-color 350ms ease,
-            background 350ms ease;
+            transform 240ms cubic-bezier(.22,1,.36,1),
+            border-color 220ms ease,
+            background 220ms ease,
+            color 180ms ease;
         }
 
         .daynix-nav-icon {
@@ -268,7 +255,9 @@ export function FloatingNav({ onPlusClick }) {
           z-index: 3;
         }
 
-        /* ACTIVE NAVIGATION ITEM */
+        /* ======================================
+           ACTIVE NAVIGATION ITEM
+        ====================================== */
 
         .daynix-nav-link.is-active {
           transform: translateY(-3px) scale(1.035);
@@ -313,9 +302,13 @@ export function FloatingNav({ onPlusClick }) {
           );
 
           filter: blur(5px);
+
+          pointer-events: none;
         }
 
-        /* NAVIGATION RIPPLE */
+        /* ======================================
+           NAVIGATION RIPPLE
+        ====================================== */
 
         .daynix-nav-ripple {
           position: absolute;
@@ -328,7 +321,7 @@ export function FloatingNav({ onPlusClick }) {
         }
 
         .daynix-nav-link.is-active .daynix-nav-ripple {
-          animation: daynix-liquid-ripple 700ms ease both;
+          animation: daynix-liquid-ripple 480ms ease both;
         }
 
         @keyframes daynix-liquid-ripple {
@@ -364,17 +357,17 @@ export function FloatingNav({ onPlusClick }) {
 
           opacity: 0;
 
-          transform: translateY(13px) scale(.65);
+          transform: translateY(10px) scale(.75);
 
-          filter: blur(7px);
+          filter: blur(3px);
 
           pointer-events: none;
 
           transition:
-            width 380ms cubic-bezier(.22,1,.36,1),
-            opacity 300ms ease,
-            transform 420ms cubic-bezier(.22,1,.36,1),
-            filter 380ms ease;
+            width 300ms cubic-bezier(.22,1,.36,1),
+            opacity 240ms ease,
+            transform 300ms cubic-bezier(.22,1,.36,1),
+            filter 280ms ease;
         }
 
         .daynix-create-slot.is-visible {
@@ -426,8 +419,8 @@ export function FloatingNav({ onPlusClick }) {
           cursor: pointer;
 
           transition:
-            transform 300ms cubic-bezier(.22,1,.36,1),
-            box-shadow 300ms ease;
+            transform 240ms cubic-bezier(.22,1,.36,1),
+            box-shadow 240ms ease;
         }
 
         .daynix-create-icon {
@@ -435,7 +428,7 @@ export function FloatingNav({ onPlusClick }) {
           z-index: 2;
 
           transition:
-            transform 450ms cubic-bezier(.22,1,.36,1);
+            transform 350ms cubic-bezier(.22,1,.36,1);
         }
 
         .daynix-create-button:hover {
@@ -460,7 +453,9 @@ export function FloatingNav({ onPlusClick }) {
           transform: rotate(135deg);
         }
 
-        /* CREATE BUTTON RIPPLE */
+        /* ======================================
+           CREATE BUTTON RIPPLE
+        ====================================== */
 
         .daynix-create-ripple {
           position: absolute;
@@ -517,6 +512,13 @@ export function FloatingNav({ onPlusClick }) {
         /* ======================================
            MOBILE RESPONSIVENESS
         ====================================== */
+
+        @media (max-width:768px) {
+          .daynix-liquid-dock {
+            backdrop-filter: blur(16px) saturate(145%);
+            -webkit-backdrop-filter: blur(16px) saturate(145%);
+          }
+        }
 
         @media (max-width:380px) {
           .daynix-dock-inner {
