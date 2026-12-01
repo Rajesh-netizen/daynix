@@ -34,6 +34,8 @@ import InviteModal from './components/InviteModal'
 
 function ProtectedLayout() {
   const { user, loading } = useAuth()
+  const [searchParams] = useSearchParams()
+  const isNewUser = searchParams.get('welcome') === 'true'
 
   // Wait until authentication is initialized.
   if (loading) {
@@ -62,6 +64,7 @@ function ProtectedLayout() {
       </main>
 
       <FloatingNav onPlusClick={triggerNewTracker} />
+      <Tutorial forceStart={isNewUser} />
     </div>
   )
 }
@@ -97,10 +100,6 @@ function PublicLayout() {
 function AppContent() {
   const [showSplash, setShowSplash] = useState(true)
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false)
-
-  const [searchParams] = useSearchParams()
-
-  const isNewUser = searchParams.get('welcome') === 'true'
 
   // Listen for invite modal events.
   useEffect(() => {
@@ -191,8 +190,6 @@ function AppContent() {
       {/* GLOBAL COMPONENTS */}
 
       <ToastContainer />
-
-      <Tutorial forceStart={isNewUser} />
 
       <InviteModal
         open={isInviteModalOpen}
