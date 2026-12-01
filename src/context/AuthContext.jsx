@@ -11,6 +11,10 @@ import {
 
 import { supabase } from '../lib/supabaseClient'
 
+// ==========================================
+// AUTH CONTEXT
+// ==========================================
+
 const AuthContext = createContext(undefined)
 
 export function AuthProvider({ children }) {
@@ -18,10 +22,19 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [loading, setLoading] = useState(true)
 
+  // Tracks authentication events to prevent stale
+  // session restoration from overwriting newer state.
   const authEventVersion = useRef(0)
+
+  // ==========================================
+  // INITIALIZE AUTHENTICATION
+  // ==========================================
 
   useEffect(() => {
     let mounted = true
+
+    // Capture the version BEFORE registering the listener.
+    const initialVersion = authEventVersion.current
 
     // Listen for authentication changes.
     const {
@@ -32,14 +45,11 @@ export function AuthProvider({ children }) {
 
         if (!mounted) return
 
-        setSession(newSession)
+        setSession(newSession ?? null)
         setUser(newSession?.user ?? null)
         setLoading(false)
       }
     )
-
-    // Remember the current authentication event version.
-    const initialVersion = authEventVersion.current
 
     // Restore the existing Supabase session.
     const restoreSession = async () => {
@@ -55,13 +65,17 @@ export function AuthProvider({ children }) {
           )
         }
 
-        // Do not overwrite a newer authentication event.
-        if (authEventVersion.current === initialVersion) {
+        // Only apply the restored session if no newer
+        // authentication event has occurred.
+        if (
+          authEventVersion.current === initialVersion
+        ) {
           const currentSession = data?.session ?? null
 
           setSession(currentSession)
           setUser(currentSession?.user ?? null)
         }
+
       } catch (error) {
         if (!mounted) return
 
@@ -69,6 +83,7 @@ export function AuthProvider({ children }) {
           'Unable to restore session:',
           error
         )
+
       } finally {
         if (mounted) {
           setLoading(false)
@@ -78,27 +93,40 @@ export function AuthProvider({ children }) {
 
     restoreSession()
 
-    // Clean up the authentication listener.
+    // Cleanup.
     return () => {
       mounted = false
       subscription.unsubscribe()
     }
   }, [])
 
-  // Sign up.
+  // ==========================================
+  // SIGN UP
+  // ==========================================
+
   const signUp = useCallback((credentials) => {
     return supabase.auth.signUp(credentials)
   }, [])
 
-  // Sign in.
+  // ==========================================
+  // SIGN IN
+  // ==========================================
+
   const signIn = useCallback((credentials) => {
     return supabase.auth.signInWithPassword(credentials)
   }, [])
 
-  // Sign out.
+  // ==========================================
+  // SIGN OUT
+  // ==========================================
+
   const signOut = useCallback(() => {
     return supabase.auth.signOut()
   }, [])
+
+  // ==========================================
+  // AUTH CONTEXT VALUE
+  // ==========================================
 
   const value = useMemo(() => ({
     user,
@@ -122,6 +150,10 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   )
 }
+
+// ==========================================
+// USE AUTH HOOK
+// ==========================================
 
 export function useAuth() {
   const context = useContext(AuthContext)

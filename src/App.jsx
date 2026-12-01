@@ -9,8 +9,7 @@ import {
   useSearchParams
 } from 'react-router-dom'
 
-import { AuthProvider } from './context/AuthContext'
-import useAuth from './hooks/useAuth'
+import { AuthProvider, useAuth } from './context/AuthContext'
 
 // Pages
 import LandingPage from './pages/LandingPage'
@@ -97,7 +96,6 @@ function PublicLayout() {
 
 function AppContent() {
   const [showSplash, setShowSplash] = useState(true)
-
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false)
 
   const [searchParams] = useSearchParams()
