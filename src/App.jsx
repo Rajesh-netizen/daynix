@@ -32,6 +32,7 @@ import LibraryDetail from './pages/LibraryDetail'
 import CalendarPage from './pages/CalendarPage'
 import Settings from './pages/Settings'
 import Profile from './pages/Profile'
+import PublicPlayerProfile from './pages/PublicPlayerProfile'
 import FindFriends from './pages/FindFriends'
 import FriendRequests from './pages/FriendRequests'
 
@@ -59,25 +60,16 @@ function AnimatedProtectedOutlet() {
 
   return (
     <div className="grid w-full min-w-0">
-
-      <AnimatePresence
-        mode="sync"
-        initial={false}
-      >
+      <AnimatePresence mode="sync" initial={false}>
         <motion.div
           key={location.pathname}
           className="relative w-full min-w-0"
-          style={{
-            gridArea: '1 / 1'
-          }}
+          style={{ gridArea: '1 / 1' }}
           initial={{
             opacity: shouldReduceMotion ? 1 : 0,
             y: shouldReduceMotion ? 0 : 3
           }}
-          animate={{
-            opacity: 1,
-            y: 0
-          }}
+          animate={{ opacity: 1, y: 0 }}
           exit={{
             opacity: 0,
             y: shouldReduceMotion ? 0 : -2,
@@ -97,7 +89,6 @@ function AnimatedProtectedOutlet() {
           {outlet}
         </motion.div>
       </AnimatePresence>
-
     </div>
   )
 }
@@ -132,17 +123,13 @@ function ProtectedLayout() {
 
   return (
     <div className="flex flex-col min-h-screen w-full min-w-0 max-w-full relative pb-32 overflow-x-clip">
-
       <main className="flex-1 w-full min-w-0 max-w-full relative overflow-x-clip">
         <AnimatedProtectedOutlet />
       </main>
 
-      <FloatingNav
-        onPlusClick={triggerNewTracker}
-      />
+      <FloatingNav onPlusClick={triggerNewTracker} />
 
       <Tutorial forceStart={isNewUser} />
-
     </div>
   )
 }
@@ -201,99 +188,57 @@ function AppContent() {
 
   if (showSplash) {
     return (
-      <SplashScreen
-        onComplete={() => setShowSplash(false)}
-      />
+      <SplashScreen onComplete={() => setShowSplash(false)} />
     )
   }
 
   return (
     <>
       <Routes>
-
         {/* PUBLIC ROUTES */}
-
         <Route element={<PublicLayout />}>
-          <Route
-            path="/"
-            element={<LandingPage />}
-          />
+          <Route path="/" element={<LandingPage />} />
         </Route>
 
         {/* PROTECTED ROUTES */}
-
         <Route element={<ProtectedLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
 
-          <Route
-            path="/dashboard"
-            element={<Dashboard />}
-          />
+          <Route path="/find-friends" element={<FindFriends />} />
 
-          <Route
-            path="/find-friends"
-            element={<FindFriends />}
-          />
+          <Route path="/friend-requests" element={<FriendRequests />} />
 
-          <Route
-            path="/friend-requests"
-            element={<FriendRequests />}
-          />
+          <Route path="/tracks" element={<MyTracks />} />
 
-          <Route
-            path="/tracks"
-            element={<MyTracks />}
-          />
+          <Route path="/tracker/:id" element={<TrackerPage />} />
 
-          <Route
-            path="/tracker/:id"
-            element={<TrackerPage />}
-          />
+          <Route path="/library" element={<Library />} />
 
-          <Route
-            path="/library"
-            element={<Library />}
-          />
+          <Route path="/library/:id" element={<LibraryDetail />} />
 
-          <Route
-            path="/library/:id"
-            element={<LibraryDetail />}
-          />
+          <Route path="/calendar" element={<CalendarPage />} />
 
-          <Route
-            path="/calendar"
-            element={<CalendarPage />}
-          />
+          <Route path="/settings" element={<Settings />} />
 
-          <Route
-            path="/settings"
-            element={<Settings />}
-          />
+          <Route path="/profile" element={<Profile />} />
 
-          <Route
-            path="/profile"
-            element={<Profile />}
-          />
-
+          <Route path="/user/:id" element={<PublicPlayerProfile />} />
         </Route>
 
         {/* UNKNOWN ROUTES */}
-
         <Route
           path="*"
           element={<Navigate to="/" replace />}
         />
-
       </Routes>
 
       {/* GLOBAL COMPONENTS */}
-
       <ToastContainer />
 
       <InviteModal
         open={isInviteModalOpen}
         onClose={closeInviteModal}
       />
-
     </>
   )
 }

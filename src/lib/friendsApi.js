@@ -6,10 +6,16 @@ function isUUID(value) {
 }
 
 async function ensureAuthenticated() {
-  const { data: { user }, error } = await supabase.auth.getUser()
+  const {
+    data: { user },
+    error
+  } = await supabase.auth.getUser()
 
   if (error) throw error
-  if (!user) throw new Error('Please log in to use Find Friends.')
+
+  if (!user) {
+    throw new Error('Please log in to use Find Friends.')
+  }
 
   return user
 }
