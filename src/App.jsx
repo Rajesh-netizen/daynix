@@ -55,7 +55,7 @@ function AnimatedProtectedOutlet() {
   const outlet = useOutlet()
   const shouldReduceMotion = useReducedMotion()
 
-  const duration = shouldReduceMotion ? 0 : 0.16
+  const enterDuration = shouldReduceMotion ? 0 : 0.11
 
   return (
     <div className="grid w-full min-w-0">
@@ -72,7 +72,7 @@ function AnimatedProtectedOutlet() {
           }}
           initial={{
             opacity: shouldReduceMotion ? 1 : 0,
-            y: shouldReduceMotion ? 0 : 6
+            y: shouldReduceMotion ? 0 : 5
           }}
           animate={{
             opacity: 1,
@@ -80,12 +80,18 @@ function AnimatedProtectedOutlet() {
           }}
           exit={{
             opacity: 0,
-            y: shouldReduceMotion ? 0 : -4,
+            y: shouldReduceMotion ? 0 : -3,
             pointerEvents: 'none'
           }}
           transition={{
-            duration,
-            ease: 'easeOut'
+            opacity: {
+              duration: enterDuration,
+              ease: 'easeOut'
+            },
+            y: {
+              duration: enterDuration,
+              ease: 'easeOut'
+            }
           }}
         >
           {outlet}
