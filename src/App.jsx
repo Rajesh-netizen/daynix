@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 import {
   Routes,
@@ -47,7 +47,7 @@ import Tutorial from './components/Tutorial'
 import InviteModal from './components/InviteModal'
 
 // ==========================================
-// DAYNIX PAGE TRANSITIONS
+// PAGE TRANSITIONS
 // ==========================================
 
 function AnimatedProtectedOutlet() {
@@ -55,107 +55,44 @@ function AnimatedProtectedOutlet() {
   const outlet = useOutlet()
   const shouldReduceMotion = useReducedMotion()
 
-  const duration = shouldReduceMotion ? 0.01 : 0.24
+  const duration = shouldReduceMotion ? 0 : 0.16
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={location.pathname}
-        className="daynix-page-transition relative w-full min-w-0"
-        initial={{
-          opacity: 0,
-          x: shouldReduceMotion ? 0 : 14,
-          y: shouldReduceMotion ? 0 : 5,
-          scale: shouldReduceMotion ? 1 : 0.995,
-          filter: shouldReduceMotion ? 'blur(0px)' : 'blur(2px)',
-        }}
-        animate={{
-          opacity: 1,
-          x: 0,
-          y: 0,
-          scale: 1,
-          filter: 'blur(0px)',
-        }}
-        exit={{
-          opacity: 0,
-          x: shouldReduceMotion ? 0 : -10,
-          y: shouldReduceMotion ? 0 : -2,
-          scale: shouldReduceMotion ? 1 : 0.997,
-          filter: shouldReduceMotion ? 'blur(0px)' : 'blur(1px)',
-        }}
-        transition={{
-          duration,
-          ease: [0.22, 1, 0.36, 1],
-        }}
+    <div className="grid w-full min-w-0">
+
+      <AnimatePresence
+        mode="sync"
+        initial={false}
       >
-        {!shouldReduceMotion && (
-          <motion.div
-            aria-hidden="true"
-            className="daynix-transition-sweep"
-            initial={{
-              x: '-120%',
-              opacity: 0,
-            }}
-            animate={{
-              x: '240%',
-              opacity: [0, 0.45, 0],
-            }}
-            transition={{
-              x: {
-                duration: 0.48,
-                ease: [0.22, 1, 0.36, 1],
-              },
-              opacity: {
-                duration: 0.48,
-                times: [0, 0.45, 1],
-                ease: 'easeInOut',
-              },
-            }}
-          />
-        )}
+        <motion.div
+          key={location.pathname}
+          className="relative w-full min-w-0"
+          style={{
+            gridArea: '1 / 1'
+          }}
+          initial={{
+            opacity: shouldReduceMotion ? 1 : 0,
+            y: shouldReduceMotion ? 0 : 6
+          }}
+          animate={{
+            opacity: 1,
+            y: 0
+          }}
+          exit={{
+            opacity: 0,
+            y: shouldReduceMotion ? 0 : -4,
+            pointerEvents: 'none'
+          }}
+          transition={{
+            duration,
+            ease: 'easeOut'
+          }}
+        >
+          {outlet}
+        </motion.div>
+      </AnimatePresence>
 
-        {outlet}
-      </motion.div>
-
-      <style>{`
-        .daynix-page-transition {
-          transform-origin: center center;
-          backface-visibility: hidden;
-        }
-
-        .daynix-transition-sweep {
-          position: absolute;
-          top: 0;
-          bottom: 0;
-          left: 0;
-          width: 45%;
-          z-index: 20;
-          pointer-events: none;
-
-          background: linear-gradient(
-            105deg,
-            transparent 0%,
-            rgba(255, 100, 150, 0.025) 30%,
-            rgba(255, 140, 180, 0.13) 50%,
-            rgba(255, 100, 150, 0.025) 70%,
-            transparent 100%
-          );
-
-          filter: blur(8px);
-          mix-blend-mode: screen;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .daynix-page-transition {
-            will-change: auto;
-          }
-
-          .daynix-transition-sweep {
-            display: none;
-          }
-        }
-      `}</style>
-    </AnimatePresence>
+    </div>
   )
 }
 
@@ -169,6 +106,12 @@ function ProtectedLayout() {
 
   const isNewUser = searchParams.get('welcome') === 'true'
 
+  const triggerNewTracker = useCallback(() => {
+    window.dispatchEvent(
+      new CustomEvent('open-create-tracker')
+    )
+  }, [])
+
   if (loading) {
     return (
       <div className="min-h-screen w-full flex items-center justify-center">
@@ -181,12 +124,6 @@ function ProtectedLayout() {
     return <Navigate to="/" replace />
   }
 
-  const triggerNewTracker = () => {
-    window.dispatchEvent(
-      new CustomEvent('open-create-tracker')
-    )
-  }
-
   return (
     <div className="flex flex-col min-h-screen w-full min-w-0 max-w-full relative pb-32 overflow-x-clip">
 
@@ -194,7 +131,9 @@ function ProtectedLayout() {
         <AnimatedProtectedOutlet />
       </main>
 
-      <FloatingNav onPlusClick={triggerNewTracker} />
+      <FloatingNav
+        onPlusClick={triggerNewTracker}
+      />
 
       <Tutorial forceStart={isNewUser} />
 
@@ -248,6 +187,10 @@ function AppContent() {
         handleOpenInvite
       )
     }
+  }, [])
+
+  const closeInviteModal = useCallback(() => {
+    setIsInviteModalOpen(false)
   }, [])
 
   if (showSplash) {
@@ -342,8 +285,9 @@ function AppContent() {
 
       <InviteModal
         open={isInviteModalOpen}
-        onClose={() => setIsInviteModalOpen(false)}
+        onClose={closeInviteModal}
       />
+
     </>
   )
 }

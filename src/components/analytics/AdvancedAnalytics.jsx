@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import useAuth from '../../hooks/useAuth'
 
@@ -13,28 +13,311 @@ import {
   Info
 } from 'lucide-react'
 
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 
-// --- HEATMAP COLOR ---
+// --------------------------------------------------
+// CONSTANTS
+// --------------------------------------------------
+
+const DAY_MS = 86400000
+
+const DAYS_OF_WEEK = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday'
+]
+
+// --------------------------------------------------
+// DATE HELPERS
+// --------------------------------------------------
+
+const getLocalDateString = (date = new Date()) => {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
+const getDateDifference = (dateA, dateB) => {
+  const a = Date.parse(`${dateA}T00:00:00.000Z`)
+  const b = Date.parse(`${dateB}T00:00:00.000Z`)
+
+  return Math.round((b - a) / DAY_MS)
+}
+
+const getDateRange = (days) => {
+  const dates = new Set()
+  const today = new Date()
+
+  for (let i = 0; i < days; i++) {
+    const date = new Date(today)
+    date.setDate(today.getDate() - i)
+
+    dates.add(getLocalDateString(date))
+  }
+
+  return dates
+}
+
+const getHeatmapDates = () => {
+  const dates = []
+  const today = new Date()
+
+  for (let i = 83; i >= 0; i--) {
+    const date = new Date(today)
+    date.setDate(today.getDate() - i)
+
+    dates.push(getLocalDateString(date))
+  }
+
+  return dates
+}
+
+// --------------------------------------------------
+// HEATMAP COLOR
+// --------------------------------------------------
+
 const getHeatmapColor = (count) => {
   if (count === 0) return 'bg-white/5'
   if (count === 1) return 'bg-[#ff4b72]/30'
   if (count === 2) return 'bg-[#ff4b72]/60'
+
   return 'bg-[#ff4b72]'
 }
 
-export default function AdvancedAnalytics({ timeRange = '7' }) {
+// --------------------------------------------------
+// ANALYTICS PROCESSING
+// --------------------------------------------------
+
+const calculateAnalytics = (
+  trackers,
+  completions,
+  daysToLookBack
+) => {
+  const today = getLocalDateString()
+  const dateRange = getDateRange(daysToLookBack)
+
+  // Store completion information by tracker.
+  const completionsByTracker = new Map()
+
+  // Overall heatmap.
+  const heatmap = Object.create(null)
+
+  // Weekday statistics.
+  const dayCounts = new Array(7).fill(0)
+
+  // Process each completion only once.
+  for (const completion of completions) {
+    const trackerId = completion.tracker_id
+    const date = completion.completion_date
+
+    if (!trackerId || !date) continue
+
+    let trackerData = completionsByTracker.get(trackerId)
+
+    if (!trackerData) {
+      trackerData = {
+        dates: [],
+        rangeCount: 0
+      }
+
+      completionsByTracker.set(trackerId, trackerData)
+    }
+
+    trackerData.dates.push(date)
+
+    if (dateRange.has(date)) {
+      trackerData.rangeCount++
+    }
+
+    heatmap[date] = (heatmap[date] || 0) + 1
+
+    const weekday = new Date(
+      `${date}T00:00:00.000Z`
+    ).getUTCDay()
+
+    dayCounts[weekday]++
+  }
+
+  // Calculate each habit.
+  const habitStats = trackers.map(tracker => {
+    const trackerData =
+      completionsByTracker.get(tracker.id)
+
+    const trackerDates = trackerData?.dates || []
+
+    const totalCompletions = trackerDates.length
+
+    const rangeCount = trackerData?.rangeCount || 0
+
+    const strength = Math.min(
+      100,
+      Math.round(
+        (rangeCount / daysToLookBack) * 100
+      )
+    )
+
+    // Sort a copy only when dates exist.
+    const uniqueDates = totalCompletions > 0
+      ? [...new Set(trackerDates)].sort()
+      : []
+
+    let currentStreak = 0
+    let longestStreak = 0
+    let tempStreak = 0
+
+    for (let i = 0; i < uniqueDates.length; i++) {
+      if (i === 0) {
+        tempStreak = 1
+      } else {
+        const difference = getDateDifference(
+          uniqueDates[i - 1],
+          uniqueDates[i]
+        )
+
+        tempStreak = difference === 1
+          ? tempStreak + 1
+          : 1
+      }
+
+      if (tempStreak > longestStreak) {
+        longestStreak = tempStreak
+      }
+    }
+
+    // Current streak remains active if the last
+    // completion was today or yesterday.
+    if (uniqueDates.length > 0) {
+      const lastDate = uniqueDates[uniqueDates.length - 1]
+
+      const daysSinceLastCompletion =
+        getDateDifference(lastDate, today)
+
+      if (
+        daysSinceLastCompletion >= 0 &&
+        daysSinceLastCompletion <= 1
+      ) {
+        currentStreak = tempStreak
+      }
+    }
+
+    return {
+      tracker_id: tracker.id,
+      title: tracker.title,
+      strength,
+      current_streak: currentStreak,
+      longest_streak: longestStreak,
+      total_completions: totalCompletions
+    }
+  })
+
+  // Sort strongest habits first.
+  habitStats.sort(
+    (a, b) => b.strength - a.strength
+  )
+
+  // Generate insights.
+  const insights = []
+
+  if (habitStats.length > 0) {
+    const bestHabit = habitStats[0]
+
+    if (bestHabit.total_completions > 0) {
+      insights.push(
+        `Your strongest habit right now is "${bestHabit.title}" at ${bestHabit.strength}% strength for the last ${daysToLookBack} days.`
+      )
+    }
+
+    let highestStreak = habitStats[0]
+
+    for (const habit of habitStats) {
+      if (
+        habit.current_streak >
+        highestStreak.current_streak
+      ) {
+        highestStreak = habit
+      }
+    }
+
+    if (highestStreak.current_streak > 1) {
+      insights.push(
+        `You are on a ${highestStreak.current_streak}-day streak with "${highestStreak.title}". Keep it up!`
+      )
+    }
+  }
+
+  // Most consistent weekday.
+  if (completions.length > 0) {
+    let bestDayIdx = 0
+
+    for (let i = 1; i < dayCounts.length; i++) {
+      if (dayCounts[i] > dayCounts[bestDayIdx]) {
+        bestDayIdx = i
+      }
+    }
+
+    insights.push(
+      `You are historically most consistent on ${DAYS_OF_WEEK[bestDayIdx]}s.`
+    )
+  } else {
+    insights.push(
+      'Start completing trackers to generate smart insights.'
+    )
+  }
+
+  return {
+    habit_stats: habitStats,
+    heatmap,
+    insights
+  }
+}
+
+// --------------------------------------------------
+// ANALYTICS COMPONENT
+// --------------------------------------------------
+
+export default function AdvancedAnalytics({
+  timeRange = '7'
+}) {
   const { user } = useAuth()
 
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
 
-  // --- FETCH ADVANCED ANALYTICS ---
+  const shouldReduceMotion = useReducedMotion()
+
+  // ------------------------------------------------
+  // MEMOIZED VALUES
+  // ------------------------------------------------
+
+  const daysToLookBack = useMemo(() => {
+    const parsedRange = Number.parseInt(timeRange, 10)
+
+    return Number.isFinite(parsedRange) && parsedRange > 0
+      ? Math.min(parsedRange, 365)
+      : 7
+  }, [timeRange])
+
+  const heatmapDates = useMemo(
+    () => getHeatmapDates(),
+    []
+  )
+
+  // ------------------------------------------------
+  // FETCH ANALYTICS
+  // ------------------------------------------------
+
   useEffect(() => {
     let isMounted = true
 
-    async function fetchAdvancedAnalytics() {
-      if (!user) {
+    const fetchAdvancedAnalytics = async () => {
+      if (!user?.id) {
+        setData(null)
         setLoading(false)
         return
       }
@@ -42,194 +325,67 @@ export default function AdvancedAnalytics({ timeRange = '7' }) {
       setLoading(true)
 
       try {
-        const { data: trackers, error: tError } = await supabase
+        // 1. Fetch trackers.
+        const {
+          data: trackers,
+          error: trackerError
+        } = await supabase
           .from('trackers')
-          .select('*')
+          .select('id, title')
           .eq('user_id', user.id)
 
-        if (tError) throw tError
+        if (trackerError) throw trackerError
 
-        const trackerIds = trackers.map(t => t.id)
+        const safeTrackers = trackers || []
+
+        // 2. Fetch completions only when trackers exist.
         let completions = []
 
-        if (trackerIds.length > 0) {
-          const { data: compData, error: cError } = await supabase
+        if (safeTrackers.length > 0) {
+          const trackerIds = safeTrackers.map(
+            tracker => tracker.id
+          )
+
+          const {
+            data: completionData,
+            error: completionError
+          } = await supabase
             .from('completions')
-            .select('*')
+            .select('tracker_id, completion_date')
             .in('tracker_id', trackerIds)
 
-          if (cError) throw cError
+          if (completionError) throw completionError
 
-          completions = compData || []
+          completions = completionData || []
         }
 
-        const today = new Date()
-        const daysToLookBack = parseInt(timeRange)
+        if (!isMounted) return
 
-        // --- DATE RANGE ---
-        const dateRange = []
-
-        for (let i = 0; i < daysToLookBack; i++) {
-          const d = new Date()
-          d.setDate(d.getDate() - i)
-          dateRange.push(d.toISOString().split('T')[0])
-        }
-
-        // --- HABIT STRENGTH ---
-        const habitStats = trackers.map(tracker => {
-          const tComps = completions.filter(
-            c => c.tracker_id === tracker.id
-          )
-
-          const compsInRange = tComps.filter(c =>
-            dateRange.includes(c.completion_date)
-          )
-
-          const totalCompsInRange = compsInRange.length
-
-          let strength = Math.round(
-            (totalCompsInRange / daysToLookBack) * 100
-          )
-
-          if (strength > 100) strength = 100
-
-          // --- STREAK CALCULATION ---
-          let currentStreak = 0
-          let longestStreak = 0
-          let tempStreak = 0
-
-          const sortedDates = tComps
-            .map(c => c.completion_date)
-            .filter(Boolean)
-            .sort()
-
-          const uniqueDates = [...new Set(sortedDates)]
-
-          uniqueDates.forEach((dateStr, index) => {
-            if (index === 0) {
-              tempStreak = 1
-            } else {
-              const prevDate = new Date(uniqueDates[index - 1])
-              const currDate = new Date(dateStr)
-
-              const diffDays = Math.ceil(
-                (currDate - prevDate) / (1000 * 60 * 60 * 24)
-              )
-
-              if (diffDays === 1) tempStreak++
-              else tempStreak = 1
-            }
-
-            longestStreak = Math.max(longestStreak, tempStreak)
-          })
-
-          if (uniqueDates.length > 0) {
-            const lastCompDate = new Date(
-              uniqueDates[uniqueDates.length - 1]
-            )
-
-            const diffDays = Math.ceil(
-              (today - lastCompDate) / (1000 * 60 * 60 * 24)
-            )
-
-            if (diffDays <= 1) currentStreak = tempStreak
-          }
-
-          return {
-            tracker_id: tracker.id,
-            title: tracker.title,
-            strength,
-            current_streak: currentStreak,
-            longest_streak: longestStreak,
-            total_completions: tComps.length
-          }
-        })
-
-        // --- HEATMAP DATA ---
-        const heatmap = {}
-
-        completions.forEach(c => {
-          if (c.completion_date) {
-            heatmap[c.completion_date] =
-              (heatmap[c.completion_date] || 0) + 1
-          }
-        })
-
-        // --- SMART INSIGHTS ---
-        const insights = []
-
-        if (habitStats.length > 0) {
-          const bestHabit = [...habitStats].sort(
-            (a, b) => b.strength - a.strength
-          )[0]
-
-          if (bestHabit.total_completions > 0) {
-            insights.push(
-              `Your strongest habit right now is "${bestHabit.title}" at ${bestHabit.strength}% strength for the last ${timeRange} days.`
-            )
-          }
-
-          const highestStreak = [...habitStats].sort(
-            (a, b) => b.current_streak - a.current_streak
-          )[0]
-
-          if (highestStreak.current_streak > 1) {
-            insights.push(
-              `You are on a ${highestStreak.current_streak}-day streak with "${highestStreak.title}". Keep it up!`
-            )
-          }
-        }
-
-        if (completions.length > 0) {
-          const dayCounts = {
-            0: 0, 1: 0, 2: 0, 3: 0,
-            4: 0, 5: 0, 6: 0
-          }
-
-          completions.forEach(c => {
-            if (c.completion_date) {
-              const d = new Date(c.completion_date)
-              dayCounts[d.getDay()]++
-            }
-          })
-
-          const bestDayIdx = Object.keys(dayCounts).reduce(
-            (a, b) => dayCounts[a] > dayCounts[b] ? a : b
-          )
-
-          const daysOfWeek = [
-            "Sunday",
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday"
-          ]
-
-          insights.push(
-            `You are historically most consistent on ${daysOfWeek[bestDayIdx]}s.`
-          )
-        } else {
-          insights.push(
-            "Start completing trackers to generate smart insights."
-          )
-        }
+        // 3. Process analytics.
+        const analytics = calculateAnalytics(
+          safeTrackers,
+          completions,
+          daysToLookBack
+        )
 
         if (isMounted) {
-          setData({
-            habit_stats: habitStats.sort(
-              (a, b) => b.strength - a.strength
-            ),
-            heatmap,
-            insights
-          })
+          setData(analytics)
         }
 
-      } catch (err) {
-        console.error("Error generating analytics:", err)
+      } catch (error) {
+        console.error(
+          'Error generating analytics:',
+          error
+        )
+
+        if (isMounted) {
+          setData(null)
+        }
+
       } finally {
-        if (isMounted) setLoading(false)
+        if (isMounted) {
+          setLoading(false)
+        }
       }
     }
 
@@ -239,9 +395,25 @@ export default function AdvancedAnalytics({ timeRange = '7' }) {
       isMounted = false
     }
 
-  }, [user, timeRange])
+  }, [user?.id, daysToLookBack])
 
-  // --- LOADING ---
+  // ------------------------------------------------
+  // MEMOIZED HEATMAP DATA
+  // ------------------------------------------------
+
+  const heatmapItems = useMemo(() => {
+    if (!data) return []
+
+    return heatmapDates.map(dateString => ({
+      dateString,
+      count: data.heatmap[dateString] || 0
+    }))
+  }, [data, heatmapDates])
+
+  // ------------------------------------------------
+  // LOADING
+  // ------------------------------------------------
+
   if (loading) {
     return (
       <div className="w-full min-w-0 text-white/50 animate-pulse py-10">
@@ -251,6 +423,10 @@ export default function AdvancedAnalytics({ timeRange = '7' }) {
   }
 
   if (!data) return null
+
+  // ------------------------------------------------
+  // UI
+  // ------------------------------------------------
 
   return (
     <div className="w-full min-w-0 max-w-full space-y-8 overflow-x-clip">
@@ -317,8 +493,6 @@ export default function AdvancedAnalytics({ timeRange = '7' }) {
                 {habit.title}
               </h3>
 
-              {/* Strength Progress */}
-
               <div className="flex items-center gap-3 mb-4 min-w-0">
 
                 <div className="
@@ -347,8 +521,6 @@ export default function AdvancedAnalytics({ timeRange = '7' }) {
 
               </div>
 
-              {/* Habit Statistics */}
-
               <div className="
                 grid grid-cols-2 gap-x-2 gap-y-3
                 text-xs text-white/60 min-w-0
@@ -359,6 +531,7 @@ export default function AdvancedAnalytics({ timeRange = '7' }) {
                     size={14}
                     className="text-orange-400 shrink-0"
                   />
+
                   <span className="truncate">
                     Streak: {habit.current_streak}d
                   </span>
@@ -369,6 +542,7 @@ export default function AdvancedAnalytics({ timeRange = '7' }) {
                     size={14}
                     className="text-green-400 shrink-0"
                   />
+
                   <span className="truncate">
                     Best: {habit.longest_streak}d
                   </span>
@@ -379,6 +553,7 @@ export default function AdvancedAnalytics({ timeRange = '7' }) {
                     size={14}
                     className="text-blue-400 shrink-0"
                   />
+
                   <span className="truncate">
                     Total: {habit.total_completions}
                   </span>
@@ -393,7 +568,6 @@ export default function AdvancedAnalytics({ timeRange = '7' }) {
         </div>
 
       </div>
-
 
       {/* =========================================
           2. SMART INSIGHTS
@@ -425,9 +599,17 @@ export default function AdvancedAnalytics({ timeRange = '7' }) {
 
             <motion.li
               key={idx}
-              initial={{ opacity: 0, x: -10 }}
+              initial={
+                shouldReduceMotion
+                  ? false
+                  : { opacity: 0, x: -10 }
+              }
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: idx * 0.1 }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : { delay: idx * 0.1 }
+              }
               className="
                 flex items-start gap-3
                 text-white/80 bg-white/5
@@ -458,7 +640,6 @@ export default function AdvancedAnalytics({ timeRange = '7' }) {
         </ul>
 
       </div>
-
 
       {/* =========================================
           3. ACTIVITY HEATMAP
@@ -494,8 +675,6 @@ export default function AdvancedAnalytics({ timeRange = '7' }) {
 
         </div>
 
-        {/* Internal Heatmap Scrolling */}
-
         <div className="
           w-full min-w-0
           overflow-x-auto overflow-y-hidden
@@ -508,35 +687,25 @@ export default function AdvancedAnalytics({ timeRange = '7' }) {
             gap-1 min-w-[700px] w-max
           ">
 
-            {[...Array(84)].map((_, i) => {
+            {heatmapItems.map(({ dateString, count }) => (
 
-              const d = new Date()
-              d.setDate(d.getDate() - (83 - i))
+              <div
+                key={dateString}
+                title={`${dateString}: ${count} activities`}
+                className={`
+                  w-3 h-3 rounded-sm
+                  ${getHeatmapColor(count)}
+                  transition-colors
+                  hover:ring-1 hover:ring-white/50
+                  cursor-pointer
+                `}
+              />
 
-              const dateStr = d.toISOString().split('T')[0]
-              const count = data.heatmap[dateStr] || 0
-
-              return (
-                <div
-                  key={i}
-                  title={`${dateStr}: ${count} activities`}
-                  className={`
-                    w-3 h-3 rounded-sm
-                    ${getHeatmapColor(count)}
-                    transition-colors
-                    hover:ring-1 hover:ring-white/50
-                    cursor-pointer
-                  `}
-                />
-              )
-
-            })}
+            ))}
 
           </div>
 
         </div>
-
-        {/* Heatmap Legend */}
 
         <div className="
           flex flex-wrap items-center

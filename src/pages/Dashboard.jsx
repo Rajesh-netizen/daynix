@@ -1,8 +1,16 @@
 
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
+import {
+  useState,
+  useEffect,
+  useRef,
+  useMemo,
+  useCallback
+} from 'react'
+
 import { useNavigate } from 'react-router-dom'
 import useAuth from '../hooks/useAuth'
 import { supabase } from '../lib/supabaseClient'
+
 import {
   Layers,
   Activity,
@@ -15,10 +23,125 @@ import {
   Menu,
   X
 } from 'lucide-react'
+
 import { Skeleton } from '../components/ui/Skeleton'
 import AdvancedAnalytics from '../components/analytics/AdvancedAnalytics'
 import { getNonRepeatingQuote } from '../lib/quotes'
 import FriendRequestBadge from '../components/FriendRequestBadge'
+
+// ==========================================
+// DATE HELPERS
+// ==========================================
+
+const getLocalDateKey = (date = new Date()) => {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
+const getCompletionDateKey = (completion) => {
+  const value =
+    completion.completion_date ||
+    completion.date ||
+    completion.completed_at ||
+    completion.created_at
+
+  if (!value) return null
+
+  // Preserve database date-only values without timezone conversion.
+  if (
+    typeof value === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value)
+  ) {
+    return value
+  }
+
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) return null
+
+  return getLocalDateKey(date)
+}
+
+// ==========================================
+// ISOLATED LIVE CLOCK
+// Only this component updates every second.
+// ==========================================
+
+function LiveClock({ isExpanded, locationString }) {
+  const [currentTime, setCurrentTime] = useState(() => new Date())
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date())
+    }, 1000)
+
+    return () => clearInterval(timer)
+  }, [])
+
+  const timeString = currentTime.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  })
+
+  const dateString = currentTime.toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric'
+  })
+
+  const [weekday, ...restOfDate] = dateString.split(',')
+
+  return (
+    <>
+      <div
+        className={`flex items-center justify-center gap-2.5 transition-all duration-300 w-full min-w-0 ${
+          isExpanded ? 'mb-4 h-6' : 'h-full'
+        }`}
+      >
+        <div className="w-2.5 h-2.5 rounded-full bg-[#ff4b72] shadow-[0_0_8px_#ff4b72] shrink-0" />
+
+        <span className="font-mono text-lg font-semibold tracking-wider text-white whitespace-nowrap">
+          {timeString}
+        </span>
+      </div>
+
+      <div
+        className={`flex flex-col items-center justify-center w-full min-w-0 transition-all duration-500 overflow-hidden ${
+          isExpanded
+            ? 'max-h-[150px] opacity-100 delay-100'
+            : 'max-h-0 opacity-0'
+        }`}
+      >
+        <div className="w-full h-px bg-white/10 mb-4" />
+
+        <p className="text-white text-base font-medium mb-3 text-center break-words">
+          <span className="text-[#ff4b72]">
+            {weekday}
+          </span>
+          ,{restOfDate}
+        </p>
+
+        <div className="flex items-center gap-1.5 text-white/50 text-sm min-w-0 max-w-full">
+          <MapPin size={14} className="shrink-0" />
+
+          <span className="truncate">
+            {locationString}
+          </span>
+        </div>
+      </div>
+    </>
+  )
+}
+
+// ==========================================
+// DASHBOARD
+// ==========================================
 
 export default function Dashboard() {
   const { user, signOut } = useAuth()
@@ -36,12 +159,17 @@ export default function Dashboard() {
   const [timeRange, setTimeRange] = useState('7')
   const [isExpanded, setIsExpanded] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [currentTime, setCurrentTime] = useState(new Date())
-  const [locationString, setLocationString] = useState('Fetching location...')
+
+  const [locationString, setLocationString] = useState(
+    'Fetching location...'
+  )
 
   const islandRef = useRef(null)
   const menuRef = useRef(null)
   const hoverTimeoutRef = useRef(null)
+  const refreshTimeoutRef = useRef(null)
+  const requestIdRef = useRef(0)
+  const mountedRef = useRef(true)
 
   // ==========================================
   // DATA STATES
@@ -53,7 +181,7 @@ export default function Dashboard() {
     totalTrackers: 0,
     activeTrackers: 0,
     completedToday: 0,
-    allTimeCompletions: 0,
+    allTimeCompletions: 0
   })
 
   const [chartData, setChartData] = useState({
@@ -69,15 +197,23 @@ export default function Dashboard() {
   const [dailyQuote, setDailyQuote] = useState(null)
 
   // ==========================================
-  // 1. LIVE CLOCK
+  // 1. MOUNT / UNMOUNT TRACKING
   // ==========================================
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date())
-    }, 1000)
+    mountedRef.current = true
 
-    return () => clearInterval(timer)
+    return () => {
+      mountedRef.current = false
+
+      if (hoverTimeoutRef.current) {
+        clearTimeout(hoverTimeoutRef.current)
+      }
+
+      if (refreshTimeoutRef.current) {
+        clearTimeout(refreshTimeoutRef.current)
+      }
+    }
   }, [])
 
   // ==========================================
@@ -85,20 +221,33 @@ export default function Dashboard() {
   // ==========================================
 
   useEffect(() => {
+    let isActive = true
+
     async function loadQuote() {
       if (!user) return
 
-      const todayStr = new Date().toISOString().split('T')[0]
-      const lastQuoteDate = user.user_metadata?.last_quote_date
-      const seenIds = user.user_metadata?.seen_quote_ids || []
-      const categories = user.user_metadata?.categories || ['workout']
-      const language = user.user_metadata?.quote_language || 'english'
+      const todayStr = getLocalDateKey()
+
+      const lastQuoteDate =
+        user.user_metadata?.last_quote_date
+
+      const seenIds =
+        user.user_metadata?.seen_quote_ids || []
+
+      const categories =
+        user.user_metadata?.categories || ['workout']
+
+      const language =
+        user.user_metadata?.quote_language || 'english'
 
       if (
         lastQuoteDate === todayStr &&
         user.user_metadata?.current_quote
       ) {
-        setDailyQuote(user.user_metadata.current_quote)
+        if (isActive) {
+          setDailyQuote(user.user_metadata.current_quote)
+        }
+
         return
       }
 
@@ -107,6 +256,8 @@ export default function Dashboard() {
         language,
         seenIds
       )
+
+      if (!isActive) return
 
       setDailyQuote(quoteData)
 
@@ -118,95 +269,140 @@ export default function Dashboard() {
             seen_quote_ids: newSeenIds
           }
         })
-      } catch (err) {
-        console.error('Failed to save daily quote:', err)
+      } catch (error) {
+        console.error('Failed to save daily quote:', error)
       }
     }
 
     loadQuote()
+
+    return () => {
+      isActive = false
+    }
   }, [user])
 
   // ==========================================
-  // 3. FETCH ANALYTICS
+  // 3. FETCH AND PROCESS DASHBOARD ANALYTICS
   // ==========================================
 
   const fetchAnalytics = useCallback(async () => {
-    if (!user) return
+    if (!user?.id) {
+      if (mountedRef.current) {
+        setLoading(false)
+      }
+
+      return
+    }
+
+    const requestId = ++requestIdRef.current
+
+    const isCurrentRequest = () =>
+      mountedRef.current &&
+      requestId === requestIdRef.current
 
     try {
-      const { data: trackers, error: trackersError } = await supabase
-        .from('trackers')
-        .select('*')
-        .eq('user_id', user.id)
+      // ----------------------------------------
+      // FETCH TRACKERS
+      // ----------------------------------------
+
+      const { data: trackers, error: trackersError } =
+        await supabase
+          .from('trackers')
+          .select('id, archived_at')
+          .eq('user_id', user.id)
 
       if (trackersError) throw trackersError
 
-      const trackerIds = trackers.map(t => t.id)
+      if (!isCurrentRequest()) return
+
+      const safeTrackers = trackers || []
+
+      const trackerIds = safeTrackers.map(
+        tracker => tracker.id
+      )
+
+      // ----------------------------------------
+      // FETCH COMPLETIONS
+      // ----------------------------------------
+
       let completions = []
 
       if (trackerIds.length > 0) {
-        const { data: compData, error: compError } = await supabase
-          .from('completions')
-          .select('*')
-          .in('tracker_id', trackerIds)
+        const { data: completionData, error: completionError } =
+          await supabase
+            .from('completions')
+            .select('*')
+            .in('tracker_id', trackerIds)
 
-        if (compError) throw compError
+        if (completionError) throw completionError
 
-        completions = compData
+        completions = completionData || []
       }
 
-      const today = new Date()
-      const todayString = today.toLocaleDateString('en-US')
+      if (!isCurrentRequest()) return
 
-      const activeCount = trackers.filter(t => !t.archived_at).length
+      // ----------------------------------------
+      // PREPARE DATE RANGE
+      // ----------------------------------------
 
-      const todayCount = completions.filter(c => {
-        const dateValue =
-          c.completion_date ||
-          c.date ||
-          c.completed_at ||
-          c.created_at
+      const todayKey = getLocalDateKey()
 
-        if (!dateValue) return false
+      const last7Days = Array.from(
+        { length: 7 },
+        (_, index) => {
+          const date = new Date()
 
-        return (
-          new Date(dateValue).toLocaleDateString('en-US') ===
-          todayString
-        )
-      }).length
+          date.setDate(date.getDate() - (6 - index))
 
-      const allTimeCount = completions.length
+          return getLocalDateKey(date)
+        }
+      )
 
-      setStats({
-        totalTrackers: trackers.length,
-        activeTrackers: activeCount,
-        completedToday: todayCount,
-        allTimeCompletions: allTimeCount,
-      })
+      const dailyCountMap = new Map(
+        last7Days.map(date => [date, 0])
+      )
 
-      // Last 7 days
-      const last7Days = [...Array(7)].map((_, i) => {
-        const d = new Date()
-        d.setDate(d.getDate() - (6 - i))
-        return d.toLocaleDateString('en-US')
-      })
+      // ----------------------------------------
+      // PROCESS COMPLETIONS IN ONE PASS
+      // ----------------------------------------
 
-      const dailyCounts = last7Days.map(dateString => {
-        return completions.filter(c => {
-          const dateValue =
-            c.completion_date ||
-            c.date ||
-            c.completed_at ||
-            c.created_at
+      let todayCount = 0
+      let allTimeCount = 0
 
-          if (!dateValue) return false
+      completions.forEach(completion => {
+        const dateKey = getCompletionDateKey(completion)
 
-          return (
-            new Date(dateValue).toLocaleDateString('en-US') ===
-            dateString
+        if (!dateKey) return
+
+        allTimeCount++
+
+        if (dateKey === todayKey) {
+          todayCount++
+        }
+
+        if (dailyCountMap.has(dateKey)) {
+          dailyCountMap.set(
+            dateKey,
+            dailyCountMap.get(dateKey) + 1
           )
-        }).length
+        }
       })
+
+      // ----------------------------------------
+      // TRACKER COUNTS
+      // ----------------------------------------
+
+      const activeCount = safeTrackers.filter(
+        tracker => !tracker.archived_at
+      ).length
+
+      // ----------------------------------------
+      // CHART DATA
+      // ----------------------------------------
+
+      const dailyCounts = last7Days.map(
+        date => dailyCountMap.get(date) || 0
+      )
 
       let runningTotal = 0
 
@@ -215,23 +411,51 @@ export default function Dashboard() {
         return runningTotal
       })
 
+      const labels = last7Days.map(dateString => {
+        const [year, month, day] = dateString
+          .split('-')
+          .map(Number)
+
+        const date = new Date(year, month - 1, day)
+
+        return date.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric'
+        })
+      })
+
+      // ----------------------------------------
+      // UPDATE DASHBOARD
+      // ----------------------------------------
+
+      if (!isCurrentRequest()) return
+
+      setStats({
+        totalTrackers: safeTrackers.length,
+        activeTrackers: activeCount,
+        completedToday: todayCount,
+        allTimeCompletions: allTimeCount
+      })
+
       setChartData({
         line: cumulativeCounts,
         bar: dailyCounts,
-        labels: last7Days.map(d =>
-          new Date(d).toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric'
-          })
-        )
+        labels
       })
 
-    } catch (err) {
-      console.error('Error fetching analytics:', err)
+    } catch (error) {
+      if (isCurrentRequest()) {
+        console.error(
+          'Error fetching dashboard analytics:',
+          error
+        )
+      }
     } finally {
-      setLoading(false)
+      if (isCurrentRequest()) {
+        setLoading(false)
+      }
     }
-  }, [user])
+  }, [user?.id])
 
   // ==========================================
   // 4. INITIAL FETCH + WINDOW FOCUS
@@ -240,10 +464,14 @@ export default function Dashboard() {
   useEffect(() => {
     fetchAnalytics()
 
-    window.addEventListener('focus', fetchAnalytics)
+    const handleFocus = () => {
+      fetchAnalytics()
+    }
+
+    window.addEventListener('focus', handleFocus)
 
     return () => {
-      window.removeEventListener('focus', fetchAnalytics)
+      window.removeEventListener('focus', handleFocus)
     }
   }, [fetchAnalytics])
 
@@ -252,18 +480,29 @@ export default function Dashboard() {
   // ==========================================
 
   useEffect(() => {
-    if (!user) return
+    if (!user?.id) return
+
+    const scheduleRefresh = () => {
+      if (refreshTimeoutRef.current) {
+        clearTimeout(refreshTimeoutRef.current)
+      }
+
+      refreshTimeoutRef.current = setTimeout(() => {
+        fetchAnalytics()
+      }, 350)
+    }
 
     const channel = supabase
-      .channel('dashboard_changes')
+      .channel(`dashboard_changes_${user.id}`)
       .on(
         'postgres_changes',
         {
           event: '*',
           schema: 'public',
-          table: 'trackers'
+          table: 'trackers',
+          filter: `user_id=eq.${user.id}`
         },
-        fetchAnalytics
+        scheduleRefresh
       )
       .on(
         'postgres_changes',
@@ -272,21 +511,26 @@ export default function Dashboard() {
           schema: 'public',
           table: 'completions'
         },
-        fetchAnalytics
+        scheduleRefresh
       )
       .subscribe()
 
     return () => {
+      if (refreshTimeoutRef.current) {
+        clearTimeout(refreshTimeoutRef.current)
+        refreshTimeoutRef.current = null
+      }
+
       supabase.removeChannel(channel)
     }
-  }, [user, fetchAnalytics])
+  }, [user?.id, fetchAnalytics])
 
   // ==========================================
   // 6. CLOSE DYNAMIC ISLAND ON OUTSIDE CLICK
   // ==========================================
 
   useEffect(() => {
-    const handleClickOutside = (event) => {
+    const handleClickOutside = event => {
       if (
         islandRef.current &&
         !islandRef.current.contains(event.target)
@@ -295,12 +539,27 @@ export default function Dashboard() {
       }
     }
 
-    document.addEventListener('mousedown', handleClickOutside)
-    document.addEventListener('touchstart', handleClickOutside)
+    document.addEventListener(
+      'mousedown',
+      handleClickOutside
+    )
+
+    document.addEventListener(
+      'touchstart',
+      handleClickOutside,
+      { passive: true }
+    )
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-      document.removeEventListener('touchstart', handleClickOutside)
+      document.removeEventListener(
+        'mousedown',
+        handleClickOutside
+      )
+
+      document.removeEventListener(
+        'touchstart',
+        handleClickOutside
+      )
     }
   }, [])
 
@@ -309,7 +568,7 @@ export default function Dashboard() {
   // ==========================================
 
   useEffect(() => {
-    const handleClickOutside = (event) => {
+    const handleClickOutside = event => {
       if (
         menuRef.current &&
         !menuRef.current.contains(event.target)
@@ -318,20 +577,43 @@ export default function Dashboard() {
       }
     }
 
-    const handleEscape = (event) => {
+    const handleEscape = event => {
       if (event.key === 'Escape') {
         setIsMenuOpen(false)
       }
     }
 
-    document.addEventListener('mousedown', handleClickOutside)
-    document.addEventListener('touchstart', handleClickOutside)
-    document.addEventListener('keydown', handleEscape)
+    document.addEventListener(
+      'mousedown',
+      handleClickOutside
+    )
+
+    document.addEventListener(
+      'touchstart',
+      handleClickOutside,
+      { passive: true }
+    )
+
+    document.addEventListener(
+      'keydown',
+      handleEscape
+    )
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-      document.removeEventListener('touchstart', handleClickOutside)
-      document.removeEventListener('keydown', handleEscape)
+      document.removeEventListener(
+        'mousedown',
+        handleClickOutside
+      )
+
+      document.removeEventListener(
+        'touchstart',
+        handleClickOutside
+      )
+
+      document.removeEventListener(
+        'keydown',
+        handleEscape
+      )
     }
   }, [])
 
@@ -354,36 +636,68 @@ export default function Dashboard() {
   // ==========================================
 
   useEffect(() => {
-    if ('geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          try {
-            const { latitude, longitude } = position.coords
+    let isActive = true
 
-            const res = await fetch(
-              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
-            )
+    if (!('geolocation' in navigator)) {
+      setLocationString('Geolocation unsupported')
 
-            const data = await res.json()
+      return () => {
+        isActive = false
+      }
+    }
 
-            const city =
-              data.city ||
-              data.locality ||
-              data.principalSubdivision
+    navigator.geolocation.getCurrentPosition(
+      async position => {
+        try {
+          const { latitude, longitude } = position.coords
 
-            const region =
-              data.principalSubdivision ||
-              data.countryName
+          const response = await fetch(
+            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
+          )
 
-            setLocationString(`${city}, ${region}`)
-          } catch (error) {
+          if (!response.ok) {
+            throw new Error('Location lookup failed')
+          }
+
+          const locationData = await response.json()
+
+          const city =
+            locationData.city ||
+            locationData.locality ||
+            locationData.principalSubdivision
+
+          const region =
+            locationData.principalSubdivision ||
+            locationData.countryName
+
+          if (!isActive) return
+
+          setLocationString(
+            city && region
+              ? `${city}, ${region}`
+              : city || region || 'Location unavailable'
+          )
+
+        } catch (error) {
+          if (isActive) {
             setLocationString('Location unavailable')
           }
-        },
-        () => setLocationString('Location blocked')
-      )
-    } else {
-      setLocationString('Geolocation unsupported')
+        }
+      },
+      () => {
+        if (isActive) {
+          setLocationString('Location blocked')
+        }
+      },
+      {
+        enableHighAccuracy: false,
+        timeout: 10000,
+        maximumAge: 300000
+      }
+    )
+
+    return () => {
+      isActive = false
     }
   }, [])
 
@@ -394,56 +708,56 @@ export default function Dashboard() {
   const handleMouseEnter = () => {
     if (hoverTimeoutRef.current) {
       clearTimeout(hoverTimeoutRef.current)
+      hoverTimeoutRef.current = null
     }
 
     setIsExpanded(true)
   }
 
   const handleMouseLeave = () => {
+    if (hoverTimeoutRef.current) {
+      clearTimeout(hoverTimeoutRef.current)
+    }
+
     hoverTimeoutRef.current = setTimeout(() => {
       setIsExpanded(false)
+      hoverTimeoutRef.current = null
     }, 150)
   }
 
-  // ==========================================
-  // 11. DATE AND TIME
-  // ==========================================
-
-  const timeString = currentTime.toLocaleTimeString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: true
-  })
-
-  const dateString = currentTime.toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric'
-  })
-
-  const [weekday, ...restOfDate] = dateString.split(',')
+  const handleIslandClick = () => {
+    setIsExpanded(previous => !previous)
+  }
 
   // ==========================================
-  // 12. CHART DATA
+  // 11. CHART DATA
   // ==========================================
 
-  const maxLineVal = Math.max(...chartData.line, 1)
+  const maxLineVal = Math.max(
+    ...chartData.line,
+    1
+  )
 
   const linePath = useMemo(() => {
-    if (!chartData.line || chartData.line.length === 0) {
+    if (
+      !chartData.line ||
+      chartData.line.length === 0
+    ) {
       return 'M 0,100 L 100,100'
     }
 
-    const stepX = 100 / (chartData.line.length - 1)
+    const stepX = 100 / (
+      chartData.line.length - 1 || 1
+    )
 
-    return chartData.line.map((val, i) => {
-      const x = i * stepX
-      const y = 100 - (val / maxLineVal) * 80
+    return chartData.line
+      .map((value, index) => {
+        const x = index * stepX
+        const y = 100 - (value / maxLineVal) * 80
 
-      return `${i === 0 ? 'M' : 'L'} ${x},${y}`
-    }).join(' ')
+        return `${index === 0 ? 'M' : 'L'} ${x},${y}`
+      })
+      .join(' ')
   }, [chartData.line, maxLineVal])
 
   // ==========================================
@@ -477,6 +791,7 @@ export default function Dashboard() {
             className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-[#ff5c7c] hover:bg-[#ff7795] text-white text-sm font-semibold shadow-[0_0_18px_rgba(255,92,124,0.18)] transition-all active:scale-95"
           >
             <Users size={17} />
+
             <span>Find Friends</span>
           </button>
 
@@ -486,7 +801,7 @@ export default function Dashboard() {
 
             <button
               type="button"
-              onClick={() => setIsMenuOpen(prev => !prev)}
+              onClick={() => setIsMenuOpen(previous => !previous)}
               aria-label="Open account menu"
               aria-expanded={isMenuOpen}
               aria-haspopup="menu"
@@ -519,6 +834,7 @@ export default function Dashboard() {
             >
 
               <div className="px-4 py-3 border-b border-white/5">
+
                 <p className="text-xs text-white/40">
                   Account
                 </p>
@@ -526,6 +842,7 @@ export default function Dashboard() {
                 <p className="text-sm font-semibold text-white truncate mt-1">
                   {username}
                 </p>
+
               </div>
 
               <button
@@ -535,6 +852,7 @@ export default function Dashboard() {
                 className="w-full flex items-center gap-3 px-4 py-3 text-sm text-white/70 hover:text-[#ff8ca5] hover:bg-[#ff5c7c]/10 transition-colors"
               >
                 <LogOut size={17} />
+
                 <span>Sign Out</span>
               </button>
 
@@ -570,7 +888,7 @@ export default function Dashboard() {
             ref={islandRef}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
-            onClick={() => setIsExpanded(!isExpanded)}
+            onClick={handleIslandClick}
             className={`
               absolute top-0 left-1/2 -translate-x-1/2 z-10
               max-w-[calc(100vw-2rem)]
@@ -588,41 +906,11 @@ export default function Dashboard() {
             `}
           >
 
-            <div
-              className={`flex items-center justify-center gap-2.5 transition-all duration-300 w-full min-w-0 ${
-                isExpanded ? 'mb-4 h-6' : 'h-full'
-              }`}
-            >
-              <div className="w-2.5 h-2.5 rounded-full bg-[#ff4b72] shadow-[0_0_8px_#ff4b72] shrink-0" />
+            <LiveClock
+              isExpanded={isExpanded}
+              locationString={locationString}
+            />
 
-              <span className="font-mono text-lg font-semibold tracking-wider text-white whitespace-nowrap">
-                {timeString}
-              </span>
-            </div>
-
-            <div
-              className={`flex flex-col items-center justify-center w-full min-w-0 transition-all duration-500 overflow-hidden ${
-                isExpanded
-                  ? 'max-h-[150px] opacity-100 delay-100'
-                  : 'max-h-0 opacity-0'
-              }`}
-            >
-              <div className="w-full h-px bg-white/10 mb-4" />
-
-              <p className="text-white text-base font-medium mb-3 text-center break-words">
-                <span className="text-[#ff4b72]">
-                  {weekday}
-                </span>
-                ,{restOfDate}
-              </p>
-
-              <div className="flex items-center gap-1.5 text-white/50 text-sm min-w-0 max-w-full">
-                <MapPin size={14} className="shrink-0" />
-                <span className="truncate">
-                  {locationString}
-                </span>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -655,6 +943,7 @@ export default function Dashboard() {
               <p className="text-sm text-[#ff4b72] mt-2 font-semibold break-words max-w-full">
                 — {dailyQuote.author}
               </p>
+
             </div>
           )}
         </div>
@@ -666,10 +955,12 @@ export default function Dashboard() {
         {loading ? (
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 mb-10 w-full min-w-0">
+
             <Skeleton className="h-32 w-full min-w-0" />
             <Skeleton className="h-32 w-full min-w-0" />
             <Skeleton className="h-32 w-full min-w-0" />
             <Skeleton className="h-32 w-full min-w-0" />
+
           </div>
 
         ) : (
@@ -683,6 +974,7 @@ export default function Dashboard() {
               <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 blur-2xl rounded-full pointer-events-none" />
 
               <div className="flex items-center gap-2 sm:gap-3 mb-4 min-w-0 relative">
+
                 <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
                   <Layers size={18} className="text-white/60" />
                 </div>
@@ -690,11 +982,13 @@ export default function Dashboard() {
                 <span className="text-[10px] sm:text-[11px] lg:text-xs uppercase tracking-wider font-semibold text-white/40 min-w-0">
                   Total<br />Trackers
                 </span>
+
               </div>
 
               <span className="text-3xl sm:text-4xl font-bold text-white relative">
                 {stats.totalTrackers}
               </span>
+
             </div>
 
             {/* ACTIVE TRACKERS */}
@@ -704,6 +998,7 @@ export default function Dashboard() {
               <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 blur-2xl rounded-full pointer-events-none" />
 
               <div className="flex items-center gap-2 sm:gap-3 mb-4 min-w-0 relative">
+
                 <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
                   <Activity size={18} className="text-white/60" />
                 </div>
@@ -711,11 +1006,13 @@ export default function Dashboard() {
                 <span className="text-[10px] sm:text-[11px] lg:text-xs uppercase tracking-wider font-semibold text-white/40 min-w-0">
                   Active<br />Trackers
                 </span>
+
               </div>
 
               <span className="text-3xl sm:text-4xl font-bold text-white relative">
                 {stats.activeTrackers}
               </span>
+
             </div>
 
             {/* COMPLETED TODAY */}
@@ -725,6 +1022,7 @@ export default function Dashboard() {
               <div className="absolute top-0 right-0 w-24 h-24 bg-[#ff4b72]/10 blur-2xl rounded-full pointer-events-none" />
 
               <div className="flex items-center gap-2 sm:gap-3 mb-4 min-w-0 relative">
+
                 <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-[#ff4b72]/10 border border-[#ff4b72]/20 flex items-center justify-center">
                   <CheckCircle2 size={18} className="text-[#ff4b72]" />
                 </div>
@@ -732,11 +1030,13 @@ export default function Dashboard() {
                 <span className="text-[10px] sm:text-[11px] lg:text-xs uppercase tracking-wider font-semibold text-white/40 min-w-0">
                   Completed<br />Today
                 </span>
+
               </div>
 
               <span className="text-3xl sm:text-4xl font-bold text-[#ff4b72] relative">
                 {stats.completedToday}
               </span>
+
             </div>
 
             {/* ALL-TIME COMPLETIONS */}
@@ -746,6 +1046,7 @@ export default function Dashboard() {
               <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 blur-2xl rounded-full pointer-events-none" />
 
               <div className="flex items-center gap-2 sm:gap-3 mb-4 min-w-0 relative">
+
                 <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
                   <Flame size={18} className="text-white/60" />
                 </div>
@@ -753,12 +1054,15 @@ export default function Dashboard() {
                 <span className="text-[10px] sm:text-[11px] lg:text-xs uppercase tracking-wider font-semibold text-white/40 min-w-0">
                   All-Time<br />Completions
                 </span>
+
               </div>
 
               <span className="text-3xl sm:text-4xl font-bold text-white relative">
                 {stats.allTimeCompletions}
               </span>
+
             </div>
+
           </div>
         )}
 
@@ -771,6 +1075,7 @@ export default function Dashboard() {
           <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0">
 
             <div className="min-w-0">
+
               <h2 className="text-xl md:text-2xl font-semibold text-white">
                 Activity Overview
               </h2>
@@ -778,6 +1083,7 @@ export default function Dashboard() {
               <p className="text-white/40 text-sm mt-1 break-words">
                 Your consistency over the last {timeRange} days.
               </p>
+
             </div>
 
             <div className="flex bg-black/20 p-1 rounded-xl w-fit max-w-full border border-white/5 shrink-0">
@@ -803,6 +1109,7 @@ export default function Dashboard() {
               >
                 30 Days
               </button>
+
             </div>
           </div>
 
@@ -829,6 +1136,7 @@ export default function Dashboard() {
                 <Plus size={20} />
                 Create First Tracker
               </button>
+
             </div>
 
           ) : (
@@ -856,9 +1164,9 @@ export default function Dashboard() {
                   <div className="ml-6 h-full relative min-w-0">
 
                     <div className="absolute inset-0 flex flex-col justify-between pb-6">
-                      {[1, 2, 3, 4, 5].map((_, i) => (
+                      {[1, 2, 3, 4, 5].map((_, index) => (
                         <div
-                          key={i}
+                          key={index}
                           className="border-t border-white/5 w-full border-dashed"
                         />
                       ))}
@@ -869,6 +1177,7 @@ export default function Dashboard() {
                       preserveAspectRatio="none"
                       className="absolute inset-0 w-full h-[calc(100%-1.5rem)] overflow-visible"
                     >
+
                       <defs>
                         <linearGradient
                           id="lineGrad"
@@ -882,6 +1191,7 @@ export default function Dashboard() {
                             stopColor="#ff4b72"
                             stopOpacity="0.3"
                           />
+
                           <stop
                             offset="100%"
                             stopColor="#ff4b72"
@@ -905,13 +1215,15 @@ export default function Dashboard() {
                           filter: 'drop-shadow(0 4px 6px rgba(255,75,114,0.4))'
                         }}
                       />
+
                     </svg>
 
                     <div className="absolute bottom-0 left-0 w-full flex justify-between gap-1 text-[10px] sm:text-xs text-white/30 pt-2">
-                      {chartData.labels?.slice(0, 4).map((l, i) => (
-                        <span key={i}>{l}</span>
+                      {chartData.labels?.slice(0, 4).map((label, index) => (
+                        <span key={index}>{label}</span>
                       ))}
                     </div>
+
                   </div>
                 </div>
               </div>
@@ -937,9 +1249,9 @@ export default function Dashboard() {
                   <div className="ml-6 h-full relative min-w-0">
 
                     <div className="absolute inset-0 flex flex-col justify-between pb-6">
-                      {[1, 2, 3, 4, 5].map((_, i) => (
+                      {[1, 2, 3, 4, 5].map((_, index) => (
                         <div
-                          key={i}
+                          key={index}
                           className="border-t border-white/5 w-full border-dashed"
                         />
                       ))}
@@ -947,36 +1259,43 @@ export default function Dashboard() {
 
                     <div className="absolute inset-0 flex items-end justify-between pb-6 px-2 min-w-0">
 
-                      {chartData.bar?.map((val, i) => {
+                      {chartData.bar?.map((value, index) => {
                         const heightPercent =
-                          val > 0
-                            ? Math.max((val / 8) * 100, 10)
+                          value > 0
+                            ? Math.max((value / 8) * 100, 10)
                             : 0
 
                         return (
                           <div
-                            key={i}
+                            key={index}
                             className="relative group w-8 max-w-[12%]"
-                            style={{ height: `${heightPercent}%` }}
+                            style={{
+                              height: `${heightPercent}%`
+                            }}
                           >
-                            {val > 0 && (
+
+                            {value > 0 && (
                               <div className="w-full h-full bg-gradient-to-t from-[#ff4b72] to-[#ff8ca5] rounded-sm shadow-[0_0_15px_rgba(255,75,114,0.3)]">
                                 <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity rounded-sm" />
                               </div>
                             )}
+
                           </div>
                         )
                       })}
+
                     </div>
 
                     <div className="absolute bottom-0 left-0 w-full flex justify-between gap-1 text-[10px] sm:text-xs text-white/30 pt-2">
-                      {chartData.labels?.slice(0, 4).map((l, i) => (
-                        <span key={i}>{l}</span>
+                      {chartData.labels?.slice(0, 4).map((label, index) => (
+                        <span key={index}>{label}</span>
                       ))}
                     </div>
+
                   </div>
                 </div>
               </div>
+
             </div>
           )}
         </div>

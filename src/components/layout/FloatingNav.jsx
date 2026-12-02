@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import {
   Home,
   List,
@@ -50,65 +50,19 @@ const navItems = [
 ]
 
 // ==========================================
-// FLOATING NAVIGATION
+// NAVIGATION LINK
+// Defined outside component to avoid
+// recreating the render function.
 // ==========================================
 
-export function FloatingNav({ onPlusClick }) {
-  const location = useLocation()
-
-  const [activated, setActivated] = useState(false)
-  const [showCreate, setShowCreate] = useState(false)
-
-  const showCreateButton =
-    location.pathname === '/tracks' ||
-    location.pathname.startsWith('/library')
-
-  // ==========================================
-  // CREATE BUTTON ENTRANCE ANIMATION
-  // ==========================================
-
-  useEffect(() => {
-    if (showCreateButton) {
-      const frame = requestAnimationFrame(() => {
-        setShowCreate(true)
-      })
-
-      return () => cancelAnimationFrame(frame)
-    }
-
-    setShowCreate(false)
-  }, [showCreateButton])
-
-  // ==========================================
-  // CREATE BUTTON CLICK
-  // ==========================================
-
-  useEffect(() => {
-    if (!activated) return
-
-    const timeout = window.setTimeout(() => {
-      setActivated(false)
-    }, 550)
-
-    return () => window.clearTimeout(timeout)
-  }, [activated])
-
-  const handleCreateClick = () => {
-    setActivated(true)
-    onPlusClick?.()
-  }
-
-  // ==========================================
-  // NAVIGATION LINK
-  // ==========================================
-
-  const renderNavItem = ({
-    to,
-    icon: Icon,
-    label,
-    tour,
-    end
-  }) => (
+function renderNavItem({
+  to,
+  icon: Icon,
+  label,
+  tour,
+  end
+}) {
+  return (
     <NavLink
       key={to}
       to={to}
@@ -129,9 +83,453 @@ export function FloatingNav({ onPlusClick }) {
         size={24}
         strokeWidth={1.7}
         className="daynix-nav-icon"
+        aria-hidden="true"
       />
     </NavLink>
   )
+}
+
+// ==========================================
+// LIQUID GLASS STYLES
+// Kept outside component so the CSS string
+// is not recreated on every render.
+// ==========================================
+
+const floatingNavStyles = `
+  .daynix-liquid-dock {
+    padding: 8px;
+    max-width: calc(100vw - 24px);
+    border-radius: 999px;
+
+    background: rgba(25, 21, 25, 0.78);
+
+    border: 1px solid rgba(255,255,255,.28);
+
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+
+    box-shadow:
+      0 14px 38px rgba(0,0,0,.55),
+      inset 0 1px 1px rgba(255,255,255,.16);
+  }
+
+  .daynix-dock-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  /* NAVIGATION LINKS */
+
+  .daynix-nav-link {
+    position: relative;
+    isolation: isolate;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 62px;
+    height: 62px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    color: rgba(255,255,255,.84);
+
+    text-decoration: none;
+
+    background: radial-gradient(
+      circle at 32% 22%,
+      rgba(255,255,255,.14),
+      rgba(255,255,255,.035) 65%,
+      rgba(0,0,0,.14)
+    );
+
+    border: 1px solid rgba(255,255,255,.24);
+
+    transition:
+      transform 240ms cubic-bezier(.22,1,.36,1),
+      border-color 220ms ease,
+      background 220ms ease,
+      color 180ms ease;
+  }
+
+  .daynix-nav-icon {
+    position: relative;
+    z-index: 3;
+  }
+
+  /* ACTIVE NAVIGATION ITEM */
+
+  .daynix-nav-link.is-active {
+    transform: translateY(-3px) scale(1.035);
+
+    color: white;
+
+    border-color: rgba(255,224,239,.88);
+
+    background: radial-gradient(
+      circle at 35% 20%,
+      rgba(255,255,255,.24),
+      rgba(255,255,255,.09) 48%,
+      rgba(108,57,82,.58)
+    );
+
+    box-shadow:
+      inset 0 1px 4px rgba(255,255,255,.3),
+      0 0 12px rgba(235,157,192,.2);
+  }
+
+  .daynix-nav-link.is-active::after {
+    content: '';
+
+    position: absolute;
+    z-index: -1;
+
+    width: 43px;
+    height: 11px;
+
+    left: 50%;
+    bottom: -8px;
+
+    transform: translateX(-50%);
+
+    border-radius: 50%;
+
+    background: radial-gradient(
+      ellipse,
+      rgba(232,148,188,.68),
+      rgba(207,105,157,.28) 42%,
+      transparent 75%
+    );
+
+    filter: blur(5px);
+
+    pointer-events: none;
+  }
+
+  /* NAVIGATION RIPPLE */
+
+  .daynix-nav-ripple {
+    position: absolute;
+    inset: 3px;
+
+    border-radius: inherit;
+
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .daynix-nav-link.is-active .daynix-nav-ripple {
+    animation: daynix-liquid-ripple 480ms ease both;
+  }
+
+  @keyframes daynix-liquid-ripple {
+    0% {
+      opacity: .65;
+      transform: scale(.65);
+      box-shadow: inset 0 0 0 1px white;
+    }
+
+    65% {
+      opacity: .3;
+      transform: scale(1.08);
+    }
+
+    100% {
+      opacity: 0;
+      transform: scale(1.15);
+    }
+  }
+
+  /* CREATE BUTTON ENTRANCE AND EXIT */
+
+  .daynix-create-slot {
+    display: grid;
+    place-items: center;
+
+    width: 0;
+    height: 54px;
+
+    flex-shrink: 0;
+
+    opacity: 0;
+
+    transform: translateY(10px) scale(.75);
+
+    filter: blur(3px);
+
+    pointer-events: none;
+
+    transition:
+      width 300ms cubic-bezier(.22,1,.36,1),
+      opacity 240ms ease,
+      transform 300ms cubic-bezier(.22,1,.36,1),
+      filter 280ms ease;
+  }
+
+  .daynix-create-slot.is-visible {
+    width: 54px;
+
+    opacity: 1;
+
+    transform: translateY(0) scale(1);
+
+    filter: blur(0);
+
+    pointer-events: auto;
+  }
+
+  /* CREATE BUTTON */
+
+  .daynix-create-button {
+    position: relative;
+    isolation: isolate;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 54px;
+    height: 54px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+    overflow: visible;
+
+    color: white;
+
+    background: linear-gradient(
+      135deg,
+      #ff4b72,
+      #ff7795
+    );
+
+    border: 1px solid rgba(255,255,255,.4);
+
+    box-shadow:
+      0 0 20px rgba(255,75,114,.36),
+      inset 0 1px 3px rgba(255,255,255,.34);
+
+    cursor: pointer;
+
+    transition:
+      transform 240ms cubic-bezier(.22,1,.36,1),
+      box-shadow 240ms ease;
+  }
+
+  .daynix-create-icon {
+    position: relative;
+    z-index: 2;
+
+    transition:
+      transform 350ms cubic-bezier(.22,1,.36,1);
+  }
+
+  .daynix-create-button:hover {
+    transform: scale(1.07);
+
+    box-shadow:
+      0 0 28px rgba(255,75,114,.55),
+      inset 0 1px 3px rgba(255,255,255,.4);
+  }
+
+  .daynix-create-button:active {
+    transform: scale(.91);
+  }
+
+  .daynix-create-button.is-activated {
+    transform: scale(1.09);
+
+    box-shadow: 0 0 30px rgba(255,75,114,.65);
+  }
+
+  .daynix-create-button.is-activated .daynix-create-icon {
+    transform: rotate(135deg);
+  }
+
+  /* CREATE BUTTON RIPPLE */
+
+  .daynix-create-ripple {
+    position: absolute;
+    inset: 0;
+
+    border-radius: inherit;
+
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .daynix-create-button.is-activated .daynix-create-ripple {
+    animation: daynix-create-ripple 550ms ease-out;
+  }
+
+  @keyframes daynix-create-ripple {
+    0% {
+      opacity: .7;
+      transform: scale(.7);
+      box-shadow: 0 0 0 0 rgba(255,255,255,.55);
+    }
+
+    100% {
+      opacity: 0;
+      transform: scale(1.65);
+      box-shadow: 0 0 0 13px rgba(255,255,255,0);
+    }
+  }
+
+  /* HOVER EFFECTS */
+
+  @media (hover:hover) {
+    .daynix-nav-link:not(.is-active):hover {
+      transform: translateY(-2px);
+
+      border-color: rgba(255,255,255,.48);
+
+      color: white;
+    }
+  }
+
+  /* ACCESSIBILITY */
+
+  .daynix-nav-link:focus-visible,
+  .daynix-create-button:focus-visible {
+    outline: 2px solid #ff8ca5;
+    outline-offset: 4px;
+  }
+
+  /* MOBILE RESPONSIVENESS */
+
+  @media (max-width:768px) {
+    .daynix-liquid-dock {
+      backdrop-filter: blur(16px) saturate(145%);
+      -webkit-backdrop-filter: blur(16px) saturate(145%);
+    }
+  }
+
+  @media (max-width:380px) {
+    .daynix-dock-inner {
+      gap: 6px;
+    }
+
+    .daynix-nav-link {
+      width: 49px;
+      height: 49px;
+    }
+
+    .daynix-create-slot,
+    .daynix-create-slot.is-visible {
+      height: 46px;
+    }
+
+    .daynix-create-slot.is-visible {
+      width: 46px;
+    }
+
+    .daynix-create-button {
+      width: 46px;
+      height: 46px;
+    }
+
+    .daynix-nav-icon {
+      width: 21px;
+      height: 21px;
+    }
+
+    .daynix-liquid-dock {
+      padding: 6px;
+    }
+  }
+
+  /* REDUCED MOTION */
+
+  @media (prefers-reduced-motion:reduce) {
+    .daynix-nav-link,
+    .daynix-create-button,
+    .daynix-create-icon,
+    .daynix-create-slot {
+      transition: none !important;
+    }
+
+    .daynix-nav-link.is-active .daynix-nav-ripple,
+    .daynix-create-button.is-activated .daynix-create-ripple {
+      animation: none !important;
+    }
+  }
+`
+
+// ==========================================
+// FLOATING NAVIGATION
+// ==========================================
+
+export const FloatingNav = memo(function FloatingNav({
+  onPlusClick
+}) {
+  const location = useLocation()
+
+  const [activated, setActivated] = useState(false)
+  const [showCreate, setShowCreate] = useState(false)
+
+  const activationTimeoutRef = useRef(null)
+
+  const showCreateButton =
+    location.pathname === '/tracks' ||
+    location.pathname.startsWith('/library')
+
+  // ==========================================
+  // CREATE BUTTON ENTRANCE ANIMATION
+  // ==========================================
+
+  useEffect(() => {
+    if (!showCreateButton) {
+      setShowCreate(false)
+      return
+    }
+
+    const frame = requestAnimationFrame(() => {
+      setShowCreate(true)
+    })
+
+    return () => {
+      cancelAnimationFrame(frame)
+    }
+  }, [showCreateButton])
+
+  // ==========================================
+  // CLEANUP
+  // Prevent pending timers after unmount.
+  // ==========================================
+
+  useEffect(() => {
+    return () => {
+      if (activationTimeoutRef.current !== null) {
+        window.clearTimeout(activationTimeoutRef.current)
+      }
+    }
+  }, [])
+
+  // ==========================================
+  // CREATE BUTTON CLICK
+  // ==========================================
+
+  const handleCreateClick = () => {
+    if (activationTimeoutRef.current !== null) {
+      window.clearTimeout(activationTimeoutRef.current)
+    }
+
+    setActivated(true)
+
+    activationTimeoutRef.current = window.setTimeout(() => {
+      setActivated(false)
+      activationTimeoutRef.current = null
+    }, 550)
+
+    onPlusClick?.()
+  }
 
   // ==========================================
   // NAVIGATION RENDER
@@ -166,12 +564,16 @@ export function FloatingNav({ onPlusClick }) {
                 activated ? 'is-activated' : ''
               }`}
             >
-              <span className="daynix-create-ripple" />
+              <span
+                className="daynix-create-ripple"
+                aria-hidden="true"
+              />
 
               <Plus
                 size={25}
                 strokeWidth={2}
                 className="daynix-create-icon"
+                aria-hidden="true"
               />
             </button>
           )}
@@ -181,398 +583,9 @@ export function FloatingNav({ onPlusClick }) {
 
       </div>
 
-      {/* ======================================
-          DAYNIX LIQUID GLASS STYLING
-      ====================================== */}
-
-      <style>{`
-
-        .daynix-liquid-dock {
-          padding: 8px;
-          max-width: calc(100vw - 24px);
-          border-radius: 999px;
-
-          background: rgba(25, 21, 25, 0.78);
-
-          border: 1px solid rgba(255,255,255,.28);
-
-          backdrop-filter: blur(26px) saturate(160%);
-          -webkit-backdrop-filter: blur(26px) saturate(160%);
-
-          box-shadow:
-            0 14px 38px rgba(0,0,0,.55),
-            inset 0 1px 1px rgba(255,255,255,.16);
-        }
-
-        .daynix-dock-inner {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 10px;
-        }
-
-        /* ======================================
-           NAVIGATION LINKS
-        ====================================== */
-
-        .daynix-nav-link {
-          position: relative;
-          isolation: isolate;
-
-          display: flex;
-          align-items: center;
-          justify-content: center;
-
-          width: 62px;
-          height: 62px;
-
-          flex-shrink: 0;
-
-          border-radius: 50%;
-
-          color: rgba(255,255,255,.84);
-
-          text-decoration: none;
-
-          background: radial-gradient(
-            circle at 32% 22%,
-            rgba(255,255,255,.14),
-            rgba(255,255,255,.035) 65%,
-            rgba(0,0,0,.14)
-          );
-
-          border: 1px solid rgba(255,255,255,.24);
-
-          transition:
-            transform 240ms cubic-bezier(.22,1,.36,1),
-            border-color 220ms ease,
-            background 220ms ease,
-            color 180ms ease;
-        }
-
-        .daynix-nav-icon {
-          position: relative;
-          z-index: 3;
-        }
-
-        /* ======================================
-           ACTIVE NAVIGATION ITEM
-        ====================================== */
-
-        .daynix-nav-link.is-active {
-          transform: translateY(-3px) scale(1.035);
-
-          color: white;
-
-          border-color: rgba(255,224,239,.88);
-
-          background: radial-gradient(
-            circle at 35% 20%,
-            rgba(255,255,255,.24),
-            rgba(255,255,255,.09) 48%,
-            rgba(108,57,82,.58)
-          );
-
-          box-shadow:
-            inset 0 1px 4px rgba(255,255,255,.3),
-            0 0 12px rgba(235,157,192,.2);
-        }
-
-        .daynix-nav-link.is-active::after {
-          content: '';
-
-          position: absolute;
-          z-index: -1;
-
-          width: 43px;
-          height: 11px;
-
-          left: 50%;
-          bottom: -8px;
-
-          transform: translateX(-50%);
-
-          border-radius: 50%;
-
-          background: radial-gradient(
-            ellipse,
-            rgba(232,148,188,.68),
-            rgba(207,105,157,.28) 42%,
-            transparent 75%
-          );
-
-          filter: blur(5px);
-
-          pointer-events: none;
-        }
-
-        /* ======================================
-           NAVIGATION RIPPLE
-        ====================================== */
-
-        .daynix-nav-ripple {
-          position: absolute;
-          inset: 3px;
-
-          border-radius: inherit;
-
-          pointer-events: none;
-          opacity: 0;
-        }
-
-        .daynix-nav-link.is-active .daynix-nav-ripple {
-          animation: daynix-liquid-ripple 480ms ease both;
-        }
-
-        @keyframes daynix-liquid-ripple {
-          0% {
-            opacity: .65;
-            transform: scale(.65);
-            box-shadow: inset 0 0 0 1px white;
-          }
-
-          65% {
-            opacity: .3;
-            transform: scale(1.08);
-          }
-
-          100% {
-            opacity: 0;
-            transform: scale(1.15);
-          }
-        }
-
-        /* ======================================
-           CREATE BUTTON ENTRANCE AND EXIT
-        ====================================== */
-
-        .daynix-create-slot {
-          display: grid;
-          place-items: center;
-
-          width: 0;
-          height: 54px;
-
-          flex-shrink: 0;
-
-          opacity: 0;
-
-          transform: translateY(10px) scale(.75);
-
-          filter: blur(3px);
-
-          pointer-events: none;
-
-          transition:
-            width 300ms cubic-bezier(.22,1,.36,1),
-            opacity 240ms ease,
-            transform 300ms cubic-bezier(.22,1,.36,1),
-            filter 280ms ease;
-        }
-
-        .daynix-create-slot.is-visible {
-          width: 54px;
-
-          opacity: 1;
-
-          transform: translateY(0) scale(1);
-
-          filter: blur(0);
-
-          pointer-events: auto;
-        }
-
-        /* ======================================
-           LIQUID CREATE BUTTON
-        ====================================== */
-
-        .daynix-create-button {
-          position: relative;
-          isolation: isolate;
-
-          display: flex;
-          align-items: center;
-          justify-content: center;
-
-          width: 54px;
-          height: 54px;
-
-          flex-shrink: 0;
-
-          border-radius: 50%;
-          overflow: visible;
-
-          color: white;
-
-          background: linear-gradient(
-            135deg,
-            #ff4b72,
-            #ff7795
-          );
-
-          border: 1px solid rgba(255,255,255,.4);
-
-          box-shadow:
-            0 0 20px rgba(255,75,114,.36),
-            inset 0 1px 3px rgba(255,255,255,.34);
-
-          cursor: pointer;
-
-          transition:
-            transform 240ms cubic-bezier(.22,1,.36,1),
-            box-shadow 240ms ease;
-        }
-
-        .daynix-create-icon {
-          position: relative;
-          z-index: 2;
-
-          transition:
-            transform 350ms cubic-bezier(.22,1,.36,1);
-        }
-
-        .daynix-create-button:hover {
-          transform: scale(1.07);
-
-          box-shadow:
-            0 0 28px rgba(255,75,114,.55),
-            inset 0 1px 3px rgba(255,255,255,.4);
-        }
-
-        .daynix-create-button:active {
-          transform: scale(.91);
-        }
-
-        .daynix-create-button.is-activated {
-          transform: scale(1.09);
-
-          box-shadow: 0 0 30px rgba(255,75,114,.65);
-        }
-
-        .daynix-create-button.is-activated .daynix-create-icon {
-          transform: rotate(135deg);
-        }
-
-        /* ======================================
-           CREATE BUTTON RIPPLE
-        ====================================== */
-
-        .daynix-create-ripple {
-          position: absolute;
-          inset: 0;
-
-          border-radius: inherit;
-
-          pointer-events: none;
-          opacity: 0;
-        }
-
-        .daynix-create-button.is-activated .daynix-create-ripple {
-          animation: daynix-create-ripple 550ms ease-out;
-        }
-
-        @keyframes daynix-create-ripple {
-          0% {
-            opacity: .7;
-            transform: scale(.7);
-            box-shadow: 0 0 0 0 rgba(255,255,255,.55);
-          }
-
-          100% {
-            opacity: 0;
-            transform: scale(1.65);
-            box-shadow: 0 0 0 13px rgba(255,255,255,0);
-          }
-        }
-
-        /* ======================================
-           HOVER EFFECTS
-        ====================================== */
-
-        @media (hover:hover) {
-          .daynix-nav-link:not(.is-active):hover {
-            transform: translateY(-2px);
-
-            border-color: rgba(255,255,255,.48);
-
-            color: white;
-          }
-        }
-
-        /* ======================================
-           ACCESSIBILITY
-        ====================================== */
-
-        .daynix-nav-link:focus-visible,
-        .daynix-create-button:focus-visible {
-          outline: 2px solid #ff8ca5;
-          outline-offset: 4px;
-        }
-
-        /* ======================================
-           MOBILE RESPONSIVENESS
-        ====================================== */
-
-        @media (max-width:768px) {
-          .daynix-liquid-dock {
-            backdrop-filter: blur(16px) saturate(145%);
-            -webkit-backdrop-filter: blur(16px) saturate(145%);
-          }
-        }
-
-        @media (max-width:380px) {
-          .daynix-dock-inner {
-            gap: 6px;
-          }
-
-          .daynix-nav-link {
-            width: 49px;
-            height: 49px;
-          }
-
-          .daynix-create-slot,
-          .daynix-create-slot.is-visible {
-            height: 46px;
-          }
-
-          .daynix-create-slot.is-visible {
-            width: 46px;
-          }
-
-          .daynix-create-button {
-            width: 46px;
-            height: 46px;
-          }
-
-          .daynix-nav-icon {
-            width: 21px;
-            height: 21px;
-          }
-
-          .daynix-liquid-dock {
-            padding: 6px;
-          }
-        }
-
-        /* ======================================
-           REDUCED MOTION
-        ====================================== */
-
-        @media (prefers-reduced-motion:reduce) {
-          .daynix-nav-link,
-          .daynix-create-button,
-          .daynix-create-icon,
-          .daynix-create-slot {
-            transition: none !important;
-          }
-
-          .daynix-nav-link.is-active .daynix-nav-ripple,
-          .daynix-create-button.is-activated .daynix-create-ripple {
-            animation: none !important;
-          }
-        }
-
-      `}</style>
+      <style>{floatingNavStyles}</style>
     </nav>
   )
-}
+})
+
+export default FloatingNav
