@@ -12,7 +12,6 @@ import {
   AlertCircle,
   UserRound,
   Trophy,
-  Zap,
   Medal,
   Loader2,
   LockKeyhole
@@ -78,15 +77,14 @@ function PlayerAvatar({ person, size = 'normal' }) {
 
 // ==========================================
 // PLAYER STATISTICS
+// XP IS NEVER DISPLAYED ON PUBLIC CARDS
 // ==========================================
 
 function PlayerStats({ person }) {
-  const xp = formatNumber(person.xp_total)
   const level = formatNumber(person.level)
   const trophies = formatNumber(person.trophy_count)
 
   const hasStats =
-    xp !== null ||
     level !== null ||
     trophies !== null
 
@@ -106,15 +104,6 @@ function PlayerStats({ person }) {
           <Medal size={13} className="text-[#ff8ca5]" />
           <span>
             Level <strong className="text-white">{level}</strong>
-          </span>
-        </div>
-      )}
-
-      {xp !== null && (
-        <div className="flex items-center gap-1.5 text-xs text-[#c5aab6]">
-          <Zap size={13} className="text-[#ff8ca5]" />
-          <span>
-            <strong className="text-white">{xp}</strong> XP
           </span>
         </div>
       )}
@@ -255,10 +244,12 @@ function PlayerCard({
             onClick={() => onOpenProfile(person.user_id)}
             className="block max-w-full text-left focus:outline-none"
           >
+            {/* Stylish Username */}
             <h3 className="truncate text-base font-bold text-white transition group-hover:text-[#ff8ca5]">
               {person.username || 'DAYNIX Player'}
             </h3>
 
+            {/* Searchable Profile Name */}
             <p className="mt-0.5 truncate text-xs text-[#a58c98]">
               {person.profile_name || 'Profile name unavailable'}
             </p>
@@ -402,6 +393,7 @@ export default function FindFriends() {
 
   // ========================================
   // SEARCH PLAYERS
+  // Profile Name or exact UUID only
   // ========================================
 
   useEffect(() => {
@@ -610,8 +602,6 @@ export default function FindFriends() {
         >
           {refreshing ? (
             <Loader2 size={17} className="animate-spin" />
-          ) : isSearching ? (
-            <RefreshCw size={17} />
           ) : (
             <RefreshCw size={17} />
           )}
@@ -630,7 +620,7 @@ export default function FindFriends() {
             type="search"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Search by Profile Name or Username..."
+            placeholder="Search by Profile Name..."
             maxLength={80}
             className="h-14 w-full rounded-2xl border border-[#39202d] bg-[#10070e] pl-12 pr-12 text-sm text-white outline-none transition placeholder:text-[#765565] focus:border-[#ff5c7c]/50 focus:ring-2 focus:ring-[#ff5c7c]/10"
           />
@@ -648,7 +638,7 @@ export default function FindFriends() {
         </div>
 
         <p className="mt-2 px-1 text-[11px] text-[#765565]">
-          Search using a person's simple Profile Name or their customizable Username.
+          Search using a person's Profile Name. You can also search using their exact player UUID.
         </p>
       </section>
 
@@ -676,7 +666,7 @@ export default function FindFriends() {
 
           <p className="mt-1 text-xs text-[#a58c98]">
             {isSearching
-              ? 'Players matching your search.'
+              ? 'Players matching your Profile Name search.'
               : 'Discover people in the DAYNIX community.'}
           </p>
         </div>
@@ -747,8 +737,8 @@ export default function FindFriends() {
 
           <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-[#a58c98]">
             {isSearching
-              ? 'Try another Profile Name or Username. Check the spelling and search again.'
-              : 'There are no new player suggestions right now. Try searching for someone by name.'}
+              ? 'Try another Profile Name or check the spelling. You can also search using an exact player UUID.'
+              : 'There are no new player suggestions right now. Try searching for someone by their Profile Name.'}
           </p>
 
           {isSearching && (

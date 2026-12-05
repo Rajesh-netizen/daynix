@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -13,7 +13,9 @@ import {
   UserPlus,
   Users,
   Zap,
-  AlertCircle
+  AlertCircle,
+  Search,
+  UserRound
 } from 'lucide-react'
 
 import { supabase } from '../lib/supabaseClient'
@@ -35,6 +37,135 @@ function StatCard({ icon: Icon, label, value }) {
   )
 }
 
+function FriendsSection({ friends, onOpenProfile }) {
+  const [search, setSearch] = useState('')
+
+  const filteredFriends = useMemo(() => {
+    const query = search.trim().toLowerCase()
+
+    if (!query) return friends
+
+    return friends.filter((friend) =>
+      `${friend.username || ''} ${friend.profile_name || ''}`
+        .toLowerCase()
+        .includes(query)
+    )
+  }, [friends, search])
+
+  return (
+    <section className="overflow-hidden rounded-3xl border border-[#ff5c7c]/20 bg-[#10070e]/90">
+      <div className="border-b border-[#39202d] p-5">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff5c7c]">
+              <Users size={14} />
+              DAYNIX COMMUNITY
+            </div>
+
+            <h2 className="mt-2 text-lg font-bold text-white">
+              Friends
+            </h2>
+
+            <p className="mt-1 text-xs text-[#a58c98]">
+              {friends.length} accepted {friends.length === 1 ? 'friend' : 'friends'}
+            </p>
+          </div>
+
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#ff5c7c]/20 bg-[#ff5c7c]/10">
+            <Users size={20} className="text-[#ff8ca5]" />
+          </div>
+        </div>
+
+        {friends.length > 0 && (
+          <div className="relative mt-4">
+            <Search
+              size={16}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#765565]"
+            />
+
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search friends by name..."
+              className="h-11 w-full rounded-xl border border-[#39202d] bg-[#0a0104]/70 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-[#765565] focus:border-[#ff5c7c]/50"
+            />
+          </div>
+        )}
+      </div>
+
+      {filteredFriends.length > 0 ? (
+        <div className="divide-y divide-[#39202d]/70">
+          {filteredFriends.map((friend) => {
+            const username = friend.username || 'DAYNIX User'
+            const profileName = friend.profile_name || username
+
+            return (
+              <button
+                key={friend.friend_user_id}
+                type="button"
+                onClick={() => onOpenProfile(friend.friend_user_id)}
+                className="flex w-full items-center gap-3 p-4 text-left transition hover:bg-[#ff5c7c]/[0.06] active:bg-[#ff5c7c]/10"
+              >
+                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-[#ff5c7c]/30 bg-gradient-to-br from-[#ff5c7c] to-[#70263f]">
+                  {friend.avatar_url ? (
+                    <img
+                      src={friend.avatar_url}
+                      alt={`${username}'s avatar`}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-lg font-black text-white">
+                      {username.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-white">
+                    {username}
+                  </p>
+                  <p className="mt-1 truncate text-xs text-[#a58c98]">
+                    {profileName}
+                  </p>
+                </div>
+
+                <ArrowLeft
+                  size={16}
+                  className="rotate-180 text-[#765565]"
+                />
+              </button>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="px-5 py-10 text-center">
+          <UserRound size={27} className="mx-auto text-[#765565]" />
+
+          <p className="mt-3 text-sm font-semibold text-white">
+            {friends.length === 0
+              ? 'No friends yet'
+              : 'No matching friends'}
+          </p>
+
+          <p className="mt-1 text-xs text-[#a58c98]">
+            {friends.length === 0
+              ? 'Accepted friends will appear here.'
+              : 'Try searching with another name.'}
+          </p>
+        </div>
+      )}
+
+      <div className="border-t border-[#39202d] px-5 py-3">
+        <div className="flex items-center gap-2 text-[10px] text-[#a58c98]">
+          <ShieldCheck size={13} className="text-[#ff8ca5]" />
+          Visible only to this player and their accepted friends
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function PublicPlayerProfile() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -43,6 +174,10 @@ export default function PublicPlayerProfile() {
   const [profile, setProfile] = useState(null)
   const [trophies, setTrophies] = useState([])
   const [friendship, setFriendship] = useState(null)
+  const [friends, setFriends] = useState([])
+  const [friendsLoading, setFriendsLoading] = useState(false)
+  const [friendsError, setFriendsError] = useState('')
+
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
@@ -50,11 +185,40 @@ export default function PublicPlayerProfile() {
 
   const isOwnProfile = user?.id === id
 
+  const loadFriends = useCallback(async (targetUserId) => {
+    if (!targetUserId) return
+
+    setFriendsLoading(true)
+    setFriendsError('')
+
+    try {
+      const { data, error: friendsError } = await supabase.rpc(
+        'get_player_friends',
+        {
+          target_user_id: targetUserId
+        }
+      )
+
+      if (friendsError) throw friendsError
+
+      setFriends(data || [])
+    } catch (err) {
+      console.error('Friends list loading failed:', err)
+      setFriends([])
+      setFriendsError('Could not load this friends list.')
+    } finally {
+      setFriendsLoading(false)
+    }
+  }, [])
+
   const loadProfile = useCallback(async () => {
     if (!user?.id || !id) return
 
     setLoading(true)
     setError('')
+    setNotice('')
+    setFriends([])
+    setFriendsError('')
 
     try {
       const { data: profileData, error: profileError } =
@@ -84,10 +248,13 @@ export default function PublicPlayerProfile() {
           })
 
         if (trophyError) throw trophyError
+
         setTrophies(trophyData || [])
       } else {
         setTrophies([])
       }
+
+      let canViewFriends = isOwnProfile
 
       if (!isOwnProfile) {
         const { data: relation, error: relationError } = await supabase
@@ -99,9 +266,17 @@ export default function PublicPlayerProfile() {
           .maybeSingle()
 
         if (relationError) throw relationError
+
         setFriendship(relation || null)
+
+        canViewFriends = relation?.status === 'accepted'
       } else {
         setFriendship(null)
+      }
+
+      // The RPC independently enforces this permission on the server.
+      if (canViewFriends) {
+        await loadFriends(id)
       }
     } catch (err) {
       console.error('Public profile loading failed:', err)
@@ -109,7 +284,7 @@ export default function PublicPlayerProfile() {
     } finally {
       setLoading(false)
     }
-  }, [user?.id, id, isOwnProfile])
+  }, [user?.id, id, isOwnProfile, loadFriends])
 
   useEffect(() => {
     loadProfile()
@@ -138,6 +313,7 @@ export default function PublicPlayerProfile() {
 
         if (existing.status === 'accepted') {
           setNotice('You are already friends.')
+          await loadFriends(id)
         } else if (existing.status === 'pending') {
           setNotice(
             existing.requester_id === user.id
@@ -222,12 +398,15 @@ export default function PublicPlayerProfile() {
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ff5c7c]/10">
           <Users size={25} className="text-[#ff8ca5]" />
         </div>
+
         <h1 className="mt-5 text-xl font-bold text-white">
           Profile not found
         </h1>
+
         <p className="mt-2 text-sm text-[#a58c98]">
           This player may no longer be available.
         </p>
+
         <button
           onClick={() => navigate(-1)}
           className="mt-6 rounded-xl bg-[#ff5c7c] px-5 py-3 text-sm font-semibold text-white"
@@ -240,6 +419,9 @@ export default function PublicPlayerProfile() {
 
   const friendButton = getFriendButton()
   const FriendIcon = friendButton.icon
+
+  const canViewFriends =
+    isOwnProfile || friendship?.status === 'accepted'
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 pb-28 pt-5 md:px-8 md:pb-12 md:pt-8">
@@ -292,6 +474,7 @@ export default function PublicPlayerProfile() {
               <h2 className="break-words text-2xl font-black text-white sm:text-3xl">
                 {username}
               </h2>
+
               <p className="mt-1 truncate text-sm text-[#a58c98]">
                 {profileName}
               </p>
@@ -319,6 +502,7 @@ export default function PublicPlayerProfile() {
                   ) : (
                     <FriendIcon size={15} />
                   )}
+
                   {sending ? 'Sending...' : friendButton.label}
                 </button>
               )}
@@ -331,11 +515,13 @@ export default function PublicPlayerProfile() {
                   label="Friends"
                   value={profile.friend_count}
                 />
+
                 <StatCard
                   icon={Trophy}
                   label="Trophies"
                   value={profile.trophy_count}
                 />
+
                 <StatCard
                   icon={Crown}
                   label="Level"
@@ -360,6 +546,32 @@ export default function PublicPlayerProfile() {
         </div>
       </section>
 
+      {/* PRIVATE FRIENDS LIST */}
+      {canViewFriends && (
+        friendsLoading ? (
+          <section className="rounded-3xl border border-[#ff5c7c]/20 bg-[#10070e]/80 p-5">
+            <div className="flex items-center gap-3">
+              <LoaderCircle
+                size={18}
+                className="animate-spin text-[#ff8ca5]"
+              />
+              <p className="text-sm text-[#a58c98]">
+                Loading friends...
+              </p>
+            </div>
+          </section>
+        ) : friendsError ? (
+          <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-xs text-red-300">
+            {friendsError}
+          </div>
+        ) : (
+          <FriendsSection
+            friends={friends}
+            onOpenProfile={(friendId) => navigate(`/user/${friendId}`)}
+          />
+        )
+      )}
+
       {profile.stats_visible && (
         <>
           <section>
@@ -376,11 +588,13 @@ export default function PublicPlayerProfile() {
                 label="Total XP"
                 value={profile.xp_total}
               />
+
               <StatCard
                 icon={Crown}
                 label="Level"
                 value={profile.level}
               />
+
               <StatCard
                 icon={Trophy}
                 label="Trophies"
@@ -396,10 +610,12 @@ export default function PublicPlayerProfile() {
                   <Award size={14} />
                   Hall of achievements
                 </div>
+
                 <h2 className="mt-2 text-lg font-bold text-white">
                   Trophy collection
                 </h2>
               </div>
+
               <Trophy size={23} className="text-[#ff8ca5]" />
             </div>
 
@@ -413,13 +629,16 @@ export default function PublicPlayerProfile() {
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#ff5c7c]/25 bg-[#ff5c7c]/10">
                       <Trophy size={23} className="text-[#ff8ca5]" />
                     </div>
+
                     <div className="min-w-0">
                       <h3 className="text-sm font-bold text-white">
                         {trophy.name || 'Achievement'}
                       </h3>
+
                       <p className="mt-1 text-xs leading-relaxed text-[#a58c98]">
                         {trophy.description || 'A DAYNIX achievement.'}
                       </p>
+
                       {trophy.earned_date && (
                         <p className="mt-2 text-[10px] text-[#765565]">
                           Earned {new Date(`${trophy.earned_date}T00:00:00`).toLocaleDateString()}
@@ -432,6 +651,7 @@ export default function PublicPlayerProfile() {
             ) : (
               <div className="px-5 py-12 text-center">
                 <Award size={27} className="mx-auto text-[#765565]" />
+
                 <p className="mt-3 text-sm text-[#a58c98]">
                   No trophies earned yet.
                 </p>

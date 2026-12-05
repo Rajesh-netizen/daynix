@@ -1,6 +1,6 @@
 
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Trophy,
   Medal,
@@ -15,7 +15,10 @@ import {
   Flame,
   ArrowUpRight,
   Award,
-  UserRound
+  UserRound,
+  Users,
+  Search,
+  ChevronRight
 } from 'lucide-react'
 
 import { supabase } from '../lib/supabaseClient'
@@ -108,19 +111,195 @@ function StatCard({ icon: Icon, label, value, color }) {
   )
 }
 
+// ==========================================
+// FRIENDS SECTION
+// ==========================================
+
+function FriendsSection({ friends }) {
+  const [search, setSearch] = useState('')
+  const navigate = useNavigate()
+
+  const filteredFriends = useMemo(() => {
+    const query = search.trim().toLowerCase()
+
+    if (!query) return friends
+
+    return friends.filter((friend) => {
+      const username = friend.username || ''
+      const profileName = friend.profile_name || ''
+
+      return `${username} ${profileName}`
+        .toLowerCase()
+        .includes(query)
+    })
+  }, [friends, search])
+
+  return (
+    <section className="card overflow-hidden">
+      {/* FRIENDS HEADER */}
+      <div className="border-b border-white/[0.06] p-4 md:p-5">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <Users size={18} className="text-primary-400" />
+
+              <h2 className="text-lg font-display font-bold text-white">
+                Friends
+              </h2>
+            </div>
+
+            <p className="mt-1 text-xs text-ink-500">
+              {friends.length} accepted {friends.length === 1 ? 'friend' : 'friends'}
+            </p>
+          </div>
+
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary-500/20 bg-primary-500/10">
+            <Users size={20} className="text-primary-400" />
+          </div>
+        </div>
+
+        {/* SEARCH */}
+        {friends.length > 0 && (
+          <div className="relative mt-4">
+            <Search
+              size={16}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-500"
+            />
+
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search friends by name..."
+              aria-label="Search friends"
+              className="h-11 w-full rounded-xl border border-white/10 bg-black/20 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-ink-500 focus:border-primary-500/50"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* FRIENDS LIST */}
+      {filteredFriends.length > 0 ? (
+        <div className="divide-y divide-white/[0.05]">
+          {filteredFriends.map((friend) => {
+            const username = friend.username || 'DAYNIX User'
+            const profileName = friend.profile_name || username
+
+            return (
+              <button
+                key={friend.friend_user_id}
+                type="button"
+                onClick={() => navigate(`/user/${friend.friend_user_id}`)}
+                className="flex w-full items-center gap-3 p-4 text-left transition hover:bg-primary-500/[0.05] active:bg-primary-500/10"
+              >
+                {/* FRIEND AVATAR */}
+                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-primary-500/30 bg-gradient-to-br from-[#ff5c7c] to-[#70263f]">
+                  {friend.avatar_url ? (
+                    <img
+                      src={friend.avatar_url}
+                      alt={`${username}'s avatar`}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-lg font-bold text-white">
+                      {username.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                </div>
+
+                {/* FRIEND IDENTITY */}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-white">
+                    {username}
+                  </p>
+
+                  <p className="mt-1 truncate text-xs text-ink-400">
+                    {profileName}
+                  </p>
+                </div>
+
+                <ChevronRight
+                  size={18}
+                  className="shrink-0 text-ink-500"
+                />
+              </button>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center px-5 py-10 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-500/10">
+            <UserRound size={23} className="text-primary-400" />
+          </div>
+
+          <h3 className="mt-3 text-sm font-semibold text-white">
+            {friends.length === 0
+              ? 'Your friends list is empty'
+              : 'No matching friends'}
+          </h3>
+
+          <p className="mt-1 max-w-xs text-xs leading-relaxed text-ink-500">
+            {friends.length === 0
+              ? 'When you connect with other DAYNIX players, they will appear here.'
+              : 'Try searching with another username or profile name.'}
+          </p>
+
+          {friends.length === 0 && (
+            <Link
+              to="/find-friends"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-primary-400"
+            >
+              Find friends
+              <ArrowUpRight size={14} />
+            </Link>
+          )}
+        </div>
+      )}
+
+      {/* PRIVACY NOTE */}
+      <div className="border-t border-white/[0.06] px-4 py-3">
+        <div className="flex items-center gap-2 text-[10px] text-ink-500">
+          <ShieldCheck size={13} className="shrink-0 text-primary-400" />
+          Your friends list is visible only to you and your accepted friends.
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// ==========================================
+// MAIN PROFILE
+// ==========================================
+
 export default function Profile() {
   const { user } = useAuth()
-  const { xp, level, trophyCount, loading: statsLoading } = useUserStats()
+
+  const {
+    xp,
+    level,
+    trophyCount,
+    loading: statsLoading
+  } = useUserStats()
 
   const fileInputRef = useRef(null)
 
   const [profile, setProfile] = useState(null)
   const [trophies, setTrophies] = useState([])
+  const [friends, setFriends] = useState([])
+
   const [fetching, setFetching] = useState(true)
+  const [friendsLoading, setFriendsLoading] = useState(true)
+  const [friendsError, setFriendsError] = useState('')
+
   const [uploading, setUploading] = useState(false)
   const [removing, setRemoving] = useState(false)
   const [avatarPreview, setAvatarPreview] = useState(null)
   const [error, setError] = useState('')
+
+  // ==========================================
+  // LOAD PROFILE, TROPHIES AND FRIENDS
+  // ==========================================
 
   useEffect(() => {
     let active = true
@@ -128,10 +307,14 @@ export default function Profile() {
     async function loadProfile() {
       if (!user) {
         setFetching(false)
+        setFriendsLoading(false)
         return
       }
 
       setFetching(true)
+      setFriendsLoading(true)
+      setError('')
+      setFriendsError('')
 
       try {
         const [
@@ -166,14 +349,42 @@ export default function Profile() {
 
         setProfile(profileData)
         setTrophies(trophyData || [])
+
       } catch (err) {
         console.error('Profile loading error:', err)
 
         if (active) {
-          setError('Unable to load your profile. Please refresh and try again.')
+          setError(
+            'Unable to load your profile. Please refresh and try again.'
+          )
         }
       } finally {
         if (active) setFetching(false)
+      }
+
+      // Load friends independently so a friends-list issue
+      // does not prevent the rest of the profile from loading.
+
+      try {
+        const { data: friendsData, error: friendsLoadError } =
+          await supabase.rpc('get_player_friends', {
+            target_user_id: user.id
+          })
+
+        if (friendsLoadError) throw friendsLoadError
+
+        if (active) {
+          setFriends(friendsData || [])
+        }
+      } catch (err) {
+        console.error('Friends loading error:', err)
+
+        if (active) {
+          setFriends([])
+          setFriendsError('Unable to load your friends list.')
+        }
+      } finally {
+        if (active) setFriendsLoading(false)
       }
     }
 
@@ -183,6 +394,10 @@ export default function Profile() {
       active = false
     }
   }, [user])
+
+  // ==========================================
+  // AVATAR UPLOAD
+  // ==========================================
 
   const openFilePicker = () => {
     if (uploading || removing) return
@@ -209,12 +424,16 @@ export default function Profile() {
     }
 
     const previewUrl = URL.createObjectURL(file)
+
     setAvatarPreview(previewUrl)
     setUploading(true)
 
     try {
-      const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg'
-      const filePath = `${user.id}/avatar-${Date.now()}.${extension}`
+      const extension =
+        file.name.split('.').pop()?.toLowerCase() || 'jpg'
+
+      const filePath =
+        `${user.id}/avatar-${Date.now()}.${extension}`
 
       const { error: uploadError } = await supabase.storage
         .from('avatars')
@@ -263,10 +482,15 @@ export default function Profile() {
           if (oldPath) {
             await supabase.storage
               .from('avatars')
-              .remove([decodeURIComponent(oldPath.split('?')[0])])
+              .remove([
+                decodeURIComponent(oldPath.split('?')[0])
+              ])
           }
         } catch (cleanupError) {
-          console.warn('Previous avatar cleanup failed:', cleanupError)
+          console.warn(
+            'Previous avatar cleanup failed:',
+            cleanupError
+          )
         }
       }
     } catch (err) {
@@ -274,14 +498,26 @@ export default function Profile() {
 
       setAvatarPreview(null)
       URL.revokeObjectURL(previewUrl)
-      setError(err.message || 'Unable to upload your profile picture.')
+
+      setError(
+        err.message || 'Unable to upload your profile picture.'
+      )
     } finally {
       setUploading(false)
     }
   }
 
+  // ==========================================
+  // REMOVE AVATAR
+  // ==========================================
+
   const handleRemoveAvatar = async () => {
-    if (!user || !profile?.avatar_url || removing || uploading) return
+    if (
+      !user ||
+      !profile?.avatar_url ||
+      removing ||
+      uploading
+    ) return
 
     const confirmed = window.confirm(
       'Are you sure you want to remove your profile picture?'
@@ -309,23 +545,35 @@ export default function Profile() {
       }))
 
       if (oldPath) {
-        const decodedPath = decodeURIComponent(oldPath.split('?')[0])
+        const decodedPath = decodeURIComponent(
+          oldPath.split('?')[0]
+        )
 
         const { error: storageError } = await supabase.storage
           .from('avatars')
           .remove([decodedPath])
 
         if (storageError) {
-          console.warn('Avatar storage cleanup failed:', storageError)
+          console.warn(
+            'Avatar storage cleanup failed:',
+            storageError
+          )
         }
       }
     } catch (err) {
       console.error('Avatar removal error:', err)
-      setError(err.message || 'Unable to remove your profile picture.')
+
+      setError(
+        err.message || 'Unable to remove your profile picture.'
+      )
     } finally {
       setRemoving(false)
     }
   }
+
+  // ==========================================
+  // LOADING STATE
+  // ==========================================
 
   if (fetching) {
     return (
@@ -337,18 +585,28 @@ export default function Profile() {
     )
   }
 
+  // ==========================================
+  // PROFILE DISPLAY DATA
+  // ==========================================
+
   const earnedTrophyKeys = new Set(
     trophies.map((item) => item.trophy_key)
   )
 
   const displayProfileName =
-    profile?.profile_name || profile?.username || 'DAYNIX Player'
+    profile?.profile_name ||
+    profile?.username ||
+    'DAYNIX Player'
 
   const displayUsername =
     profile?.username || 'player'
 
   const currentAvatar =
     avatarPreview || profile?.avatar_url || null
+
+  // ==========================================
+  // UI
+  // ==========================================
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4 pb-28 md:p-8">
@@ -405,7 +663,10 @@ export default function Profile() {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <UserRound size={38} className="text-primary-300" />
+                  <UserRound
+                    size={38}
+                    className="text-primary-300"
+                  />
                 )}
 
                 <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition group-hover:opacity-100">
@@ -430,7 +691,10 @@ export default function Profile() {
                 className="absolute bottom-0 right-0 z-10 flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-[#13070d] bg-primary-500 text-white shadow-lg transition hover:bg-primary-400 disabled:opacity-50"
               >
                 {uploading || removing ? (
-                  <LoaderCircle size={14} className="animate-spin" />
+                  <LoaderCircle
+                    size={14}
+                    className="animate-spin"
+                  />
                 ) : (
                   <Camera size={14} />
                 )}
@@ -456,10 +720,6 @@ export default function Profile() {
               {displayProfileName}
             </p>
 
-            <p className="mt-2 break-all text-[11px] text-ink-500">
-              {user?.email}
-            </p>
-
             <p className="mt-2 text-[11px] text-ink-500">
               Tap your picture or camera icon to change your DP.
             </p>
@@ -472,7 +732,10 @@ export default function Profile() {
                 className="mt-2 inline-flex items-center gap-1 text-[11px] text-ink-500 transition hover:text-red-400 disabled:opacity-50"
               >
                 {removing ? (
-                  <LoaderCircle size={12} className="animate-spin" />
+                  <LoaderCircle
+                    size={12}
+                    className="animate-spin"
+                  />
                 ) : (
                   <Trash2 size={12} />
                 )}
@@ -489,6 +752,35 @@ export default function Profile() {
           </div>
         )}
       </section>
+
+      {/* FRIENDS */}
+      {friendsLoading ? (
+        <section className="card p-5">
+          <div className="flex items-center gap-3">
+            <LoaderCircle
+              size={18}
+              className="animate-spin text-primary-400"
+            />
+
+            <p className="text-sm text-ink-400">
+              Loading your friends...
+            </p>
+          </div>
+        </section>
+      ) : friendsError ? (
+        <section className="card p-5">
+          <div className="flex items-center gap-2 text-sm text-red-300">
+            <ShieldCheck size={17} />
+            {friendsError}
+          </div>
+
+          <p className="mt-2 text-xs text-ink-500">
+            Your other profile information is still available.
+          </p>
+        </section>
+      ) : (
+        <FriendsSection friends={friends} />
+      )}
 
       {/* YOUR CURRENT LEVEL */}
       <section className="card overflow-hidden p-4 md:p-5">
@@ -518,7 +810,9 @@ export default function Profile() {
           </div>
 
           <div className="shrink-0 text-right">
-            <p className="text-[11px] text-ink-500">Total XP</p>
+            <p className="text-[11px] text-ink-500">
+              Total XP
+            </p>
 
             <p className="mt-0.5 text-lg font-display font-bold text-primary-300">
               {Number(xp || 0).toLocaleString()}

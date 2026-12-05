@@ -53,9 +53,12 @@ export async function getCompletions(trackerId) {
     .eq('tracker_id', trackerId)
 
   if (error) throw error
-  return data.map((c) => c.completion_date)
+
+  return (data || []).map((completion) => completion.completion_date)
 }
 
+// Manual calendar toggle.
+// This intentionally preserves the existing toggle behavior.
 export async function toggleCompletion(
   userId,
   trackerId,
@@ -63,7 +66,6 @@ export async function toggleCompletion(
   isCurrentlyCompleted
 ) {
   if (isCurrentlyCompleted) {
-    // Unmark completion. No XP is deducted.
     const { error } = await supabase
       .from('completions')
       .delete()
@@ -74,7 +76,6 @@ export async function toggleCompletion(
 
     if (error) throw error
   } else {
-    // Mark completion. Supabase trigger handles XP and trophies.
     const { error } = await supabase
       .from('completions')
       .insert([{
@@ -85,6 +86,40 @@ export async function toggleCompletion(
 
     if (error) throw error
   }
+}
+
+// Automatic timer completion.
+// This is deliberately NOT a toggle.
+//
+// The existing unique index on (tracker_id, completion_date)
+// makes repeated calls safe. If the row already exists,
+// Supabase ignores the duplicate instead of running another INSERT.
+//
+// The AFTER INSERT trigger only runs for a genuinely new row.
+export async function completeCompletion(
+  userId,
+  trackerId,
+  dateKey
+) {
+  if (!userId || !trackerId || !dateKey) {
+    throw new Error('Missing information for tracker completion.')
+  }
+
+  const { error } = await supabase
+    .from('completions')
+    .upsert(
+      {
+        user_id: userId,
+        tracker_id: trackerId,
+        completion_date: dateKey
+      },
+      {
+        onConflict: 'tracker_id,completion_date',
+        ignoreDuplicates: true
+      }
+    )
+
+  if (error) throw error
 }
 
 // --- USER GAMIFICATION STATS ---
