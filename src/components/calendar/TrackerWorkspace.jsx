@@ -18,7 +18,7 @@ import { toast } from "react-toastify";
 
 import { useCompletions } from "../../hooks/useCompletions";
 import { today, toDateKey } from "../../lib/dateUtils";
-import TrackTimer from "../tracktimer";
+import TrackTimer from "../TrackTimer";
 
 /* =========================================================
    CHARACTER CUSTOMIZATION
