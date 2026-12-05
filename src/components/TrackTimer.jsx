@@ -173,7 +173,6 @@ async function startSharedAlarm(soundId, loop = true) {
       offset += duration + 0.07;
     });
 
-    // Previous cycle has finished; retain only the current cycle's nodes.
     sharedAlarmNodes = nodes;
 
     if (loop) {
@@ -325,9 +324,7 @@ export default function TrackTimer({ trackerId }) {
   const pushSetupInProgressRef = useRef(false);
   const notificationDeniedNoticeRef = useRef(false);
 
-  // ------------------------------------------
   // SAVE TIMER STATE
-  // ------------------------------------------
 
   const saveTimerState = useCallback(
     (overrides = {}) => {
@@ -348,9 +345,7 @@ export default function TrackTimer({ trackerId }) {
     [storageKey]
   );
 
-  // ------------------------------------------
   // SAVE RINGTONE PREFERENCE
-  // ------------------------------------------
 
   useEffect(() => {
     try {
@@ -360,9 +355,7 @@ export default function TrackTimer({ trackerId }) {
     }
   }, [ringtoneStorageKey, alarmSound]);
 
-  // ------------------------------------------
   // RESTORE TIMER STATE
-  // ------------------------------------------
 
   useEffect(() => {
     restoredRef.current = false;
@@ -427,9 +420,7 @@ export default function TrackTimer({ trackerId }) {
     saveTimerState();
   }, [storageKey, saveTimerState]);
 
-  // ------------------------------------------
   // REQUEST NOTIFICATION PERMISSION
-  // ------------------------------------------
 
   const requestNotificationPermission = useCallback(() => {
     if (!user?.id) {
@@ -475,7 +466,6 @@ export default function TrackTimer({ trackerId }) {
       return Promise.resolve(false);
     }
 
-    // Request permission immediately from the user's click.
     const permissionPromise =
       Notification.permission === "default"
         ? Notification.requestPermission()
@@ -536,9 +526,7 @@ export default function TrackTimer({ trackerId }) {
       });
   }, [user?.id]);
 
-  // ------------------------------------------
   // BACKGROUND PUSH SCHEDULING
-  // ------------------------------------------
 
   const scheduleCountdownPush = useCallback(
     async (sessionId, scheduledFor, permissionPromise) => {
@@ -638,9 +626,7 @@ export default function TrackTimer({ trackerId }) {
     []
   );
 
-  // ------------------------------------------
   // FULLSCREEN
-  // ------------------------------------------
 
   useEffect(() => {
     const syncFullscreenState = () => {
@@ -680,9 +666,7 @@ export default function TrackTimer({ trackerId }) {
     }
   };
 
-  // ------------------------------------------
   // AUDIO
-  // ------------------------------------------
 
   const getAudioContext = useCallback(() => {
     return getSharedAudioContext();
@@ -717,7 +701,6 @@ export default function TrackTimer({ trackerId }) {
             autoClose: 2000,
           });
 
-          // Preview plays one pattern only, then stops.
           const previewDuration =
             (RINGTONE_PATTERNS[alarmSound] || RINGTONE_PATTERNS.classic)
               .reduce((total, note) => total + note[1] + 0.07, 0);
@@ -742,9 +725,7 @@ export default function TrackTimer({ trackerId }) {
     [alarmSound]
   );
 
-  // ------------------------------------------
   // NOTIFICATIONS
-  // ------------------------------------------
 
   const sendNotification = useCallback(async (title, body) => {
     if (
@@ -771,9 +752,7 @@ export default function TrackTimer({ trackerId }) {
     }
   }, []);
 
-  // ------------------------------------------
   // STUDY ENVIRONMENT
-  // ------------------------------------------
 
   const syncEnvironment = useCallback(() => {
     const active =
@@ -789,9 +768,7 @@ export default function TrackTimer({ trackerId }) {
     );
   }, []);
 
-  // ------------------------------------------
   // COUNTDOWN COMPLETION
-  // ------------------------------------------
 
   const finishCountdown = useCallback(() => {
     if (completedRef.current) return;
@@ -799,7 +776,6 @@ export default function TrackTimer({ trackerId }) {
     completedRef.current = true;
     countdownRunningRef.current = false;
 
-    // Leave the server schedule active for background delivery.
     countdownSessionIdRef.current = null;
 
     remainingRef.current = 0;
@@ -813,7 +789,6 @@ export default function TrackTimer({ trackerId }) {
       completed: true,
     });
 
-    // Notify the matching tracker that its countdown reached zero.
     window.dispatchEvent(
       new CustomEvent("daynix-timer-completed", {
         detail: {
@@ -823,7 +798,6 @@ export default function TrackTimer({ trackerId }) {
       })
     );
 
-    // The ringtone continues until the user presses Stop.
     void playAlarm();
 
     toast.success("Focus session completed! Great work.", {
@@ -839,9 +813,7 @@ export default function TrackTimer({ trackerId }) {
     trackerId,
   ]);
 
-  // ------------------------------------------
   // TIMER ENGINE
-  // ------------------------------------------
 
   const updateTimers = useCallback(() => {
     const currentTime = Date.now();
@@ -916,9 +888,7 @@ export default function TrackTimer({ trackerId }) {
     };
   }, [updateTimers, saveTimerState]);
 
-  // ------------------------------------------
   // LIVE CLOCK
-  // ------------------------------------------
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -935,9 +905,7 @@ export default function TrackTimer({ trackerId }) {
     hour12: timeFormat === "12",
   });
 
-  // ------------------------------------------
   // CLOCK ALARM
-  // ------------------------------------------
 
   useEffect(() => {
     if (!clockAlarmEnabled) return;
@@ -985,18 +953,11 @@ export default function TrackTimer({ trackerId }) {
     sendNotification,
   ]);
 
-  // ------------------------------------------
   // START COUNTDOWN
-  // ------------------------------------------
 
   const startCountdown = () => {
     if (countdownRunningRef.current) return;
 
-    // If the user entered a new duration but did not press
-    // Apply & Start, use that duration when Start is clicked.
-    //
-    // If the input still matches the selected duration, preserve
-    // remainingRef so a paused countdown resumes where it stopped.
     const enteredValue = String(customMinutesRef.current).trim();
 
     const hasUnappliedDuration =
@@ -1070,9 +1031,7 @@ export default function TrackTimer({ trackerId }) {
     syncEnvironment();
   };
 
-  // ------------------------------------------
   // START STOPWATCH
-  // ------------------------------------------
 
   const startStopwatch = () => {
     if (stopwatchRunningRef.current) return;
@@ -1090,18 +1049,14 @@ export default function TrackTimer({ trackerId }) {
     syncEnvironment();
   };
 
-  // ------------------------------------------
   // START SELECTED TIMER
-  // ------------------------------------------
 
   const startSelected = () => {
     if (mode === "countdown") startCountdown();
     if (mode === "stopwatch") startStopwatch();
   };
 
-  // ------------------------------------------
   // PAUSE SELECTED TIMER
-  // ------------------------------------------
 
   const pauseSelected = () => {
     const currentTime = Date.now();
@@ -1138,9 +1093,7 @@ export default function TrackTimer({ trackerId }) {
     syncEnvironment();
   };
 
-  // ------------------------------------------
   // RESET SELECTED TIMER
-  // ------------------------------------------
 
   const resetSelected = () => {
     if (mode === "countdown") {
@@ -1180,9 +1133,7 @@ export default function TrackTimer({ trackerId }) {
     syncEnvironment();
   };
 
-  // ------------------------------------------
   // APPLY CUSTOM DURATION AND START
-  // ------------------------------------------
 
   const applyDuration = (value) => {
     const minutes = Number(value);
@@ -1255,9 +1206,7 @@ export default function TrackTimer({ trackerId }) {
     });
   };
 
-  // ------------------------------------------
   // SELECT PRESET
-  // ------------------------------------------
 
   const selectPreset = (minutes) => {
     if (countdownRunningRef.current) {
@@ -1291,9 +1240,7 @@ export default function TrackTimer({ trackerId }) {
     });
   };
 
-  // ------------------------------------------
   // MODE SWITCHING
-  // ------------------------------------------
 
   const changeMode = (nextMode) => {
     modeRef.current = nextMode;
@@ -1303,9 +1250,7 @@ export default function TrackTimer({ trackerId }) {
     syncEnvironment();
   };
 
-  // ------------------------------------------
   // AUTOMATIC PAUSE WHEN TRACKER UNMOUNTS
-  // ------------------------------------------
 
   useEffect(() => {
     return () => {
@@ -1341,18 +1286,13 @@ export default function TrackTimer({ trackerId }) {
         stopwatchRunning: false,
       });
 
-      // Intentionally do not stop the shared alarm here.
-      // It keeps ringing through normal component unmounting.
-
       window.dispatchEvent(
         new Event("daynix-study-pause")
       );
     };
   }, [saveTimerState, cancelCountdownPush]);
 
-  // ------------------------------------------
   // DISPLAY CALCULATIONS
-  // ------------------------------------------
 
   const currentRunning =
     mode === "countdown"
@@ -1379,9 +1319,7 @@ export default function TrackTimer({ trackerId }) {
   const anyTimerRunning =
     countdownRunning || stopwatchRunning;
 
-  // ------------------------------------------
   // UI
-  // ------------------------------------------
 
   return (
     <section
@@ -1401,7 +1339,7 @@ export default function TrackTimer({ trackerId }) {
               overflowY: "auto",
               borderRadius: 0,
               padding: "clamp(16px, 4vw, 40px)",
-              background: "#0a0104",
+              background: "#050505",
             }
           : undefined
       }
@@ -1435,7 +1373,7 @@ export default function TrackTimer({ trackerId }) {
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/65 transition hover:border-white/20 hover:bg-white/10 hover:text-white"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#D98A1C]/20 bg-[#D98A1C]/[0.06] text-[#F5B841]/75 transition hover:border-[#F5B841]/40 hover:bg-[#D98A1C]/15 hover:text-[#F5B841]"
             title={
               isFullscreen
                 ? "Exit fullscreen"

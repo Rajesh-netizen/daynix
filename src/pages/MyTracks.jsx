@@ -1,8 +1,9 @@
+
 import { useState, useRef, useMemo, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { 
-  Flame, CheckCircle2, MoreVertical, Trash, Check, Pencil, 
+import {
+  Flame, CheckCircle2, MoreVertical, Trash, Check, Pencil,
   Search, SlidersHorizontal, Archive, RotateCcw, Copy, FolderOpen
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -24,7 +25,7 @@ function TrackerCard({ tracker, onDeleteClick, onEditClick, onArchiveClick, onDu
   const { completedDates, loading, toggleDate } = useCompletions(tracker.id)
   const [showMenu, setShowMenu] = useState(false)
   const menuBtnRef = useRef(null)
-  
+
   const now = today()
   const todayKey = toDateKey(now)
   const isTodayCompleted = completedDates.includes(todayKey)
@@ -47,7 +48,7 @@ function TrackerCard({ tracker, onDeleteClick, onEditClick, onArchiveClick, onDu
   return (
     <TiltCard className={`h-full group ${tracker.archived_at ? 'opacity-50' : ''}`}>
       <div className="card p-5 h-full flex flex-col relative transition-all duration-300 group-hover:border-white/30 bg-white/5">
-        
+
         <div className="flex justify-between items-start mb-3 relative z-10">
           <Link to={`/tracker/${tracker.id}`} className="flex-1 pr-4">
             <h3 className="font-display text-lg font-semibold text-white transition-colors truncate">
@@ -55,11 +56,11 @@ function TrackerCard({ tracker, onDeleteClick, onEditClick, onArchiveClick, onDu
             </h3>
             <p className="text-xs text-white/50 mt-1 line-clamp-1">{tracker.description || 'No description'}</p>
           </Link>
-          
+
           <div className="relative">
-            <button 
+            <button
               ref={menuBtnRef}
-              onClick={(e) => { e.preventDefault(); setShowMenu(!showMenu); }} 
+              onClick={(e) => { e.preventDefault(); setShowMenu(!showMenu); }}
               className="text-white/50 hover:text-white p-1 rounded-md relative z-20 transition-colors"
             >
               <MoreVertical className="w-5 h-5" />
@@ -89,9 +90,9 @@ function TrackerCard({ tracker, onDeleteClick, onEditClick, onArchiveClick, onDu
             title={tracker.archived_at ? "Archived" : isTodayCompleted ? "Unmark today" : "Mark today as complete"}
             className={`
               ml-4 p-2.5 rounded-xl border transition-all duration-300 relative z-[1]
-              ${tracker.archived_at ? 'bg-black/20 border-transparent text-white/20' : 
-                isTodayCompleted 
-                ? 'bg-[#ff5c7c] border-[#ff5c7c] text-white shadow-[0_0_20px_rgba(255,92,124,0.4)]' 
+              ${tracker.archived_at ? 'bg-black/20 border-transparent text-white/20' :
+                isTodayCompleted
+                ? 'bg-[#F5B841] border-[#F5B841] text-[#080808] shadow-[0_0_20px_rgba(245,184,65,0.4)]'
                 : 'bg-white/10 border-white/20 text-white/50 hover:text-white hover:border-white/50'}
             `}
           >
@@ -102,11 +103,11 @@ function TrackerCard({ tracker, onDeleteClick, onEditClick, onArchiveClick, onDu
         <div className="mt-5 relative z-10">
           <div className="flex justify-between items-center mb-1.5">
             <span className="text-[10px] text-white/50 uppercase tracking-wider font-medium">Progress</span>
-            <span className="text-[10px] text-[#ff8ca5] font-medium">{progressPercent}%</span>
+            <span className="text-[10px] text-[#F5B841] font-medium">{progressPercent}%</span>
           </div>
           <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-[#ff5c7c] rounded-full transition-all duration-1000 shadow-[0_0_8px_rgba(255,92,124,0.4)]" 
+            <div
+              className="h-full bg-gradient-to-r from-[#D98A1C] to-[#F5B841] rounded-full transition-all duration-1000 shadow-[0_0_8px_rgba(245,184,65,0.4)]"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -124,28 +125,28 @@ function TrackerCard({ tracker, onDeleteClick, onEditClick, onArchiveClick, onDu
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.15 }}
                 style={{ ...getMenuPosition(), position: 'fixed' }}
-                className="w-36 bg-[#1a050a]/90 backdrop-blur-xl border border-white/20 rounded-lg shadow-2xl z-[100] py-1"
+                className="w-36 bg-[#0E0E10]/95 backdrop-blur-xl border border-[rgba(217,138,28,0.2)] rounded-lg shadow-2xl z-[100] py-1"
               >
-                <button 
+                <button
                   onClick={() => { onEditClick(tracker); setShowMenu(false) }}
-                  className="w-full text-left px-3 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white flex items-center gap-2 transition-colors"
+                  className="w-full text-left px-3 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-[#F5B841] flex items-center gap-2 transition-colors"
                 >
                   <Pencil className="w-4 h-4" /> Edit
                 </button>
-                <button 
+                <button
                   onClick={() => { onDuplicateClick(tracker); setShowMenu(false) }}
-                  className="w-full text-left px-3 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white flex items-center gap-2 transition-colors"
+                  className="w-full text-left px-3 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-[#F5B841] flex items-center gap-2 transition-colors"
                 >
                   <Copy className="w-4 h-4" /> Duplicate
                 </button>
-                <button 
+                <button
                   onClick={() => { onArchiveClick(tracker); setShowMenu(false) }}
-                  className="w-full text-left px-3 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white flex items-center gap-2 transition-colors"
+                  className="w-full text-left px-3 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-[#F5B841] flex items-center gap-2 transition-colors"
                 >
-                  {tracker.archived_at ? <RotateCcw className="w-4 h-4" /> : <Archive className="w-4 h-4" />} 
+                  {tracker.archived_at ? <RotateCcw className="w-4 h-4" /> : <Archive className="w-4 h-4" />}
                   {tracker.archived_at ? 'Restore' : 'Archive'}
                 </button>
-                <button 
+                <button
                   onClick={() => { onDeleteClick(tracker); setShowMenu(false) }}
                   className="w-full text-left px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 flex items-center gap-2 border-t border-white/10 transition-colors"
                 >
@@ -165,8 +166,8 @@ function TrackerCard({ tracker, onDeleteClick, onEditClick, onArchiveClick, onDu
 function CustomEmptyState({ title, description, action }) {
   return (
     <div className="card p-12 flex flex-col items-center justify-center text-center border-dashed border-white/20 bg-white/5">
-      <div className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center mb-4 shadow-[0_0_20px_rgba(255,92,124,0.1)]">
-        <FolderOpen className="w-8 h-8 text-[#ff5c7c]" />
+      <div className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center mb-4 shadow-[0_0_20px_rgba(245,184,65,0.1)]">
+        <FolderOpen className="w-8 h-8 text-[#F5B841]" />
       </div>
       <h3 className="text-lg font-display font-medium text-white mb-2">{title}</h3>
       <p className="text-sm text-white/50 max-w-sm mb-6">{description}</p>
@@ -178,7 +179,7 @@ function CustomEmptyState({ title, description, action }) {
 // --- MAIN PAGE ---
 export default function MyTracks() {
   const { trackers, loading, addTracker, editTracker, removeTracker, refresh } = useTrackers()
-  
+
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('newest')
   const [filter, setFilter] = useState('active')
@@ -217,16 +218,16 @@ export default function MyTracks() {
 
   // Actions
   const handleCreate = async (title, description) => {
-    try { await addTracker(title, description); toast('Tracker created!') } 
+    try { await addTracker(title, description); toast('Tracker created!') }
     catch (err) { toast(err.message, 'error') }
   }
   const handleEdit = async (id, title, description) => {
-    try { await editTracker(id, title, description); toast('Tracker updated.') } 
+    try { await editTracker(id, title, description); toast('Tracker updated.') }
     catch (err) { toast(err.message, 'error') }
   }
   const handleDeleteConfirm = async () => {
-    try { await removeTracker(trackerToDelete.id); toast('Tracker deleted.') } 
-    catch (err) { toast(err.message, 'error') } 
+    try { await removeTracker(trackerToDelete.id); toast('Tracker deleted.') }
+    catch (err) { toast(err.message, 'error') }
     finally { setTrackerToDelete(null) }
   }
   const handleArchive = async (tracker) => {
@@ -249,7 +250,7 @@ export default function MyTracks() {
 
   return (
     <div className="p-4 md:p-8 max-w-6xl mx-auto pb-32" data-tour="tracks-section">
-      
+
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-display font-bold text-white mb-2">My Tracks</h1>
@@ -260,32 +261,32 @@ export default function MyTracks() {
       <div className="flex flex-col md:flex-row gap-4 mb-8">
         <div className="relative flex-1" data-tour="tracks-search">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-          <input 
-            type="text" 
-            placeholder="Search trackers..." 
+          <input
+            type="text"
+            placeholder="Search trackers..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#ff5c7c] transition-colors"
+            className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#F5B841] transition-colors"
           />
         </div>
-        
+
         <div className="flex gap-3">
           <div className="relative flex-1 md:flex-none">
             <SlidersHorizontal className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-            <select 
-              value={sortBy} 
+            <select
+              value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="w-full md:w-auto appearance-none bg-white/5 border border-white/10 rounded-xl pl-10 pr-8 py-3 text-sm text-white focus:outline-none focus:border-[#ff5c7c] cursor-pointer"
+              className="w-full md:w-auto appearance-none bg-white/5 border border-white/10 rounded-xl pl-10 pr-8 py-3 text-sm text-white focus:outline-none focus:border-[#F5B841] cursor-pointer"
             >
-              <option value="newest" className="bg-[#1a050a]">Newest</option>
-              <option value="oldest" className="bg-[#1a050a]">Oldest</option>
-              <option value="a-z" className="bg-[#1a050a]">A - Z</option>
+              <option value="newest" className="bg-[#0E0E10]">Newest</option>
+              <option value="oldest" className="bg-[#0E0E10]">Oldest</option>
+              <option value="a-z" className="bg-[#0E0E10]">A - Z</option>
             </select>
           </div>
-          
+
           <div className="flex bg-white/5 border border-white/10 rounded-xl overflow-hidden">
-            <button onClick={() => setFilter('active')} className={`px-4 py-3 text-sm transition ${filter === 'active' ? 'bg-[#ff5c7c] text-white font-medium' : 'text-white/60 hover:text-white hover:bg-white/5'}`}>Active</button>
-            <button onClick={() => setFilter('archived')} className={`px-4 py-3 text-sm transition ${filter === 'archived' ? 'bg-[#ff5c7c] text-white font-medium' : 'text-white/60 hover:text-white hover:bg-white/5'}`}>Archived</button>
+            <button onClick={() => setFilter('active')} className={`px-4 py-3 text-sm transition ${filter === 'active' ? 'bg-gradient-to-r from-[#D98A1C] to-[#F5B841] text-[#080808] font-medium' : 'text-white/60 hover:text-white hover:bg-white/5'}`}>Active</button>
+            <button onClick={() => setFilter('archived')} className={`px-4 py-3 text-sm transition ${filter === 'archived' ? 'bg-gradient-to-r from-[#D98A1C] to-[#F5B841] text-[#080808] font-medium' : 'text-white/60 hover:text-white hover:bg-white/5'}`}>Archived</button>
           </div>
         </div>
       </div>
@@ -298,12 +299,11 @@ export default function MyTracks() {
           <Skeleton className="h-[180px] w-full" />
         </div>
       ) : filteredTracks.length === 0 ? (
-        <CustomEmptyState 
-          title={search ? "No results found" : filter === 'archived' ? "No archived tracks" : "No tracks yet"} 
-          description={search ? "Try adjusting your search terms." : "Create a tracker to get started."} 
+        <CustomEmptyState
+          title={search ? "No results found" : filter === 'archived' ? "No archived tracks" : "No tracks yet"}
+          description={search ? "Try adjusting your search terms." : "Create a tracker to get started."}
           action={
             !search && filter === 'active' && (
-              /* ADDED DATA-TOUR ATTRIBUTE HERE */
               <div data-tour="tracks-create-btn">
                 <Button onClick={() => setIsCreateOpen(true)}>Create Tracker</Button>
               </div>
@@ -313,10 +313,10 @@ export default function MyTracks() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredTracks.map((tracker) => (
-            <TrackerCard 
-              key={tracker.id} 
-              tracker={tracker} 
-              onDeleteClick={setTrackerToDelete} 
+            <TrackerCard
+              key={tracker.id}
+              tracker={tracker}
+              onDeleteClick={setTrackerToDelete}
               onEditClick={setTrackerToEdit}
               onArchiveClick={handleArchive}
               onDuplicateClick={handleDuplicate}

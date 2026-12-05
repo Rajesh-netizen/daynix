@@ -87,8 +87,8 @@ export default function Library() {
         </div>
       ) : collections.length === 0 ? (
         <div className="card p-12 flex flex-col items-center justify-center text-center border-dashed border-white/20 bg-white/5">
-          <div className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center mb-4 shadow-[0_0_20px_rgba(255,92,124,0.1)]">
-            <FolderOpen className="w-8 h-8 text-[#ff5c7c]" />
+          <div className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center mb-4 shadow-[0_0_20px_rgba(245,184,65,0.1)]">
+            <FolderOpen className="w-8 h-8 text-[#F5B841]" />
           </div>
 
           <h3 className="text-lg font-display font-medium text-white mb-2">
@@ -113,10 +113,10 @@ export default function Library() {
               <Link
                 key={col.id}
                 to={`/library/${col.id}`}
-                className="card p-5 group flex flex-col relative transition-all duration-300 hover:border-white/30 bg-white/5 cursor-pointer hover:shadow-[0_8px_30px_rgba(255,92,124,0.1)]"
+                className="card p-5 group flex flex-col relative transition-all duration-300 hover:border-white/30 bg-white/5 cursor-pointer hover:shadow-[0_8px_30px_rgba(217,138,28,0.1)]"
               >
                 <div className="flex justify-between items-start mb-4">
-                  <div className="p-3 bg-white/5 rounded-2xl border border-white/10 text-[#ff5c7c]">
+                  <div className="p-3 bg-white/5 rounded-2xl border border-white/10 text-[#F5B841]">
                     <IconComponent className="w-6 h-6" />
                   </div>
 
@@ -144,7 +144,7 @@ export default function Library() {
                   <span>
                     {trackCount} {trackCount === 1 ? 'track' : 'tracks'}
                   </span>
-                  <span className="text-[#ff8ca5] group-hover:text-[#ff5c7c] transition-colors">
+                  <span className="text-[#F5B841] group-hover:text-[#D98A1C] transition-colors">
                     Open →
                   </span>
                 </div>

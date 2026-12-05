@@ -5,12 +5,14 @@
   min-width: 0;
   padding: clamp(16px, 3vw, 26px);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(217, 138, 28, 0.16);
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.045);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(217, 138, 28, 0.075), transparent 48%),
+    linear-gradient(145deg, rgba(22, 18, 13, 0.92), rgba(8, 8, 9, 0.96));
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  color: white;
+  color: #E6E6E6;
   isolation: isolate;
 }
 
@@ -27,11 +29,12 @@
   font-size: 20px;
   font-weight: 750;
   letter-spacing: -0.5px;
+  color: #F5B841;
 }
 
 .focus-timer-header p {
   margin: 5px 0 0;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(230, 230, 230, 0.45);
   font-size: 13px;
 }
 
@@ -39,7 +42,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(230, 230, 230, 0.58);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -49,12 +52,12 @@
   height: 8px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(230, 230, 230, 0.3);
 }
 
 .live-dot.active {
-  background: #ff5c7c;
-  box-shadow: 0 0 12px #ff5c7c;
+  background: #F5B841;
+  box-shadow: 0 0 12px rgba(245, 184, 65, 0.85);
   animation: timer-dot-pulse 1.5s infinite;
 }
 
@@ -72,9 +75,9 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
   padding: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(245, 184, 65, 0.1);
   border-radius: 13px;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(0, 0, 0, 0.3);
 }
 
 .timer-mode-tabs button {
@@ -87,7 +90,7 @@
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(230, 230, 230, 0.5);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -98,8 +101,8 @@
 }
 
 .timer-mode-tabs button:hover {
-  color: white;
-  background: rgba(255, 255, 255, 0.06);
+  color: #F5B841;
+  background: rgba(217, 138, 28, 0.09);
 }
 
 .timer-mode-tabs button:active {
@@ -107,9 +110,9 @@
 }
 
 .timer-mode-tabs button.selected {
-  color: white;
-  background: #ff5c7c;
-  box-shadow: 0 5px 18px rgba(255, 92, 124, 0.2);
+  color: #080808;
+  background: linear-gradient(135deg, #F5B841, #D98A1C);
+  box-shadow: 0 5px 18px rgba(217, 138, 28, 0.22);
 }
 
 /* Duration settings */
@@ -120,7 +123,7 @@
 
 .timer-section-label {
   margin: 0 0 11px;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(245, 184, 65, 0.72);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.4px;
@@ -135,25 +138,25 @@
 
 .timer-presets button {
   padding: 10px 5px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(230, 230, 230, 0.1);
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.035);
-  color: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.025);
+  color: rgba(230, 230, 230, 0.68);
   font-size: 12px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .timer-presets button:hover:not(:disabled) {
-  border-color: rgba(255, 92, 124, 0.7);
-  color: white;
+  border-color: rgba(245, 184, 65, 0.7);
+  color: #F5B841;
   transform: translateY(-2px);
 }
 
 .timer-presets button.active {
-  border-color: #ff5c7c;
-  background: rgba(255, 92, 124, 0.13);
-  color: #ff9bad;
+  border-color: #D98A1C;
+  background: rgba(217, 138, 28, 0.13);
+  color: #F5B841;
 }
 
 .timer-presets button:disabled {
@@ -172,11 +175,11 @@
   width: 100%;
   min-width: 0;
   padding: 12px 13px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(230, 230, 230, 0.12);
   border-radius: 10px;
   outline: none;
-  background: rgba(0, 0, 0, 0.22);
-  color: white;
+  background: rgba(0, 0, 0, 0.32);
+  color: #E6E6E6;
   color-scheme: dark;
   font-size: 14px;
   transition: border-color 0.2s ease;
@@ -184,7 +187,7 @@
 
 .custom-duration input:focus,
 .clock-alarm-controls input:focus {
-  border-color: #ff5c7c;
+  border-color: #F5B841;
 }
 
 .custom-duration input:disabled {
@@ -197,8 +200,8 @@
   padding: 0 17px;
   border: 0;
   border-radius: 10px;
-  background: #ff5c7c;
-  color: white;
+  background: linear-gradient(135deg, #F5B841, #D98A1C);
+  color: #080808;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -207,7 +210,7 @@
 
 .custom-duration button:hover:not(:disabled),
 .clock-alarm-controls button:hover {
-  background: #ff7891;
+  background: #F5B841;
   transform: translateY(-1px);
 }
 
@@ -218,7 +221,7 @@
 
 .timer-hint {
   margin: 8px 0 0;
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(230, 230, 230, 0.38);
   font-size: 11px;
 }
 
@@ -239,11 +242,11 @@
   position: absolute;
   width: 175px;
   height: 175px;
-  border: 1px solid rgba(255, 92, 124, 0.2);
+  border: 1px solid rgba(217, 138, 28, 0.26);
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(255, 92, 124, 0.11),
+    rgba(217, 138, 28, 0.13),
     transparent 70%
   );
   content: "";
@@ -254,7 +257,7 @@
   position: absolute;
   width: 205px;
   height: 205px;
-  border: 1px dashed rgba(255, 255, 255, 0.12);
+  border: 1px dashed rgba(245, 184, 65, 0.2);
   border-radius: 50%;
   content: "";
   animation: timer-rotate 24s linear infinite;
@@ -280,7 +283,7 @@
 .timer-orbit {
   position: absolute;
   z-index: -1;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(245, 184, 65, 0.1);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -304,8 +307,8 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #ff7891;
-  box-shadow: 0 0 12px rgba(255, 92, 124, 0.9);
+  background: #F5B841;
+  box-shadow: 0 0 12px rgba(245, 184, 65, 0.9);
   animation: timer-float 5s ease-in-out infinite;
 }
 
@@ -361,12 +364,13 @@
   line-height: 1.1;
   letter-spacing: -3px;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 28px rgba(255, 92, 124, 0.17);
+  color: #F5B841;
+  text-shadow: 0 0 28px rgba(245, 184, 65, 0.19);
 }
 
 .timer-display-content p {
   margin: 12px 0 0;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(230, 230, 230, 0.45);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 3px;
@@ -389,14 +393,14 @@
   height: 5px;
   overflow: hidden;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(230, 230, 230, 0.09);
 }
 
 .timer-progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #ff5c7c, #ff9bad);
-  box-shadow: 0 0 12px rgba(255, 92, 124, 0.6);
+  background: linear-gradient(90deg, #D98A1C, #F5B841);
+  box-shadow: 0 0 12px rgba(245, 184, 65, 0.55);
   transition: width 0.2s linear;
 }
 
@@ -406,7 +410,7 @@
   justify-content: center;
   gap: 8px;
   margin-top: 13px;
-  color: #ff9bad;
+  color: #F5B841;
   font-size: 12px;
 }
 
@@ -429,19 +433,19 @@
   padding: 14px 20px;
   border: 0;
   border-radius: 12px;
-  background: #ff5c7c;
-  color: white;
+  background: linear-gradient(135deg, #F5B841, #D98A1C);
+  color: #080808;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 8px 25px rgba(255, 92, 124, 0.2);
+  box-shadow: 0 8px 25px rgba(217, 138, 28, 0.2);
   transition: all 0.2s ease;
 }
 
 .timer-main-button:hover {
-  background: #ff7891;
+  background: #F5B841;
   transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(255, 92, 124, 0.3);
+  box-shadow: 0 10px 30px rgba(217, 138, 28, 0.3);
 }
 
 .timer-reset-button {
@@ -449,17 +453,18 @@
   width: 48px;
   height: 48px;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(230, 230, 230, 0.12);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(230, 230, 230, 0.75);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .timer-reset-button:hover {
-  color: white;
-  background: rgba(255, 255, 255, 0.11);
+  color: #F5B841;
+  border-color: rgba(245, 184, 65, 0.35);
+  background: rgba(217, 138, 28, 0.1);
 }
 
 /* Clock alarm */
@@ -467,9 +472,9 @@
 .clock-alarm-panel {
   margin-top: 20px;
   padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(245, 184, 65, 0.12);
   border-radius: 15px;
-  background: rgba(0, 0, 0, 0.16);
+  background: rgba(0, 0, 0, 0.24);
 }
 
 .clock-format-options,
@@ -482,7 +487,7 @@
 }
 
 .clock-format-options > span {
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(230, 230, 230, 0.6);
   font-size: 12px;
 }
 
@@ -496,20 +501,20 @@
   border: 0;
   border-radius: 7px;
   background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(230, 230, 230, 0.55);
   font-size: 11px;
   cursor: pointer;
 }
 
 .clock-format-options button.active {
-  background: rgba(255, 92, 124, 0.2);
-  color: #ff9bad;
+  background: rgba(217, 138, 28, 0.18);
+  color: #F5B841;
 }
 
 .clock-alarm-divider {
   height: 1px;
   margin: 15px 0;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(245, 184, 65, 0.1);
 }
 
 .clock-alarm-heading h4 {
@@ -519,15 +524,16 @@
   margin: 0;
   font-size: 13px;
   font-weight: 700;
+  color: #E6E6E6;
 }
 
 .clock-alarm-heading h4 svg {
-  color: #ff7891;
+  color: #F5B841;
 }
 
 .clock-alarm-heading p {
   margin: 5px 0 0;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(230, 230, 230, 0.45);
   font-size: 11px;
 }
 
@@ -535,13 +541,13 @@
   padding: 5px 9px;
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.07);
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(230, 230, 230, 0.5);
   font-size: 10px;
 }
 
 .alarm-status.active {
-  background: rgba(255, 92, 124, 0.15);
-  color: #ff9bad;
+  background: rgba(217, 138, 28, 0.16);
+  color: #F5B841;
 }
 
 .clock-alarm-controls {
@@ -561,7 +567,7 @@
   align-items: center;
   gap: 6px;
   margin: 10px 0 0;
-  color: #ff9bad;
+  color: #F5B841;
   font-size: 11px;
 }
 
@@ -570,24 +576,24 @@
 .clock-alarm-panel:has(select[aria-label="Choose alarm ringtone"]) {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(255, 140, 165, 0.18);
+  border: 1px solid rgba(217, 138, 28, 0.2);
   background:
     radial-gradient(
       ellipse at 8% 0%,
-      rgba(255, 92, 124, 0.13),
+      rgba(217, 138, 28, 0.14),
       transparent 55%
     ),
     linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.075),
-      rgba(255, 255, 255, 0.018) 45%,
-      rgba(255, 92, 124, 0.045)
+      rgba(255, 255, 255, 0.065),
+      rgba(255, 255, 255, 0.015) 45%,
+      rgba(217, 138, 28, 0.045)
     ),
-    rgba(16, 7, 14, 0.72);
+    rgba(14, 14, 16, 0.82);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    inset 0 -1px 0 rgba(255, 92, 124, 0.06),
-    0 8px 28px rgba(0, 0, 0, 0.18);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(217, 138, 28, 0.07),
+    0 8px 28px rgba(0, 0, 0, 0.22);
   backdrop-filter: blur(22px) saturate(145%);
   -webkit-backdrop-filter: blur(22px) saturate(145%);
 }
@@ -601,26 +607,26 @@
   padding: 0 38px 0 13px;
   appearance: none;
   -webkit-appearance: none;
-  border: 1px solid rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(230, 230, 230, 0.13);
   border-radius: 11px;
   outline: none;
-  color: #fff0f3;
+  color: #F5E6C5;
   color-scheme: dark;
   font: inherit;
   font-size: 12px;
   cursor: pointer;
   background:
-    linear-gradient(45deg, transparent 50%, #ff8ca5 50%) calc(100% - 17px) 18px / 6px 6px no-repeat,
-    linear-gradient(135deg, #ff8ca5 50%, transparent 50%) calc(100% - 13px) 18px / 6px 6px no-repeat,
+    linear-gradient(45deg, transparent 50%, #F5B841 50%) calc(100% - 17px) 18px / 6px 6px no-repeat,
+    linear-gradient(135deg, #F5B841 50%, transparent 50%) calc(100% - 13px) 18px / 6px 6px no-repeat,
     linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.085),
-      rgba(255, 255, 255, 0.025)
+      rgba(255, 255, 255, 0.075),
+      rgba(255, 255, 255, 0.02)
     ),
-    rgba(10, 1, 4, 0.72);
+    rgba(5, 5, 5, 0.82);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 4px 14px rgba(0, 0, 0, 0.15);
+    0 4px 14px rgba(0, 0, 0, 0.18);
   transition:
     border-color 0.25s ease,
     background-color 0.25s ease,
@@ -630,16 +636,16 @@
 
 .clock-alarm-panel:has(select[aria-label="Choose alarm ringtone"])
 .clock-alarm-controls select:hover:not(:disabled) {
-  border-color: rgba(255, 140, 165, 0.42);
-  background-color: rgba(22, 11, 18, 0.9);
+  border-color: rgba(245, 184, 65, 0.48);
+  background-color: rgba(22, 18, 13, 0.9);
 }
 
 .clock-alarm-panel:has(select[aria-label="Choose alarm ringtone"])
 .clock-alarm-controls select:focus-visible {
-  border-color: #ff7891;
+  border-color: #F5B841;
   box-shadow:
-    0 0 0 3px rgba(255, 92, 124, 0.13),
-    0 0 20px rgba(255, 92, 124, 0.1),
+    0 0 0 3px rgba(217, 138, 28, 0.15),
+    0 0 20px rgba(245, 184, 65, 0.1),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
@@ -651,8 +657,8 @@
 
 .clock-alarm-panel:has(select[aria-label="Choose alarm ringtone"])
 .clock-alarm-controls select option {
-  background: #160b12;
-  color: #fff0f3;
+  background: #0E0E10;
+  color: #F5E6C5;
 }
 
 /* Liquid glass Preview button */
@@ -665,22 +671,22 @@
   justify-content: center;
   gap: 7px;
   padding: 0 16px;
-  border: 1px solid rgba(255, 140, 165, 0.3);
+  border: 1px solid rgba(245, 184, 65, 0.3);
   border-radius: 11px;
   background:
     linear-gradient(
       135deg,
-      rgba(255, 140, 165, 0.2),
-      rgba(255, 92, 124, 0.1)
+      rgba(245, 184, 65, 0.2),
+      rgba(217, 138, 28, 0.1)
     ),
-    rgba(22, 11, 18, 0.72);
-  color: #ffdce4;
+    rgba(14, 14, 16, 0.78);
+  color: #F5DDA8;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.13),
-    0 5px 16px rgba(0, 0, 0, 0.16);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 5px 16px rgba(0, 0, 0, 0.18);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   transition:
@@ -692,17 +698,17 @@
 
 .clock-alarm-panel:has(select[aria-label="Choose alarm ringtone"])
 .clock-alarm-controls button:hover:not(:disabled) {
-  border-color: rgba(255, 140, 165, 0.65);
+  border-color: rgba(245, 184, 65, 0.65);
   background:
     linear-gradient(
       135deg,
-      rgba(255, 140, 165, 0.3),
-      rgba(255, 92, 124, 0.17)
+      rgba(245, 184, 65, 0.3),
+      rgba(217, 138, 28, 0.17)
     ),
-    rgba(22, 11, 18, 0.85);
+    rgba(14, 14, 16, 0.9);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 0 18px rgba(255, 92, 124, 0.15);
+    0 0 18px rgba(217, 138, 28, 0.17);
   transform: translateY(-1px);
 }
 
@@ -713,7 +719,7 @@
 
 .clock-alarm-panel:has(select[aria-label="Choose alarm ringtone"])
 .clock-alarm-controls button:focus-visible {
-  outline: 2px solid rgba(255, 140, 165, 0.75);
+  outline: 2px solid rgba(245, 184, 65, 0.75);
   outline-offset: 3px;
 }
 
@@ -733,9 +739,9 @@
   gap: 10px;
   margin-top: 17px;
   padding: 12px;
-  border: 1px solid rgba(255, 92, 124, 0.3);
+  border: 1px solid rgba(217, 138, 28, 0.35);
   border-radius: 11px;
-  background: rgba(255, 92, 124, 0.1);
+  background: rgba(217, 138, 28, 0.1);
   animation: alarm-glow 1.2s ease-in-out infinite alternate;
 }
 
@@ -747,7 +753,7 @@
 }
 
 .alarm-ringing > div {
-  color: #ff9bad;
+  color: #F5B841;
   font-size: 12px;
 }
 
@@ -755,8 +761,8 @@
   padding: 8px 11px;
   border: 0;
   border-radius: 8px;
-  background: #ff5c7c;
-  color: white;
+  background: linear-gradient(135deg, #F5B841, #D98A1C);
+  color: #080808;
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
@@ -764,15 +770,15 @@
 
 @keyframes alarm-glow {
   to {
-    box-shadow: 0 0 18px rgba(255, 92, 124, 0.18);
+    box-shadow: 0 0 18px rgba(217, 138, 28, 0.2);
   }
 }
 
 .timer-footer {
   margin-top: 20px;
   padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-  color: rgba(255, 255, 255, 0.35);
+  border-top: 1px solid rgba(245, 184, 65, 0.09);
+  color: rgba(230, 230, 230, 0.38);
   font-size: 11px;
   line-height: 1.6;
   text-align: center;

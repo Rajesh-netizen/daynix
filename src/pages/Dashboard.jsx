@@ -50,7 +50,6 @@ const getCompletionDateKey = (completion) => {
 
   if (!value) return null
 
-  // Preserve database date-only values without timezone conversion.
   if (
     typeof value === 'string' &&
     /^\d{4}-\d{2}-\d{2}$/.test(value)
@@ -67,7 +66,6 @@ const getCompletionDateKey = (completion) => {
 
 // ==========================================
 // ISOLATED LIVE CLOCK
-// Only this component updates every second.
 // ==========================================
 
 function LiveClock({ isExpanded, locationString }) {
@@ -104,7 +102,7 @@ function LiveClock({ isExpanded, locationString }) {
           isExpanded ? 'mb-4 h-6' : 'h-full'
         }`}
       >
-        <div className="w-2.5 h-2.5 rounded-full bg-[#ff4b72] shadow-[0_0_8px_#ff4b72] shrink-0" />
+        <div className="w-2.5 h-2.5 rounded-full bg-[#F5B841] shadow-[0_0_8px_#F5B841] shrink-0" />
 
         <span className="font-mono text-lg font-semibold tracking-wider text-white whitespace-nowrap">
           {timeString}
@@ -121,7 +119,7 @@ function LiveClock({ isExpanded, locationString }) {
         <div className="w-full h-px bg-white/10 mb-4" />
 
         <p className="text-white text-base font-medium mb-3 text-center break-words">
-          <span className="text-[#ff4b72]">
+          <span className="text-[#F5B841]">
             {weekday}
           </span>
           ,{restOfDate}
@@ -301,10 +299,6 @@ export default function Dashboard() {
       requestId === requestIdRef.current
 
     try {
-      // ----------------------------------------
-      // FETCH TRACKERS
-      // ----------------------------------------
-
       const { data: trackers, error: trackersError } =
         await supabase
           .from('trackers')
@@ -320,10 +314,6 @@ export default function Dashboard() {
       const trackerIds = safeTrackers.map(
         tracker => tracker.id
       )
-
-      // ----------------------------------------
-      // FETCH COMPLETIONS
-      // ----------------------------------------
 
       let completions = []
 
@@ -341,10 +331,6 @@ export default function Dashboard() {
 
       if (!isCurrentRequest()) return
 
-      // ----------------------------------------
-      // PREPARE DATE RANGE
-      // ----------------------------------------
-
       const todayKey = getLocalDateKey()
 
       const last7Days = Array.from(
@@ -361,10 +347,6 @@ export default function Dashboard() {
       const dailyCountMap = new Map(
         last7Days.map(date => [date, 0])
       )
-
-      // ----------------------------------------
-      // PROCESS COMPLETIONS IN ONE PASS
-      // ----------------------------------------
 
       let todayCount = 0
       let allTimeCount = 0
@@ -388,17 +370,9 @@ export default function Dashboard() {
         }
       })
 
-      // ----------------------------------------
-      // TRACKER COUNTS
-      // ----------------------------------------
-
       const activeCount = safeTrackers.filter(
         tracker => !tracker.archived_at
       ).length
-
-      // ----------------------------------------
-      // CHART DATA
-      // ----------------------------------------
 
       const dailyCounts = last7Days.map(
         date => dailyCountMap.get(date) || 0
@@ -423,10 +397,6 @@ export default function Dashboard() {
           day: 'numeric'
         })
       })
-
-      // ----------------------------------------
-      // UPDATE DASHBOARD
-      // ----------------------------------------
 
       if (!isCurrentRequest()) return
 
@@ -767,19 +737,15 @@ export default function Dashboard() {
   return (
     <div className="w-full min-w-0 min-h-screen pb-32 relative overflow-x-hidden">
 
-      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-[#ff5c7c]/10 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-[#F5B841]/10 rounded-full blur-[100px] pointer-events-none" />
 
       {/* MAIN RESPONSIVE CONTAINER */}
 
       <div className="w-full min-w-0 max-w-xl lg:max-w-7xl mx-auto px-3 sm:px-4 md:px-8 pt-6 relative z-10 flex flex-col items-stretch">
 
-        {/* ======================================
-            DASHBOARD TOP ACTIONS
-        ====================================== */}
+        {/* DASHBOARD TOP ACTIONS */}
 
         <div className="w-full min-w-0 flex justify-end items-center gap-2 mb-2 h-10 relative z-40">
-
-          {/* FRIEND REQUEST NOTIFICATION */}
 
           <FriendRequestBadge />
 
@@ -788,7 +754,7 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={() => navigate('/find-friends')}
-            className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-[#ff5c7c] hover:bg-[#ff7795] text-white text-sm font-semibold shadow-[0_0_18px_rgba(255,92,124,0.18)] transition-all active:scale-95"
+            className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-[#D98A1C] hover:bg-[#F5B841] text-[#050505] text-sm font-semibold shadow-[0_0_18px_rgba(217,138,28,0.18)] transition-all active:scale-95"
           >
             <Users size={17} />
 
@@ -805,7 +771,7 @@ export default function Dashboard() {
               aria-label="Open account menu"
               aria-expanded={isMenuOpen}
               aria-haspopup="menu"
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-white hover:bg-white/10 transition-all active:scale-95"
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-[#F5B841] hover:bg-[#F5B841]/10 transition-all active:scale-95"
             >
               {isMenuOpen ? (
                 <X size={19} />
@@ -820,8 +786,8 @@ export default function Dashboard() {
               className={`
                 absolute right-0 top-full mt-3 w-52
                 rounded-2xl overflow-hidden
-                bg-[#10070e]/95 backdrop-blur-2xl
-                border border-white/10
+                bg-[#0E0E10]/95 backdrop-blur-2xl
+                border border-[#F5B841]/15
                 shadow-[0_15px_45px_rgba(0,0,0,0.55)]
                 transition-all duration-200 origin-top-right
                 ${
@@ -849,7 +815,7 @@ export default function Dashboard() {
                 type="button"
                 onClick={handleSignOut}
                 role="menuitem"
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-white/70 hover:text-[#ff8ca5] hover:bg-[#ff5c7c]/10 transition-colors"
+                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-white/70 hover:text-[#F5B841] hover:bg-[#F5B841]/10 transition-colors"
               >
                 <LogOut size={17} />
 
@@ -860,9 +826,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* ======================================
-            DYNAMIC ISLAND
-        ====================================== */}
+        {/* DYNAMIC ISLAND */}
 
         <div className="w-full min-w-0 flex justify-center mb-8 relative h-[220px]">
 
@@ -892,7 +856,7 @@ export default function Dashboard() {
             className={`
               absolute top-0 left-1/2 -translate-x-1/2 z-10
               max-w-[calc(100vw-2rem)]
-              bg-[#050102]/95 backdrop-blur-3xl
+              bg-[#050505]/95 backdrop-blur-3xl
               border border-white/10
               flex flex-col items-center justify-start
               overflow-hidden cursor-pointer
@@ -914,9 +878,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* ======================================
-            GREETING AND DAILY QUOTE
-        ====================================== */}
+        {/* GREETING AND DAILY QUOTE */}
 
         <div
           className="text-center mb-10 w-full min-w-0"
@@ -934,13 +896,13 @@ export default function Dashboard() {
           {dailyQuote && (
             <div className="flex flex-col items-center w-full min-w-0 max-w-2xl mx-auto px-3 sm:px-6 py-4 bg-white/5 border border-white/10 rounded-2xl relative overflow-hidden backdrop-blur-md">
 
-              <div className="absolute top-0 left-0 w-1 h-full bg-[#ff4b72]" />
+              <div className="absolute top-0 left-0 w-1 h-full bg-[#D98A1C]" />
 
               <p className="w-full min-w-0 text-base sm:text-lg md:text-xl font-medium text-white/90 italic text-center relative z-10 break-words [overflow-wrap:anywhere]">
                 "{dailyQuote.text}"
               </p>
 
-              <p className="text-sm text-[#ff4b72] mt-2 font-semibold break-words max-w-full">
+              <p className="text-sm text-[#F5B841] mt-2 font-semibold break-words max-w-full">
                 — {dailyQuote.author}
               </p>
 
@@ -948,9 +910,7 @@ export default function Dashboard() {
           )}
         </div>
 
-        {/* ======================================
-            LIVE STATS CARDS
-        ====================================== */}
+        {/* LIVE STATS CARDS */}
 
         {loading ? (
 
@@ -1017,14 +977,14 @@ export default function Dashboard() {
 
             {/* COMPLETED TODAY */}
 
-            <div className="card min-w-0 p-3 sm:p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden border-[#ff4b72]/30 shadow-[0_0_20px_rgba(255,75,114,0.05)]">
+            <div className="card min-w-0 p-3 sm:p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden border-[#D98A1C]/30 shadow-[0_0_20px_rgba(217,138,28,0.08)]">
 
-              <div className="absolute top-0 right-0 w-24 h-24 bg-[#ff4b72]/10 blur-2xl rounded-full pointer-events-none" />
+              <div className="absolute top-0 right-0 w-24 h-24 bg-[#D98A1C]/10 blur-2xl rounded-full pointer-events-none" />
 
               <div className="flex items-center gap-2 sm:gap-3 mb-4 min-w-0 relative">
 
-                <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-[#ff4b72]/10 border border-[#ff4b72]/20 flex items-center justify-center">
-                  <CheckCircle2 size={18} className="text-[#ff4b72]" />
+                <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-[#D98A1C]/10 border border-[#D98A1C]/20 flex items-center justify-center">
+                  <CheckCircle2 size={18} className="text-[#F5B841]" />
                 </div>
 
                 <span className="text-[10px] sm:text-[11px] lg:text-xs uppercase tracking-wider font-semibold text-white/40 min-w-0">
@@ -1033,7 +993,7 @@ export default function Dashboard() {
 
               </div>
 
-              <span className="text-3xl sm:text-4xl font-bold text-[#ff4b72] relative">
+              <span className="text-3xl sm:text-4xl font-bold text-[#F5B841] relative">
                 {stats.completedToday}
               </span>
 
@@ -1066,9 +1026,7 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* ======================================
-            ACTIVITY OVERVIEW
-        ====================================== */}
+        {/* ACTIVITY OVERVIEW */}
 
         <div className="card p-4 sm:p-6 md:p-8 w-full min-w-0 max-w-full overflow-hidden">
 
@@ -1092,7 +1050,7 @@ export default function Dashboard() {
                 onClick={() => setTimeRange('7')}
                 className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all ${
                   timeRange === '7'
-                    ? 'bg-white/10 text-white shadow-sm'
+                    ? 'bg-[#D98A1C]/20 text-[#F5B841] shadow-sm'
                     : 'text-white/40 hover:text-white/80'
                 }`}
               >
@@ -1103,7 +1061,7 @@ export default function Dashboard() {
                 onClick={() => setTimeRange('30')}
                 className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all ${
                   timeRange === '30'
-                    ? 'bg-white/10 text-white shadow-sm'
+                    ? 'bg-[#D98A1C]/20 text-[#F5B841] shadow-sm'
                     : 'text-white/40 hover:text-white/80'
                 }`}
               >
@@ -1131,7 +1089,7 @@ export default function Dashboard() {
 
               <button
                 onClick={() => navigate('/tracks')}
-                className="flex items-center gap-2 px-6 py-3 bg-[#ff4b72] hover:bg-[#ff4b72]/90 text-white rounded-xl font-medium transition-all shadow-[0_0_20px_rgba(255,75,114,0.3)]"
+                className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#D98A1C] to-[#F5B841] hover:brightness-110 text-[#050505] rounded-xl font-semibold transition-all shadow-[0_0_20px_rgba(217,138,28,0.25)]"
               >
                 <Plus size={20} />
                 Create First Tracker
@@ -1188,13 +1146,13 @@ export default function Dashboard() {
                         >
                           <stop
                             offset="0%"
-                            stopColor="#ff4b72"
+                            stopColor="#F5B841"
                             stopOpacity="0.3"
                           />
 
                           <stop
                             offset="100%"
-                            stopColor="#ff4b72"
+                            stopColor="#D98A1C"
                             stopOpacity="0"
                           />
                         </linearGradient>
@@ -1208,11 +1166,11 @@ export default function Dashboard() {
                       <path
                         d={linePath}
                         fill="none"
-                        stroke="#ff4b72"
+                        stroke="#F5B841"
                         strokeWidth="1.5"
                         strokeLinecap="round"
                         style={{
-                          filter: 'drop-shadow(0 4px 6px rgba(255,75,114,0.4))'
+                          filter: 'drop-shadow(0 4px 6px rgba(245,184,65,0.4))'
                         }}
                       />
 
@@ -1275,7 +1233,7 @@ export default function Dashboard() {
                           >
 
                             {value > 0 && (
-                              <div className="w-full h-full bg-gradient-to-t from-[#ff4b72] to-[#ff8ca5] rounded-sm shadow-[0_0_15px_rgba(255,75,114,0.3)]">
+                              <div className="w-full h-full bg-gradient-to-t from-[#D98A1C] to-[#F5B841] rounded-sm shadow-[0_0_15px_rgba(217,138,28,0.3)]">
                                 <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity rounded-sm" />
                               </div>
                             )}
@@ -1300,9 +1258,7 @@ export default function Dashboard() {
           )}
         </div>
 
-        {/* ======================================
-            ADVANCED ANALYTICS
-        ====================================== */}
+        {/* ADVANCED ANALYTICS */}
 
         <div className="w-full min-w-0 max-w-full mt-8 overflow-x-clip">
           <AdvancedAnalytics timeRange={timeRange} />

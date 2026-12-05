@@ -1,45 +1,89 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* =========================================
+   DAYNIX — MIDNIGHT GOLD THEME
+   ========================================= */
+
 /* ---------- Base & Theme Variables ---------- */
+
 @layer base {
   /* LIGHT THEME */
   :root,
   [data-theme="light"] {
     color-scheme: light;
-    --primary: #e11d48;
-    --primary-contrast: #ffffff;
-    --background: #fdf2f8;
-    --surface: rgba(255, 255, 255, 0.7);
-    --text: #1f2937;
-    --muted: #6b7280;
-    --border: rgba(225, 29, 72, 0.15);
-    
-    --bg-color: #fdf2f8;
-    --bg-image: 
-      radial-gradient(circle at 20% 10%, rgba(225, 29, 72, 0.15) 0%, transparent 50%),
-      radial-gradient(circle at 80% 90%, rgba(244, 63, 94, 0.1) 0%, transparent 50%),
-      linear-gradient(to bottom, #fff1f2 0%, #fdf2f8 100%);
+
+    --primary: #D98A1C;
+    --primary-contrast: #050505;
+
+    --background: #F5F1E9;
+    --surface: rgba(255, 255, 255, 0.75);
+    --text: #242424;
+    --muted: #737373;
+    --border: rgba(217, 138, 28, 0.18);
+
+    --bg-color: #F5F1E9;
+
+    --bg-image:
+      radial-gradient(
+        circle at 20% 10%,
+        rgba(217, 138, 28, 0.12) 0%,
+        transparent 50%
+      ),
+      radial-gradient(
+        circle at 80% 90%,
+        rgba(245, 184, 65, 0.12) 0%,
+        transparent 50%
+      ),
+      linear-gradient(
+        to bottom,
+        #FAF7F0 0%,
+        #F5F1E9 100%
+      );
   }
 
-  /* DARK THEME (Your Original Burgundy Glass) */
+  /* DARK THEME — MIDNIGHT GOLD */
   [data-theme="dark"] {
     color-scheme: dark;
-    --primary: #ff4b72;
-    --primary-contrast: #ffffff;
-    --background: #1a050a;
-    --surface: rgba(255, 255, 255, 0.05);
-    --text: #ffffff;
-    --muted: rgba(255, 255, 255, 0.6);
-    --border: rgba(255, 255, 255, 0.1);
-    
-    --bg-color: #1a050a;
-    --bg-image: 
-      radial-gradient(circle at 20% 10%, rgba(180, 30, 60, 0.4) 0%, transparent 50%),
-      radial-gradient(circle at 80% 90%, rgba(100, 10, 30, 0.4) 0%, transparent 50%),
-      linear-gradient(to bottom, #24050c 0%, #0a0104 100%);
+
+    --primary: #F5B841;
+    --primary-contrast: #050505;
+
+    --background: #050505;
+    --surface: rgba(255, 255, 255, 0.045);
+    --text: #E6E6E6;
+    --muted: rgba(230, 230, 230, 0.6);
+    --border: rgba(245, 184, 65, 0.12);
+
+    --bg-color: #050505;
+
+    --bg-image:
+      radial-gradient(
+        circle at 15% 10%,
+        rgba(217, 138, 28, 0.13) 0%,
+        transparent 42%
+      ),
+      radial-gradient(
+        circle at 85% 85%,
+        rgba(200, 75, 40, 0.07) 0%,
+        transparent 42%
+      ),
+      radial-gradient(
+        circle at 50% 50%,
+        rgba(255, 255, 255, 0.015) 0%,
+        transparent 70%
+      ),
+      linear-gradient(
+        to bottom,
+        #0E0E10 0%,
+        #050505 55%,
+        #080706 100%
+      );
   }
+
+  /* ---------- Global Layout ---------- */
 
   html,
   body,
@@ -49,12 +93,16 @@
 
   body {
     @apply font-sans antialiased;
+
     color: var(--text);
     background-color: var(--bg-color);
     background-image: var(--bg-image);
     background-attachment: fixed;
     background-repeat: no-repeat;
-    transition: background-color 0.4s ease, color 0.4s ease;
+
+    transition:
+      background-color 0.4s ease,
+      color 0.4s ease;
   }
 
   ::selection {
@@ -63,17 +111,32 @@
     opacity: 0.8;
   }
 
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-track { background: transparent; }
+  /* ---------- Scrollbar ---------- */
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
   ::-webkit-scrollbar-thumb {
     background: var(--border);
     border-radius: 9999px;
   }
-  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+  }
+
+  /* ---------- Reduced Motion ---------- */
 
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       animation-duration: 0.001ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.001ms !important;
@@ -81,75 +144,183 @@
   }
 }
 
-/* ---------- Components ---------- */
+/* =========================================
+   COMPONENTS
+   ========================================= */
+
 @layer components {
+
+  /* ---------- Glass Cards ---------- */
+
   .card {
-    @apply backdrop-blur-xl rounded-3xl shadow-[0_8px_32px_rgba(0,0,0,0.1)];
+    @apply backdrop-blur-xl rounded-3xl shadow-[0_8px_32px_rgba(0,0,0,0.2)];
+
     background-color: var(--surface);
     border: 1px solid var(--border);
   }
-  
+
+  /* ---------- Primary Button ---------- */
+
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-200 
+    @apply inline-flex items-center justify-center gap-2
+           rounded-xl font-medium transition-all duration-200
            px-4 py-2.5 text-sm font-semibold;
-    background: linear-gradient(to right, var(--primary), #ff6b8b);
-    color: var(--primary-contrast);
-    box-shadow: 0 4px 16px rgba(255, 75, 114, 0.4);
+
+    background: linear-gradient(
+      135deg,
+      #F5B841 0%,
+      #D98A1C 100%
+    );
+
+    color: #050505;
+
+    border: 1px solid rgba(245, 184, 65, 0.4);
+
+    box-shadow:
+      0 4px 16px rgba(217, 138, 28, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
   }
-  
-  .btn-primary:hover {
-    @apply opacity-90;
+
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(
+      135deg,
+      #FFD477 0%,
+      #F5B841 100%
+    );
+
+    box-shadow:
+      0 6px 22px rgba(217, 138, 28, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(0);
+
+    box-shadow:
+      0 2px 8px rgba(217, 138, 28, 0.2);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* ---------- Danger Button ---------- */
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2
+           rounded-xl font-medium transition-all duration-200
+           px-4 py-2.5 text-sm font-semibold;
+
+    background: rgba(200, 75, 40, 0.12);
+    color: #E87558;
+    border: 1px solid rgba(200, 75, 40, 0.25);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(200, 75, 40, 0.2);
+    border-color: rgba(200, 75, 40, 0.45);
+  }
+
+  .btn-danger:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* ---------- Ghost Button ---------- */
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2
+           rounded-xl font-medium transition-all duration-200
+           px-4 py-2.5 text-sm;
+
+    background: rgba(255, 255, 255, 0.035);
+    color: var(--text);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: rgba(245, 184, 65, 0.08);
+    color: #F5B841;
+    border-color: rgba(245, 184, 65, 0.25);
+  }
+
+  .btn-ghost:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 }
 
 /* =========================================
    PREMIUM SHEPHERD.JS ONBOARDING THEME
    ========================================= */
+
 .shepherd-element.shepherd-daymark-theme {
-  background: rgba(20, 5, 10, 0.85) !important; /* Deep dark burgundy transparent */
+  background: rgba(14, 14, 16, 0.92) !important;
+
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+
+  border: 1px solid rgba(245, 184, 65, 0.15) !important;
+
   border-radius: 16px !important;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 75, 114, 0.1) !important;
+
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(217, 138, 28, 0.08) !important;
+
   max-width: 380px !important;
-  color: #ffffff !important;
+
+  color: #E6E6E6 !important;
+
   overflow: hidden;
 }
 
-/* Header area */
+/* ---------- Header ---------- */
+
 .shepherd-element.shepherd-daymark-theme .shepherd-header {
   background: transparent !important;
   padding: 20px 24px 0 24px !important;
 }
 
 .shepherd-element.shepherd-daymark-theme .shepherd-title {
-  color: #ffffff !important;
+  color: #F5B841 !important;
+
   font-size: 1.15rem !important;
   font-weight: 700 !important;
   letter-spacing: -0.01em;
 }
 
-/* Close Button */
+/* ---------- Close Button ---------- */
+
 .shepherd-element.shepherd-daymark-theme .shepherd-cancel-icon {
-  color: rgba(255, 255, 255, 0.5) !important;
+  color: rgba(230, 230, 230, 0.5) !important;
   transition: color 0.2s;
 }
+
 .shepherd-element.shepherd-daymark-theme .shepherd-cancel-icon:hover {
-  color: #ff4b72 !important;
+  color: #F5B841 !important;
 }
 
-/* Body area */
+/* ---------- Body ---------- */
+
 .shepherd-element.shepherd-daymark-theme .shepherd-text {
-  color: rgba(255, 255, 255, 0.7) !important;
+  color: rgba(230, 230, 230, 0.75) !important;
+
   font-size: 0.95rem !important;
   line-height: 1.6 !important;
+
   padding: 12px 24px 24px 24px !important;
 }
 
-/* Footer & Buttons */
+/* ---------- Footer & Buttons ---------- */
+
 .shepherd-element.shepherd-daymark-theme .shepherd-footer {
   padding: 0 24px 24px 24px !important;
+
   display: flex;
   justify-content: flex-end;
   gap: 12px;
@@ -157,48 +328,86 @@
 
 .shepherd-element.shepherd-daymark-theme .shepherd-button {
   margin: 0 !important;
+
   border-radius: 8px !important;
+
   font-weight: 600 !important;
   font-size: 0.9rem !important;
+
   padding: 8px 16px !important;
+
   transition: all 0.2s ease !important;
 }
 
-/* Secondary Buttons */
+/* ---------- Secondary Buttons ---------- */
+
 .shepherd-element.shepherd-daymark-theme .shepherd-button.shepherd-button-secondary {
   background: transparent !important;
-  color: rgba(255, 255, 255, 0.6) !important;
+
+  color: rgba(230, 230, 230, 0.6) !important;
+
   border: 1px solid transparent;
 }
+
 .shepherd-element.shepherd-daymark-theme .shepherd-button.shepherd-button-secondary:hover {
   background: rgba(255, 255, 255, 0.05) !important;
-  color: #ffffff !important;
+  color: #E6E6E6 !important;
 }
 
-/* Primary Buttons */
+/* ---------- Primary Buttons ---------- */
+
 .shepherd-element.shepherd-daymark-theme .shepherd-button:not(.shepherd-button-secondary) {
-  background: linear-gradient(135deg, #ff4b72, #ff6b8b) !important;
-  color: #ffffff !important;
-  border: none !important;
-  box-shadow: 0 4px 12px rgba(255, 75, 114, 0.3) !important;
+  background: linear-gradient(
+    135deg,
+    #F5B841,
+    #D98A1C
+  ) !important;
+
+  color: #050505 !important;
+
+  border: 1px solid rgba(245, 184, 65, 0.4) !important;
+
+  box-shadow:
+    0 4px 12px rgba(217, 138, 28, 0.25) !important;
 }
+
 .shepherd-element.shepherd-daymark-theme .shepherd-button:not(.shepherd-button-secondary):hover {
-  opacity: 0.9 !important;
+  background: linear-gradient(
+    135deg,
+    #FFD477,
+    #F5B841
+  ) !important;
+
   transform: translateY(-1px);
 }
 
-/* Arrows */
+/* ---------- Arrows ---------- */
+
 .shepherd-element.shepherd-daymark-theme .shepherd-arrow::before {
-  background: rgba(20, 5, 10, 0.85) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-}
-.shepherd-element.shepherd-daymark-theme.shepherd-element-attached-bottom .shepherd-arrow::before {
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  background: rgba(14, 14, 16, 0.92) !important;
+
+  border: 1px solid rgba(245, 184, 65, 0.15) !important;
 }
 
-/* Spotlight Overlay */
-.shepherd-modal-overlay-container.shepherd-modal-is-visible {
-  opacity: 0.6 !important; 
-  background-color: #000000 !important;
-  background-image: radial-gradient(circle at 50% 50%, rgba(255, 75, 114, 0.05) 0%, transparent 100%) !important;
+.shepherd-element.shepherd-daymark-theme.shepherd-element-attached-bottom .shepherd-arrow::before {
+  border-color: rgba(245, 184, 65, 0.15) !important;
 }
+
+/* ---------- Spotlight Overlay ---------- */
+
+.shepherd-modal-overlay-container.shepherd-modal-is-visible {
+  opacity: 0.6 !important;
+
+  background-color: #000000 !important;
+
+  background-image:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(245, 184, 65, 0.045) 0%,
+      transparent 100%
+    ) !important;
+}
+
+/* =========================================
+   END — MIDNIGHT GOLD
+   ========================================= */

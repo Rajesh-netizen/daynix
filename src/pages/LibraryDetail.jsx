@@ -384,7 +384,7 @@ export default function LibraryDetail() {
 
         <Link
           to="/library"
-          className="inline-block mt-4 text-[#ff5c7c] hover:underline"
+          className="inline-block mt-4 text-[#F5B841] hover:underline"
         >
           Back to Library
         </Link>
@@ -425,8 +425,8 @@ export default function LibraryDetail() {
 
         <div className="flex items-start gap-4">
 
-          <div className="w-14 h-14 shrink-0 rounded-2xl bg-[#ff5c7c]/10 border border-[#ff5c7c]/20 flex items-center justify-center">
-            <FolderOpen className="w-7 h-7 text-[#ff5c7c]" />
+          <div className="w-14 h-14 shrink-0 rounded-2xl bg-[#F5B841]/10 border border-[#D98A1C]/20 flex items-center justify-center">
+            <FolderOpen className="w-7 h-7 text-[#F5B841]" />
           </div>
 
           <div className="min-w-0 flex-1">
@@ -457,7 +457,7 @@ export default function LibraryDetail() {
                 Overall monthly completion
               </p>
 
-              <p className="text-3xl font-bold text-[#ff8ca5] mt-1 tabular-nums">
+              <p className="text-3xl font-bold text-[#F5B841] mt-1 tabular-nums">
                 {allProgressLoaded ? `${overallProgress}%` : '...'}
               </p>
             </div>
@@ -470,7 +470,7 @@ export default function LibraryDetail() {
 
           <div className="h-2.5 w-full rounded-full bg-white/10 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#ff5c7c] to-[#ff8ca5] transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-[#D98A1C] to-[#F5B841] transition-all duration-500"
               style={{
                 width: `${allProgressLoaded ? overallProgress : 0}%`
               }}
@@ -498,8 +498,8 @@ export default function LibraryDetail() {
 
           <div className="flex items-center gap-3 mb-4">
 
-            <div className="w-9 h-9 shrink-0 rounded-xl bg-[#ff5c7c]/10 border border-[#ff5c7c]/20 flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-[#ff8ca5]" />
+            <div className="w-9 h-9 shrink-0 rounded-xl bg-[#F5B841]/10 border border-[#D98A1C]/20 flex items-center justify-center">
+              <Sparkles className="w-4 h-4 text-[#F5B841]" />
             </div>
 
             <div className="min-w-0">
@@ -527,7 +527,7 @@ export default function LibraryDetail() {
               placeholder="Track name"
               maxLength={80}
               required
-              className="w-full min-w-0 bg-[#16070d] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-white/35 outline-none focus:border-[#ff5c7c] transition-colors"
+              className="w-full min-w-0 bg-[#0E0E10] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-white/35 outline-none focus:border-[#F5B841] transition-colors"
             />
 
             <textarea
@@ -536,7 +536,7 @@ export default function LibraryDetail() {
               placeholder="Description (optional)"
               rows={2}
               maxLength={250}
-              className="w-full min-w-0 resize-none bg-[#16070d] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-white/35 outline-none focus:border-[#ff5c7c] transition-colors"
+              className="w-full min-w-0 resize-none bg-[#0E0E10] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-white/35 outline-none focus:border-[#F5B841] transition-colors"
             />
 
             <div className="flex justify-end mt-auto pt-1">
@@ -558,8 +558,8 @@ export default function LibraryDetail() {
 
           <div className="flex items-center gap-3 mb-4">
 
-            <div className="w-9 h-9 shrink-0 rounded-xl bg-[#ff5c7c]/10 border border-[#ff5c7c]/20 flex items-center justify-center">
-              <Layers className="w-4 h-4 text-[#ff8ca5]" />
+            <div className="w-9 h-9 shrink-0 rounded-xl bg-[#F5B841]/10 border border-[#D98A1C]/20 flex items-center justify-center">
+              <Layers className="w-4 h-4 text-[#F5B841]" />
             </div>
 
             <div className="min-w-0">
@@ -585,7 +585,7 @@ export default function LibraryDetail() {
                 <select
                   value={selectedTracker}
                   onChange={(event) => setSelectedTracker(event.target.value)}
-                  className="w-full min-w-0 bg-[#16070d] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-[#ff5c7c]"
+                  className="w-full min-w-0 bg-[#0E0E10] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-[#F5B841]"
                 >
                   <option value="">Choose an existing track</option>
 
@@ -683,26 +683,26 @@ export default function LibraryDetail() {
                     cursor-pointer
                     transition-all duration-300
                     hover:bg-white/[0.075]
-                    hover:border-[#ff8ca5]/30
+                    hover:border-[#F5B841]/30
                     hover:-translate-y-1
-                    hover:shadow-[0_8px_28px_rgba(255,92,124,0.08)]
+                    hover:shadow-[0_8px_28px_rgba(217,138,28,0.12)]
                     focus-visible:outline-none
                     focus-visible:ring-2
-                    focus-visible:ring-[#ff8ca5]
+                    focus-visible:ring-[#F5B841]
                   "
                 >
 
                   {/* Card header */}
                   <div className="flex items-start justify-between gap-2">
 
-                    <div className="w-10 h-10 shrink-0 rounded-xl bg-[#ff5c7c]/10 border border-[#ff5c7c]/15 flex items-center justify-center group-hover:bg-[#ff5c7c]/15 transition-colors">
-                      <CheckCircle2 className="w-5 h-5 text-[#ff8ca5]" />
+                    <div className="w-10 h-10 shrink-0 rounded-xl bg-[#F5B841]/10 border border-[#D98A1C]/15 flex items-center justify-center group-hover:bg-[#F5B841]/15 transition-colors">
+                      <CheckCircle2 className="w-5 h-5 text-[#F5B841]" />
                     </div>
 
                     <div className="flex items-center gap-1">
 
                       <span
-                        className="p-2 text-white/30 group-hover:text-[#ff8ca5] transition-colors"
+                        className="p-2 text-white/30 group-hover:text-[#F5B841] transition-colors"
                         title="Open tracker"
                         aria-hidden="true"
                       >
@@ -735,7 +735,7 @@ export default function LibraryDetail() {
                   {/* Tracker information */}
                   <div className="mt-3 min-w-0">
 
-                    <h3 className="text-sm font-semibold text-white truncate group-hover:text-[#ffb0c2] transition-colors">
+                    <h3 className="text-sm font-semibold text-white truncate group-hover:text-[#F5B841] transition-colors">
                       {tracker.title}
                     </h3>
 
@@ -753,7 +753,7 @@ export default function LibraryDetail() {
                       <div className="h-1.5 flex-1 rounded-full bg-white/10 overflow-hidden">
 
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#ff5c7c] to-[#ff8ca5] transition-all duration-500"
+                          className="h-full rounded-full bg-gradient-to-r from-[#D98A1C] to-[#F5B841] transition-all duration-500"
                           style={{
                             width: `${isProgressReady ? percentage : 0}%`
                           }}
@@ -761,7 +761,7 @@ export default function LibraryDetail() {
 
                       </div>
 
-                      <span className="text-[11px] font-medium text-[#ff8ca5] tabular-nums shrink-0">
+                      <span className="text-[11px] font-medium text-[#F5B841] tabular-nums shrink-0">
                         {isProgressReady ? `${percentage}%` : '...'}
                       </span>
 

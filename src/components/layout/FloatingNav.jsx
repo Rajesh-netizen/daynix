@@ -51,8 +51,6 @@ const navItems = [
 
 // ==========================================
 // NAVIGATION LINK
-// Defined outside component to avoid
-// recreating the render function.
 // ==========================================
 
 function renderNavItem({
@@ -91,8 +89,7 @@ function renderNavItem({
 
 // ==========================================
 // LIQUID GLASS STYLES
-// Kept outside component so the CSS string
-// is not recreated on every render.
+// Only color values changed.
 // ==========================================
 
 const floatingNavStyles = `
@@ -101,16 +98,16 @@ const floatingNavStyles = `
     max-width: calc(100vw - 24px);
     border-radius: 999px;
 
-    background: rgba(25, 21, 25, 0.78);
+    background: rgba(18, 17, 16, 0.82);
 
-    border: 1px solid rgba(255,255,255,.28);
+    border: 1px solid rgba(245, 184, 65, .20);
 
     backdrop-filter: blur(26px) saturate(160%);
     -webkit-backdrop-filter: blur(26px) saturate(160%);
 
     box-shadow:
       0 14px 38px rgba(0,0,0,.55),
-      inset 0 1px 1px rgba(255,255,255,.16);
+      inset 0 1px 1px rgba(255,255,255,.12);
   }
 
   .daynix-dock-inner {
@@ -148,7 +145,7 @@ const floatingNavStyles = `
       rgba(0,0,0,.14)
     );
 
-    border: 1px solid rgba(255,255,255,.24);
+    border: 1px solid rgba(255,255,255,.20);
 
     transition:
       transform 240ms cubic-bezier(.22,1,.36,1),
@@ -167,20 +164,20 @@ const floatingNavStyles = `
   .daynix-nav-link.is-active {
     transform: translateY(-3px) scale(1.035);
 
-    color: white;
+    color: #F5B841;
 
-    border-color: rgba(255,224,239,.88);
+    border-color: rgba(245,184,65,.88);
 
     background: radial-gradient(
       circle at 35% 20%,
       rgba(255,255,255,.24),
-      rgba(255,255,255,.09) 48%,
-      rgba(108,57,82,.58)
+      rgba(245,184,65,.12) 48%,
+      rgba(217,138,28,.30)
     );
 
     box-shadow:
       inset 0 1px 4px rgba(255,255,255,.3),
-      0 0 12px rgba(235,157,192,.2);
+      0 0 12px rgba(245,184,65,.20);
   }
 
   .daynix-nav-link.is-active::after {
@@ -201,8 +198,8 @@ const floatingNavStyles = `
 
     background: radial-gradient(
       ellipse,
-      rgba(232,148,188,.68),
-      rgba(207,105,157,.28) 42%,
+      rgba(245,184,65,.68),
+      rgba(217,138,28,.28) 42%,
       transparent 75%
     );
 
@@ -231,7 +228,7 @@ const floatingNavStyles = `
     0% {
       opacity: .65;
       transform: scale(.65);
-      box-shadow: inset 0 0 0 1px white;
+      box-shadow: inset 0 0 0 1px #F5B841;
     }
 
     65% {
@@ -301,18 +298,18 @@ const floatingNavStyles = `
     border-radius: 50%;
     overflow: visible;
 
-    color: white;
+    color: #050505;
 
     background: linear-gradient(
       135deg,
-      #ff4b72,
-      #ff7795
+      #F5B841,
+      #D98A1C
     );
 
     border: 1px solid rgba(255,255,255,.4);
 
     box-shadow:
-      0 0 20px rgba(255,75,114,.36),
+      0 0 20px rgba(245,184,65,.36),
       inset 0 1px 3px rgba(255,255,255,.34);
 
     cursor: pointer;
@@ -334,7 +331,7 @@ const floatingNavStyles = `
     transform: scale(1.07);
 
     box-shadow:
-      0 0 28px rgba(255,75,114,.55),
+      0 0 28px rgba(245,184,65,.55),
       inset 0 1px 3px rgba(255,255,255,.4);
   }
 
@@ -345,7 +342,7 @@ const floatingNavStyles = `
   .daynix-create-button.is-activated {
     transform: scale(1.09);
 
-    box-shadow: 0 0 30px rgba(255,75,114,.65);
+    box-shadow: 0 0 30px rgba(245,184,65,.65);
   }
 
   .daynix-create-button.is-activated .daynix-create-icon {
@@ -388,9 +385,9 @@ const floatingNavStyles = `
     .daynix-nav-link:not(.is-active):hover {
       transform: translateY(-2px);
 
-      border-color: rgba(255,255,255,.48);
+      border-color: rgba(245,184,65,.48);
 
-      color: white;
+      color: #F5B841;
     }
   }
 
@@ -398,7 +395,7 @@ const floatingNavStyles = `
 
   .daynix-nav-link:focus-visible,
   .daynix-create-button:focus-visible {
-    outline: 2px solid #ff8ca5;
+    outline: 2px solid #F5B841;
     outline-offset: 4px;
   }
 
@@ -501,7 +498,6 @@ export const FloatingNav = memo(function FloatingNav({
 
   // ==========================================
   // CLEANUP
-  // Prevent pending timers after unmount.
   // ==========================================
 
   useEffect(() => {

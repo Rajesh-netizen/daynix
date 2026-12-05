@@ -84,10 +84,10 @@ const getHeatmapDates = () => {
 
 const getHeatmapColor = (count) => {
   if (count === 0) return 'bg-white/5'
-  if (count === 1) return 'bg-[#ff4b72]/30'
-  if (count === 2) return 'bg-[#ff4b72]/60'
+  if (count === 1) return 'bg-[#D98A1C]/30'
+  if (count === 2) return 'bg-[#D98A1C]/60'
 
-  return 'bg-[#ff4b72]'
+  return 'bg-[#F5B841]'
 }
 
 // --------------------------------------------------
@@ -102,16 +102,10 @@ const calculateAnalytics = (
   const today = getLocalDateString()
   const dateRange = getDateRange(daysToLookBack)
 
-  // Store completion information by tracker.
   const completionsByTracker = new Map()
-
-  // Overall heatmap.
   const heatmap = Object.create(null)
-
-  // Weekday statistics.
   const dayCounts = new Array(7).fill(0)
 
-  // Process each completion only once.
   for (const completion of completions) {
     const trackerId = completion.tracker_id
     const date = completion.completion_date
@@ -144,7 +138,6 @@ const calculateAnalytics = (
     dayCounts[weekday]++
   }
 
-  // Calculate each habit.
   const habitStats = trackers.map(tracker => {
     const trackerData =
       completionsByTracker.get(tracker.id)
@@ -152,7 +145,6 @@ const calculateAnalytics = (
     const trackerDates = trackerData?.dates || []
 
     const totalCompletions = trackerDates.length
-
     const rangeCount = trackerData?.rangeCount || 0
 
     const strength = Math.min(
@@ -162,7 +154,6 @@ const calculateAnalytics = (
       )
     )
 
-    // Sort a copy only when dates exist.
     const uniqueDates = totalCompletions > 0
       ? [...new Set(trackerDates)].sort()
       : []
@@ -190,8 +181,6 @@ const calculateAnalytics = (
       }
     }
 
-    // Current streak remains active if the last
-    // completion was today or yesterday.
     if (uniqueDates.length > 0) {
       const lastDate = uniqueDates[uniqueDates.length - 1]
 
@@ -216,12 +205,10 @@ const calculateAnalytics = (
     }
   })
 
-  // Sort strongest habits first.
   habitStats.sort(
     (a, b) => b.strength - a.strength
   )
 
-  // Generate insights.
   const insights = []
 
   if (habitStats.length > 0) {
@@ -251,7 +238,6 @@ const calculateAnalytics = (
     }
   }
 
-  // Most consistent weekday.
   if (completions.length > 0) {
     let bestDayIdx = 0
 
@@ -325,7 +311,6 @@ export default function AdvancedAnalytics({
       setLoading(true)
 
       try {
-        // 1. Fetch trackers.
         const {
           data: trackers,
           error: trackerError
@@ -338,7 +323,6 @@ export default function AdvancedAnalytics({
 
         const safeTrackers = trackers || []
 
-        // 2. Fetch completions only when trackers exist.
         let completions = []
 
         if (safeTrackers.length > 0) {
@@ -361,7 +345,6 @@ export default function AdvancedAnalytics({
 
         if (!isMounted) return
 
-        // 3. Process analytics.
         const analytics = calculateAnalytics(
           safeTrackers,
           completions,
@@ -440,7 +423,7 @@ export default function AdvancedAnalytics({
         <div className="flex flex-wrap items-center gap-2 mb-4 min-w-0">
 
           <Target
-            className="text-[#ff4b72] shrink-0"
+            className="text-[#F5B841] shrink-0"
             size={20}
           />
 
@@ -458,7 +441,7 @@ export default function AdvancedAnalytics({
             <div className="
               absolute bottom-full left-0 sm:left-auto sm:right-0
               mb-2 w-64 max-w-[calc(100vw-3rem)]
-              p-3 bg-[#1a050a] border border-white/10
+              p-3 bg-[#0E0E10] border border-[#D98A1C]/20
               shadow-xl text-xs text-white rounded-lg
               opacity-0 group-hover:opacity-100
               transition-opacity pointer-events-none z-50
@@ -502,7 +485,7 @@ export default function AdvancedAnalytics({
 
                   <div
                     className="
-                      h-full bg-[#ff4b72]
+                      h-full bg-gradient-to-r from-[#D98A1C] to-[#F5B841]
                       rounded-full transition-all duration-1000
                     "
                     style={{
@@ -513,7 +496,7 @@ export default function AdvancedAnalytics({
                 </div>
 
                 <span className="
-                  text-sm font-bold text-[#ff4b72]
+                  text-sm font-bold text-[#F5B841]
                   shrink-0 tabular-nums
                 ">
                   {habit.strength}%
@@ -529,7 +512,7 @@ export default function AdvancedAnalytics({
                 <div className="flex items-center gap-1.5 min-w-0">
                   <Flame
                     size={14}
-                    className="text-orange-400 shrink-0"
+                    className="text-[#D98A1C] shrink-0"
                   />
 
                   <span className="truncate">
@@ -540,7 +523,7 @@ export default function AdvancedAnalytics({
                 <div className="flex items-center gap-1.5 min-w-0">
                   <TrendingUp
                     size={14}
-                    className="text-green-400 shrink-0"
+                    className="text-[#F5B841] shrink-0"
                   />
 
                   <span className="truncate">
@@ -551,7 +534,7 @@ export default function AdvancedAnalytics({
                 <div className="flex items-center gap-1.5 min-w-0">
                   <Activity
                     size={14}
-                    className="text-blue-400 shrink-0"
+                    className="text-[#C88A38] shrink-0"
                   />
 
                   <span className="truncate">
@@ -586,7 +569,8 @@ export default function AdvancedAnalytics({
 
           <span className="
             w-2 h-2 rounded-full
-            bg-[#ff4b72] shrink-0
+            bg-[#F5B841] shrink-0
+            shadow-[0_0_10px_rgba(245,184,65,0.55)]
           " />
 
           Smart Insights
@@ -613,7 +597,7 @@ export default function AdvancedAnalytics({
               className="
                 flex items-start gap-3
                 text-white/80 bg-white/5
-                p-3 rounded-xl border border-white/5
+                p-3 rounded-xl border border-[#D98A1C]/10
                 min-w-0 max-w-full
               "
             >
@@ -621,7 +605,7 @@ export default function AdvancedAnalytics({
               <div className="mt-1 shrink-0">
                 <ChevronRight
                   size={16}
-                  className="text-[#ff4b72]"
+                  className="text-[#F5B841]"
                 />
               </div>
 
@@ -669,7 +653,7 @@ export default function AdvancedAnalytics({
           </div>
 
           <Calendar
-            className="text-white/20 shrink-0"
+            className="text-[#D98A1C]/70 shrink-0"
             size={24}
           />
 
@@ -696,7 +680,7 @@ export default function AdvancedAnalytics({
                   w-3 h-3 rounded-sm
                   ${getHeatmapColor(count)}
                   transition-colors
-                  hover:ring-1 hover:ring-white/50
+                  hover:ring-1 hover:ring-[#F5B841]/70
                   cursor-pointer
                 `}
               />
@@ -717,11 +701,11 @@ export default function AdvancedAnalytics({
 
           <div className="w-3 h-3 rounded-sm bg-white/5 shrink-0" />
 
-          <div className="w-3 h-3 rounded-sm bg-[#ff4b72]/30 shrink-0" />
+          <div className="w-3 h-3 rounded-sm bg-[#D98A1C]/30 shrink-0" />
 
-          <div className="w-3 h-3 rounded-sm bg-[#ff4b72]/60 shrink-0" />
+          <div className="w-3 h-3 rounded-sm bg-[#D98A1C]/60 shrink-0" />
 
-          <div className="w-3 h-3 rounded-sm bg-[#ff4b72] shrink-0" />
+          <div className="w-3 h-3 rounded-sm bg-[#F5B841] shrink-0" />
 
           <span>More</span>
 
